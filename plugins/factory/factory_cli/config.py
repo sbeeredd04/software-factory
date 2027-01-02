@@ -162,7 +162,7 @@ def _set_checks(args: argparse.Namespace, ctx: Context) -> dict:
 
 def register(sub: argparse._SubParsersAction) -> None:
     """Add `config show`, `config get KEY` and `config set-checks`."""
-    parser = sub.add_parser("config", help="effective config (defaults + overrides)")
+    parser = sub.add_parser("config", help="read settings with config show or config get KEY")
     config_sub = parser.add_subparsers(dest="config_command", required=True)
     show = config_sub.add_parser("show", help="print the effective config")
     show.set_defaults(func=_show)

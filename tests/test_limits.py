@@ -177,6 +177,19 @@ def test_seal_says_when_a_list_was_asked_for_and_nobody_made_it(cli, project: Pa
     assert "Limits added: not listed." in report["summary"] and report["limits_missing"] is True
 
 
+def test_a_struck_limit_cannot_hide_a_missing_fresh_list(cli, project: Path):
+    verified(cli, project, {"app.py": CODE})
+    record_limits(cli, project, CAP)
+    rule = "No cap on sharing"
+    assert cli(project, "strike", TICKET, "1", "--session", SESSION, stdin=rule)[0] == 0
+    assert verify(cli, project)[1]["limits"] == "advisory"
+    code, data = seal(cli, project)
+    assert code == 0 and data["phase"] == "done", data
+    report = data["report"]
+    assert report["limits_missing"] and "Limits added: not listed." in report["summary"]
+    assert f"1. {CAP} (struck in favor of “{rule}” at the time)" in report["summary"]
+
+
 @pytest.mark.parametrize("listed", [(), (CAP,)], ids=["none found", "one kept"])
 def test_a_list_that_was_made_is_not_called_missing(cli, project: Path, listed: tuple):
     verified(cli, project, {"app.py": CODE})

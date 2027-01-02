@@ -60,7 +60,14 @@ def test_retention_failure_outweighs_extra_product_work(replay, cli, project):
         assert code == 0 and verdict["decision"] == expected
         assert verdict["gain"] == 2 and not verdict["adoption_authorized"]
         if require_lock:
-            assert verdict == replay.read("verdict.json")
+            assert verdict == {
+                **replay.read("verdict.json"),
+                "metric_by_role": {
+                    "fresh": {"better": 1, "tied": 0, "worse": 0},
+                    "handoff": {"better": 1, "tied": 0, "worse": 0},
+                    "control": {"better": 0, "tied": 2, "worse": 0},
+                },
+            }
 
 
 @pytest.mark.parametrize("key", ["subject", "answer", "ticket", "intent", "authority",

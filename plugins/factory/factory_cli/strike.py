@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import argparse
 
-from factory_cli import ask, assume, claims, intent, next_step, project, retire, runs, tickets, unmerged
+from factory_cli import ask, assume, claims, intent, next_step, project, runs, tickets, unmerged
 from factory_cli.common import Context, FactoryError, atomic_write, given
 
 FINISHED = ("report", "done", "closed")  # a run here takes no more work; the follow-up does
@@ -81,11 +81,11 @@ def _rule(ctx: Context, record: dict, line: str, instead: str) -> dict:
     active = intent.current(intent.read_entries(ctx))[0]
     past = [e for e in active if e["text"] != instead and e["text"] in {detail["instead"] for detail in earlier}]
     gone = [e["id"] for e in past if (e["text"], e.get("at")) in wrote and e["text"] not in others]
-    known = [e["id"] for e in active if e["text"] == instead and e.get("type") in retire.RULINGS]
+    known = [e["id"] for e in active if e["text"] == instead and e.get("type") in intent.RULINGS]
     said = {"supersedes": gone, "stays": [e["id"] for e in past if e["id"] not in gone]}
     if known and not gone:
         return {"entry": known[0], "wrote": None, **said}
-    entry = intent.append(ctx, "decision", instead, supersedes=gone)["id"]
+    entry = intent._append_locked(ctx, "decision", instead, gone)["id"]
     return {"entry": entry, "wrote": next(e["at"] for e in intent.read_entries(ctx) if e["id"] == entry), **said}
 
 
@@ -102,9 +102,11 @@ def strike(ctx: Context, ticket: str, number: int, instead: str, session: str) -
     if not instead:
         raise FactoryError("invalid_strike", f"give the rule that holds instead on standard input: factory strike {ticket} "
                            f"{number} --session {session} <<'TEXT', the rule on the next line, then TEXT")
-    follow = _follow_up(ctx, ticket) if _over(ctx, record) else None
-    rule = _rule(ctx, record, lines[number], instead)
-    record = runs.note(ctx, ticket, assume.STRUCK, {"text": lines[number], "instead": instead, "ticket": follow, "wrote": rule.pop("wrote")})
+    with intent.rule_lock(ctx):
+        follow = _follow_up(ctx, ticket) if _over(ctx, record) else None
+        rule = _rule(ctx, record, lines[number], instead)
+        record = runs.note(ctx, ticket, assume.STRUCK,
+                           {"text": lines[number], "instead": instead, "ticket": follow, "wrote": rule.pop("wrote")})
     if follow:
         _write_ticket(ctx, record, follow)
     return {"ticket": ticket, "struck": lines[number], "instead": instead, **rule, "follow_up": follow,

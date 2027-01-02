@@ -50,7 +50,7 @@ is still missing, keep the run parked and name the unresolved part.
 1. `factory run claim <id> --session <session>`, then
    `factory run advance <id> ground --session <session> --answer "<the answer, one line>"`, then
    `factory run advance <id> intake --session <session>`.
-2. For a ruling, `factory intent append --type decision --source developer --text "<id>: <what holds and where>"`.
+2. For a ruling, `factory intent append --type decision --ticket <id> --source developer --text "<what holds and where>"`.
    If the director delegates a choice, record your pick with `factory assume`.
 3. Recheck step 4 for remaining blockers. Apply the answer to the scope and the
    example that distinguishes the outcomes in steps 5 and 6.

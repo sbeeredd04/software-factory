@@ -46,6 +46,7 @@ In the Overleaf archive the same file is named `main.tex`. Choose pdfLaTeX and a
 | Inherited changes | [Crossing](research/crossing/README.md) | [Recount](research/crossing/replay.py) the two prohibited additions and five permitted merges separately. |
 | Table 18 | [Beacon](research/beacon/README.md) | [Recount the paired histories](research/beacon/replay.py) from [the saved observations](research/beacon/results.json). |
 | Table 19 | [Bindery](research/bindery/README.md) | [Replay the deliveries and remove each repair](research/bindery/replay.py) using the [saved records](research/bindery/records.json). |
+| Table 20 | [Print queue observations](#print-queue-observations) | Recompute each milestone from the first shell action and sum each worker’s command times separately. |
 | Parked decisions | [Echo](research/echo/README.md) | [Recount](research/echo/replay.py) two projects, eight handoffs and the protected failure. |
 | High-risk plan approval | [Warrant](research/warrant/README.md) | [Recount](research/warrant/replay.py) the 15 paired decisions. Check the protected edit and the later change of objective separately. |
 | Finding a command | [Latch](research/latch/README.md) | [Recount](research/latch/replay.py) eight handoffs, the four matched pairs and the decision to keep the current index. |
@@ -80,3 +81,29 @@ done
 [draw.py](figures/draw.py) renders the three editable DOT files and writes TikZ, PDF and SVG for the three data panels. It checks each time series against its [saved area](research/delivery/deadlines.json) in capability-nanoseconds. Edit the generator for a lasting plot change to these panels. The booking, intake, stock and learning figures have their own editable TikZ files and are compiled separately. An edit to a generated TikZ file alone will disappear at the next redraw. Font substitutions and PDF metadata can differ across systems.
 
 For numerical replication use the [research index](research/README.md) and [delivery replay](research/delivery/README.md). They distinguish fresh computations, historic aggregate inputs and measured worker traces. Replaying the traces establishes how those commits scored. Estimating performance variation requires new workers.
+
+## Print queue observations
+
+Both workers kept the input untouched and passed the same independent tests. These are the times behind Table 20. The revised worker launched first. The earlier worker launched 11.100 seconds later. Each row is in seconds.
+
+| Observation | Earlier | Revised |
+|---|---:|---:|
+| Launch to first shell action | 12.151559 | 14.054834 |
+| First action to frozen examples | 52.808625 | 27.745889 |
+| First action to passing files | 77.320626 | 57.654691 |
+| First action to last shell exit | 101.010841 | 84.564502 |
+| First action to collection | 109.224343 | 90.754675 |
+
+Add the first and last rows to recover each worker's time from launch to collection. Add the launch offset only to the earlier worker's total to put both on one clock. The later collection ends the paired run. The timing of passing files is the first recorded snapshot that retained those contents.
+
+The following are individual workflow command durations in launch order. Sum each list before rounding. These durations are already included in the elapsed times.
+
+Earlier worker (11 commands)
+
+`0.494663` `0.054735` `0.053110` `0.083804` `0.079035` `0.086029` `0.242044` `1.131466` `2.536847` `0.556057` `0.136092`
+
+Revised worker (7 commands)
+
+`0.504418` `0.052875` `0.246938` `1.137921` `2.842852` `0.560503` `0.139318`
+
+The observations support a timing audit. They cannot separate model reasoning from scheduling or establish a typical difference from one pair.

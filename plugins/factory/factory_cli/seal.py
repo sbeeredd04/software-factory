@@ -49,6 +49,8 @@ def _report(ctx: Context, record: dict, step: str, remote: bool, lane: bool = Fa
     into = unmerged.shared(ctx) if step == ending.REMOTE and not lane else None
     untested = "".join(f" No test covers it: {said['text']}." for said in assume.instead_of_a_test(record))
     summary = f"Verified {record['ticket']} at tier {record.get('tier', 'low')}.{untested}" + assume.sentence(record)
+    if warning := say.frozen_warning(record):
+        summary += f" {warning.capitalize()}."
     builds_on = [] if lane else unmerged.held(ctx, record["ticket"], "HEAD")
     where = "" if lane else _where(ctx, record, builds_on)
     if lane:
@@ -80,7 +82,7 @@ def _kept(report: dict) -> dict:
     return {key: value for key, value in report.items() if key not in ("say", "body")}
 
 
-def seal(ctx: Context, ticket: str, session: str) -> dict:
+def seal(ctx: Context, ticket: str, session: str, *, expected: list[str] | None = None) -> dict:
     ticket = runs._check_ticket(ticket)
     record = runs.load(ctx, ticket)
     if record is None:
@@ -91,15 +93,19 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
             f"run '{ticket}' is in {record['phase']}; factory seal runs after verify passes (phase integrate)",
         )
     remote = land_approve.has_remote(ctx)
+    if expected is not None and remote:
+        raise land.scope_error()
     if remote:
         unmerged.refresh(ctx)
     step = ending.step(ctx, record)
-    if ending.merges(ctx, record):
+    if expected is not None and step != ending.LAND:
+        raise land.scope_error()
+    if expected is not None or ending.merges(ctx, record):
         report = _report(ctx, record, step, remote, lane=True)
         if step == ending.REMOTE:  # unattended landing is remote-only
             landing = land_remote.land(ctx, ticket, session, report=_kept(report))
         else:
-            landing = land.land(ctx, ticket, session, report=_kept(report))
+            landing = land.land(ctx, ticket, session, report=_kept(report), expected=expected)
         if landing["landed"]:
             report["say"] += f"\nMerged into {landing['into']}."
         return {
@@ -111,7 +117,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
     binding.check(ctx, record)  # the working tree is the patch the pass verified
     _require_committed(ctx, record, session)
     findings.refuse_open(record)
-    assume.refuse_struck(record)
+    assume.refuse_struck(ctx, record)
     report = _report(ctx, record, step, remote)
     report["trailers"] = trailers.lines(ctx, record)
     if step == ending.REMOTE:
@@ -140,7 +146,7 @@ def seal(ctx: Context, ticket: str, session: str) -> dict:
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
-    return seal(ctx, args.ticket, args.session)
+    return seal(ctx, args.ticket, args.session, expected=land.expectation(args))
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -151,4 +157,5 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     parser.add_argument("ticket", help="ticket id")
     parser.add_argument("--session", required=True, help="the claiming session id")
+    land.merge_option(parser)
     parser.set_defaults(func=_handle)

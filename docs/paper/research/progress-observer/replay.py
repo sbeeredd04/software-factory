@@ -79,9 +79,13 @@ def replay(name="cases"):
         plugin = shutil.copytree(PLUGIN, Path(tmp) / "factory", ignore=shutil.ignore_patterns("__pycache__"))
         sys.path.insert(0, str(plugin))
         try:
-            current = plugin / "factory_cli" / "progress.py"
+            current = plugin / "factory_cli" / "studied.py"
             baseline = plugin / "factory_cli" / "before.py"
-            shutil.copyfile(current, baseline)
+            frozen = (HERE / "observer.py.txt").read_bytes()
+            if hashlib.sha256(frozen).hexdigest() != "6f7c425ab73d585557725e039adbc9ec85e5eb31b3e5ee65ea6462c70c136e70":
+                raise ValueError("Studied observer changed")
+            current.write_bytes(frozen)
+            baseline.write_bytes(frozen)
             restore_baseline(baseline)
             return {"schema": 1, "cases_sha256": digest,
                     "baseline": score(baseline, traces), "current": score(current, traces)}

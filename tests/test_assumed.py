@@ -211,7 +211,10 @@ def test_a_struck_line_is_not_said_again(cli, project: Path):
     assume(cli, project, ONE)
     code, data, _ = cli(project, "strike", TICKET, "1", "--session", SESSION, stdin="Names keep their case.\n")
     assert code == 0, data
-    assert instead(cli, project, 1, THREE)[1]["error"]["code"] == "already_struck"
+    assert cli(project, "intent", "append", "--type", "decision", "--text", "Use lower case", "--supersedes", data["entry"])[0] == 0
+    error = instead(cli, project, 1, THREE)[1]["error"]
+    assert error["code"] == "already_struck"
+    assert "intent show" in error["message"] and "Names keep their case" not in error["message"]
 
 
 @pytest.mark.parametrize("folder", ["plugins/factory/skills", "plugins/factory/factory_cli", "plugins/factory/agents"])

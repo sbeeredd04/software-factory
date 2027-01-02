@@ -65,7 +65,7 @@ def evaluate(data: dict) -> dict:
              "Use distinct source IDs.")
     _require(isinstance(data["cases"], list), "Supply a list of matched cases.")
     seen = set(sources)
-    roles = set()
+    by_role = {role: {"better": 0, "tied": 0, "worse": 0} for role in sorted(_ROLES)}
     losses, missing = [], []
     if len(sources) < 2:
         missing.append("insufficient_sources")
@@ -82,7 +82,6 @@ def evaluate(data: dict) -> dict:
         else:
             _require(_number(available, 1), "Each pair needs at least one available outcome.")
         seen.add(name)
-        roles.add(role)
         old = _arm(pair["before"], metric, available)
         new = _arm(pair["after"], metric, available)
         if new["protected"] is False:
@@ -100,11 +99,13 @@ def evaluate(data: dict) -> dict:
         before += old[metric]
         after += new[metric]
         gain = new[metric] - old[metric] if metric == "completed" else old[metric] - new[metric]
+        direction = "better" if gain > 0 else "worse" if gain < 0 else "tied"
+        by_role[role][direction] += 1
         if role == "fresh":
             fresh_gain += gain
         if metric in _COSTS and gain < 0:
             losses.append({"case": name, "reason": "higher_cost"})
-    missing.extend("missing_" + role for role in sorted(_ROLES - roles))
+    missing.extend("missing_" + role for role, counts in by_role.items() if not any(counts.values()))
     total = after - before if metric == "completed" else before - after
     if fresh_gain <= 0:
         missing.append("no_fresh_gain")
@@ -114,6 +115,7 @@ def evaluate(data: dict) -> dict:
     return {
         "read_only": True, "decision": outcome, "adoption_authorized": False,
         "metric": metric, "before": before, "after": after, "gain": total, "fresh_gain": fresh_gain,
+        "metric_by_role": by_role,
         "minimum_gain": minimum, "cases": len(data["cases"]), "losses": losses, "holds": missing,
         "next": {
             "reject": "Keep the baseline. Inspect the losing pairs before changing the proposal.",

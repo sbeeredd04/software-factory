@@ -52,10 +52,13 @@ by separate reviewers, including paraphrased refutations and changed builds.
 ## Replay
 
 From the repository root with Python 3.11 or newer, compare the report byte for
-byte. The driver reverses the two edits in a temporary file using
-[the recorded changes](baseline.json) and checks the original source digest.
-It writes no project state. The [tests](../../../../tests/test_progress_observer_study.py)
-also pin the case digest and the one changed decision.
+byte. The `current` column refers to the [observer used in the study](observer.py.txt).
+The driver checks its source digest, reverses the two trial edits in a temporary
+copy using [the recorded changes](baseline.json) and checks the original source
+digest. It writes no project state. The [tests](../../../../tests/test_progress_observer_study.py)
+also compare the live observer’s signals with each recorded decision on both
+trace sets. These traces supply the notes directly. The [handoff test](../../../../tests/test_assignment.py)
+checks which notes survive the local cache limit.
 
 ```sh
 study=docs/paper/research/progress-observer

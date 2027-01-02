@@ -94,14 +94,21 @@ def test_a_pull_request_opens_with_the_same_and_ends_with_the_trailers(cli, desk
     assert CHECKED in body and body[-2].startswith("Factory-Verify: pass ") and body[-1] == "Factory-Feature: none"
 
 
-def test_a_struck_line_keeps_its_number_in_the_pull_request_and_says_what_holds_instead(cli, desk: Path, tmp_path: Path):
+def test_a_struck_line_keeps_its_number_and_reports_the_decision_at_the_time(cli, desk: Path, tmp_path: Path):
     git(tmp_path, "init", "-q", "--bare", str(tmp_path / "origin.git"))
     git(desk, "remote", "add", "origin", str(tmp_path / "origin.git"))
     sealed(cli, desk, BYE, "guests are greeted too", "the greeting has no comma")
-    assert run_cli(desk, "strike", "t1", "1", "--session", "s", stdin="Guests get no greeting\n")[0] == 0
+    strike = cli(desk, "strike", "t1", "1", "--session", "s", stdin="Guests get no greeting\n")[1]
     assert cli(desk, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
-    body = cli(desk, "seal", "t1", "--session", "s")[1]["report"]["body"].split("\n")
-    assert body[2:4] == ["1. guests are greeted too (struck; what holds instead: Guests get no greeting)", "2. the greeting has no comma"]
+    later = "Greet returning guests privately"
+    assert cli(desk, "intent", "append", "--type", "decision", "--text", later, "--supersedes", strike["entry"])[0] == 0
+    assert cli(desk, "seal", "t1", "--session", "s")[1]["error"]["code"] == "struck_line"
+    assert cli(desk, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    report = cli(desk, "seal", "t1", "--session", "s")[1]["report"]
+    original = "1. guests are greeted too (struck in favor of “Guests get no greeting” at the time)"
+    assert report["body"].splitlines()[2:4] == [original, "2. the greeting has no comma"]
+    for field in ("summary", "say", "body"):
+        assert original in report[field] and later not in report[field]
 
 
 def passed(desk: Path, *items: dict) -> dict:
@@ -162,3 +169,131 @@ def test_recorded_limits_do_not_imply_the_worker_decided_them(cli, desk: Path, c
     assert report[1] == heading + ". To change an item, give its number and the replacement."
     start = 2 + int(choice)
     assert report[start:start+2] == [f"{n}. {line}" for n, line in enumerate(limits, 1+int(choice))]
+
+
+def test_the_session_keeps_numbers_when_grouping_choices_across_a_limit(monkeypatch):
+    from factory_cli import say
+
+    monkeypatch.setattr(say, "_checks", lambda *_: [])
+    record = {"numbered_from": 0, "history": [
+        {"event": "assumption", "detail": {"text": "Red"}},
+        {"event": "limits", "detail": {"limits": ["Single order"]}},
+        {"event": "assumption", "detail": {"text": "Large"}},
+    ]}
+    assert say.text(None, record, "").splitlines()[1:] == [
+        "- **1.** Red", "- **3.** Large", "- **2.** Single order",
+    ]
+
+
+def test_handoff_names_empty_feature_checks_without_publishing_the_command(project):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    check = {"check": "feature print", "command": "private runner", "result": "skipped", "detail": "3 skipped"}
+    record = passed(project, check, {**check, "check": "feature archive", "detail": "no test ran"},
+                    {**check, "check": "feature draft", "command": "", "detail": "no tests in the map"},
+                    {**check, "check": "feature live", "result": "pass"})
+    for report in (say.text(ctx, record, ""), say.body(ctx, record, [])):
+        assert "Not checked: feature tests skipped or absent for archive, print." in report
+        assert "private runner" not in report and "draft" not in report and "live" not in report
+
+
+def test_handoff_distinguishes_a_passing_command_from_a_skipped_sibling(project):
+    from factory_cli import regress
+
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    check = {"check": "regress sailing/examples/accept-last.sh", "command": "private runner", "result": "skipped", "detail": "1 skipped"}
+    record = passed(project, check, {**check, "check": "regress sailing/examples/accept-first.sh", "result": "pass"},
+                    {**check, "check": "regress rules/examples/accept-old.sh", "command": "", "detail": "retired: I4 holds instead"},
+                    {**check, "check": "regress prose/examples/accept-tip.md", "command": "", "detail": "no runnable command"},
+                    {**check, "check": "regress later", "command": "", "detail": "landed after this checkout was cut; land runs it"},
+                    {**check, "check": "regress pending/examples/accept-plan.sh", "detail": regress.UNBUILT})
+    assert say.checked(ctx, record) == (["1 earlier example command passed"],
+                                        ["earlier examples skipped or empty for sailing/examples/accept-last.sh"])
+    for report in (say.text(ctx, record, ""), say.body(ctx, record, [])):
+        assert "Not checked: earlier examples skipped or empty for sailing/examples/accept-last.sh." in report
+        assert "still hold" not in report and "private runner" not in report
+
+
+def test_handoff_counts_earlier_commands_without_guessing_which_tests_ran(project):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    check = {"check": "regress ferry/examples/accept-am.sh", "command": "private runner", "result": "pass", "detail": "OK (skipped=1)"}
+    record = passed(project, check, {**check, "check": "regress ferry/examples/accept-pm.sh", "detail": "OK"})
+    assert say.checked(ctx, record) == (["2 earlier example commands passed"], [])
+
+
+def test_handoff_bounds_empty_earlier_examples_and_keeps_runner_output_private(project):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    check = {"command": "private runner", "result": "skipped", "detail": "no test ran"}
+    record = passed(project, *({**check, "check": f"regress r/examples/accept-{n}.py"} for n in "dcba"),
+                    {**check, "check": "regress r/examples/accept-e.py", "result": "error", "detail": "private output"})
+    assert say.checked(ctx, record) == ([], ["earlier examples skipped or empty for r/examples/accept-a.py, "
+                                            "r/examples/accept-b.py, r/examples/accept-c.py and 1 more"])
+
+
+def test_handoff_keeps_unusual_earlier_example_paths_in_the_evidence(project):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    check = {"check": "regress a/examples/accept-@reader.sh", "command": "private runner", "result": "skipped", "detail": "1 skipped"}
+    assert say.checked(ctx, passed(project, check)) == ([], ["earlier examples skipped or empty for (see evidence)"])
+
+
+def test_an_uncertain_preservation_report_keeps_the_original_number_and_private_evidence(project):
+    from factory_cli import assume
+
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    claim = {"check": "same-behaviour", "command": "", "result": "skipped", "detail": "private first comparison"}
+    record = {**passed(project, claim), "numbered_from": 0}
+    current = {**claim, "unconfirmed_examples": 2}
+    record["history"].extend(passed(project, current)["history"])
+    line, = assume.lines(record)
+    assert line["n"] == 1 and line["text"] == claim["detail"]
+    for report in (say.text(ctx, record, ""), say.body(ctx, record, [])):
+        assert "2 frozen examples" in report and "private" not in report
+    record["history"].extend(passed(project, {**current, "detail": "private second comparison"})["history"])
+    assert assume.lines(record)[0]["n"] == 2
+
+
+def test_skips_qualify_the_numbered_preservation_claim_through_a_correction(project):
+    from factory_cli import assume
+
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    example = {"check": ".factory/tickets/t1/examples/accept-private.py", "command": "private runner",
+               "result": "skipped", "passed_both": True, "skipped": 2, "base_skipped": 1, "detail": "private output"}
+    claim = {"check": "same-behaviour", "command": "", "result": "skipped", "detail": "private comparison"}
+    record = {**passed(project, claim), "numbered_from": 0}
+    current = {**claim, "example_skips": 2, "base_example_skips": 1}
+    record["history"].extend(passed(project, example, current)["history"])
+    expected = "1. preservation uncertain. Frozen examples skipped 2 tests on the change and 1 test on the base"
+    for report in (assume.sentence(record), say.text(ctx, record, ""), say.body(ctx, record, [])):
+        assert expected in report and "private" not in report
+    record["history"].append({"event": "struck", "detail": {"text": claim["detail"], "instead": "Check both cases"}})
+    record["history"].extend(passed(project, example, {**current, "unconfirmed_examples": 1})["history"])
+    line, = assume.lines(record)
+    assert line["n"] == 1 and line["text"] == claim["detail"]
+    for report in (assume.sentence(record), say.text(ctx, record, ""), say.body(ctx, record, [])):
+        assert "1 frozen example lacked a passing test summary" in report
+        assert "skipped 2 tests on the change and 1 test on the base" in report
+        assert "struck in favor of “Check both cases”" in report and "private" not in report
+    record["history"].extend(passed(project, claim)["history"])
+    assert "preservation uncertain" not in assume.sentence(record)
+
+
+@pytest.mark.parametrize("bad", [True, 0, -1, 2.5, None, "private", []])
+def test_example_skips_only_uses_positive_integer_counts(bad):
+    from factory_cli import assume
+
+    assert assume.example_skips({"example_skips": bad, "base_example_skips": bad}) == ""
+    assert assume.example_skips({"example_skips": 1, "base_example_skips": bad}) == "frozen examples skipped 1 test on the change"
+    assert assume.example_skips({"example_skips": bad, "base_example_skips": 3}) == "frozen examples skipped 3 tests on the base"
+
+
+def test_a_preservation_check_with_skips_cannot_take_credit_for_a_separate_fix(project):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    frozen = {"check": ".factory/tickets/t1/examples/accept-a.py", "result": "skipped", "passed_both": True,
+              "command": "private comparison", "skipped": 2, "base_skipped": 1}
+    changed = {"check": "change-test", "command": "private change", "result": "pass", "skipped": 1}
+    record = passed(project, frozen, changed)
+    record["history"][0]["detail"]["kernel_checks"] = True
+    for text in (say.text(ctx, record, ""), say.body(ctx, record, [])):
+        assert "a frozen command fails" not in text and "a test fails" not in text
+        assert "frozen examples skipped 2 tests on the change and 1 test on the base" in text
+        assert "1 test of this change, which was skipped" in text
+        assert "private" not in text

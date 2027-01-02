@@ -55,12 +55,14 @@ verifies the combined change.
 
 ## 5. Move on
 
-Use frozen examples unchanged. On a fresh high plan settle open product choices,
-then submit the first required cases with `factory ticket draft <id> --session <session>`
-and freeze before asking for approval (`examples.md`). If a revision invalidates
-a frozen case, preserve it and resolve intake before requesting a decision.
-For other missing examples follow `../../intake/references/examples.md` and
-run `factory freeze <id>`. Escalate any lock mismatch. Respect the ticket kind.
+Use frozen examples unchanged. Escalate a missing or mismatched prior lock.
+On a fresh full or high plan, including an imported feature, settle open
+product choices. For the first required cases follow the ticket kind in
+`../../intake/references/examples.md`. Submit them with
+`factory ticket draft <id> --session <session>` and run
+`factory freeze <id> --before-build` before building or requesting approval
+(`examples.md`). If a revision invalidates a frozen case, preserve it and
+resolve intake before requesting a decision.
 
 For high tier read `factory run show <id>`. Without a current `approved_plan`,
 park for the exact plan (`escalate.md`). A later park or a change to the plan,

@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import re
 import shlex
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -107,6 +108,22 @@ def test_every_place_names_the_name_the_claim_was_made_under(cli, project: Path)
     assert cli(project, "assume", "t1", "--session", "my label", "--text", "x", env=HOST)[0] == 0
 
 
+@pytest.mark.parametrize("label", ["--ticket", "worker's <session>"])
+def test_recovery_renders_the_claim_label_once(cli, project, label):
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    assert cli(project, "begin", "t1", f"--session={label}", "--lane", "fast", "--ask", "Do t1.", env=HOST)[0] == 0
+    git(project, "switch", "-q", "main")
+    event = json.dumps({"session_id": HOST["CLAUDE_CODE_SESSION_ID"]})
+    compact = cli(project, "checkpoint", "--hook", stdin=event, env=HOST)[1]["resume"]
+    choice = cli(project, "next", "--ticket", "t1", f"--session={label}", env=HOST)[1]
+    steps = [commands(after(text)) for text in (note(cli, project), compact, stop(cli, project), choice["reason"])]
+    assert all(step == steps[0] for step in steps), steps
+    begin, verify = steps[0]
+    assert begin[:2] == ["begin", "t1"] and verify == ["verify", "t1", *begin[2:]]
+    code, resumed, _ = cli(project, *begin, env=HOST)
+    assert code == 0 and resumed["session"] == label, resumed
+
+
 def test_after_an_edit_the_note_names_verify_and_before_the_commit_no_bare_seal(cli, project: Path):
     integration(cli, project)
     fast_lane(cli, project, "t1")
@@ -118,8 +135,44 @@ def test_after_an_edit_the_note_names_verify_and_before_the_commit_no_bare_seal(
     assert commands(step) == [["seal", "t1", "--session", "h1"]]
     (project / "value.txt").write_text("newer\n", encoding="utf-8")
     step = after(note(cli, project))
-    assert step.startswith("commit only authorized ticket edits")
+    assert "commit" not in step and "preserve unrelated edits" in step
+    assert "clean checkout" in step and step.count("verify") == 1
     assert commands(step) == [["verify", "t1", "--session", "h1"]]
+    head = git(project, "rev-parse", "HEAD")
+    result = cli(project, *commands(step)[0], env=HOST)[1]
+    assert result["verdict"] == "fail"
+    assert git(project, "rev-parse", "HEAD") == head
+
+
+@pytest.mark.parametrize("failure", ["comparison", "inventory"])
+def test_unreadable_coverage_keeps_work_until_the_next_successful_read(cli, project: Path, monkeypatch, failure):
+    from conftest import PLUGIN
+    from factory_cli import binding, next_step, runs, untracked
+    from factory_cli.common import Context, FactoryError
+
+    verified(cli, project)
+    ctx = Context(project, PLUGIN)
+    record = runs.load(ctx, "t1")
+    head = git(project, "rev-parse", "HEAD")
+    draft = project / "another.txt"
+    draft.write_text("pending\n", encoding="utf-8")
+
+    def unreadable(*args, **kwargs):
+        if failure == "inventory":
+            raise subprocess.CalledProcessError(128, ["git", "-C", "private", "ls-files"])
+        raise FactoryError("git_failed", "private read failure")
+
+    with monkeypatch.context() as patch:
+        if failure == "inventory":
+            patch.setattr(untracked, "_listed", unreadable)
+        else:
+            patch.setattr(binding, "bind", unreadable)
+        step = next_step.step(ctx, record, "h1", "h1")
+        assert "factory next --ticket t1 --session h1" in step and "preserve" in step.lower()
+        assert not commands(step) and "commit" not in step and "private" not in step
+    assert commands(next_step.step(ctx, record, "h1", "h1")) == [["verify", "t1", "--session", "h1"]]
+    assert git(project, "rev-parse", "HEAD") == head and draft.read_text(encoding="utf-8") == "pending\n"
+    assert runs.load(ctx, "t1") == record
 
 
 def test_a_run_whose_branch_is_not_checked_out_is_begun_again_first(cli, project: Path):
@@ -147,3 +200,167 @@ def test_a_checkpoints_note_names_no_folder_of_this_machine(cli, project: Path):
     said = git(lane, "log", "-1", "--format=%B")
     assert "Factory-Resume: Resume run t1" in said and str(project.parent) not in said, said
     assert record(project, "t1")["phase"] in said
+
+
+def test_unreadable_feature_history_preserves_a_verified_draft(cli, project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import feature_select, next_step, verify_run
+    from factory_cli.common import Context, FactoryError
+    from test_features import add
+    from test_verify_draft import SESSION, TICKET, staged_correction
+
+    add(cli, project, "greet", "--file", "value.txt", "--status", "verified", "--test", "grep -qx new value.txt")
+    git(project, "add", "-f", ".factory/features.json")
+    staged_correction(cli, project)
+    assert cli(project, "verify", TICKET, "--session", SESSION)[1]["verdict"] == "pass"
+    ctx = Context(project, PLUGIN)
+    before = record(project, TICKET)
+    retry = ["next", "--ticket", TICKET, "--session", SESSION]
+
+    def unreadable(*args):
+        raise FactoryError("git_failed", "private map read error")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(feature_select, "_prior_owners", unreadable)
+        step = next_step.step(ctx, before, SESSION, SESSION)
+        assert shlex.join(["factory", *retry]) in step and "preserve" in step.lower()
+        assert not commands(step) and "commit" not in step and "private" not in step
+        with pytest.raises(FactoryError) as refused:
+            verify_run._again(ctx, TICKET, SESSION, before)
+        assert refused.value.code == "git_failed" and "private" not in refused.value.message
+
+    code, advice, _ = cli(project, *retry)
+    assert code == 0 and "commit only authorized ticket edits" in advice["reason"]
+    assert record(project, TICKET) == before
+    assert git(project, "show", "HEAD:value.txt") == "wrong"
+    assert git(project, "show", ":value.txt") == "new"
+
+
+def test_unreadable_feature_history_allows_only_an_existing_merge_receipt(cli, project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import feature_select, next_step
+    from factory_cli.common import Context, FactoryError
+    from test_features import add
+    from test_landing_recovery import begin_lane
+
+    add(cli, project, "price", "--file", "price.txt", "--status", "verified", "--test", "grep -qx new price.txt")
+    integration(cli, project)
+    lane = begin_lane(cli, project, "price")
+    finish(cli, lane, "price", {"price.txt": "new"})
+    ctx = Context(lane, PLUGIN, project)
+    before = record(project, "price")
+
+    def unreadable(*args):
+        raise FactoryError("git_failed", "private map read error")
+
+    monkeypatch.setattr(feature_select, "_prior_owners", unreadable)
+    assert not commands(next_step.step(ctx, before, "price", "price"))
+    git(project, "merge", "--no-ff", "--no-edit", "factory/price")
+    assert commands(next_step.step(ctx, before, "price", "price")) == [["land", "price", "--session", "price"]]
+    (lane / "price.txt").write_text("different")
+    assert not commands(next_step.step(ctx, before, "price", "price"))
+    assert record(project, "price") == before
+
+
+@pytest.mark.parametrize("state", [
+    "corrected", "pending", "rechecked", "loose", "staged", "note", "conflicting", "duplicate",
+])
+def test_next_checks_the_answer_on_the_branch_begin_will_restore(cli, project, state):
+    from conftest import RED
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    append = ("intent", "append", "--type", "decision", "--text")
+    old = cli(project, *append, "t1: Include reserved stock")[1]["id"]
+    if state == "rechecked":
+        git(project, "add", ".factory/intent")
+        git(project, "commit", "-qm", "Record earlier answer")
+    assert cli(project, "begin", "t1", "--session", "h1", "--ask", "Fix stock totals", "--lane", "fast")[0] == 0
+    files = {"accept-stock.sh": RED, "NO_REJECT.md": "No invalid cases.\n"}
+    assert cli(project, "ticket", "draft", "t1", "--session", "h1", stdin=json.dumps(files))[0] == 0
+    assert cli(project, "freeze", "t1")[0] == 0
+    (project / "built.txt").write_text("8\n")
+    git(project, "add", "built.txt", ".factory/tickets", ".factory/intent")
+    git(project, "commit", "-qm", "Fix stock totals")
+    assert cli(project, *VERIFY)[1]["verdict"] == "pass"
+    proposal = ["--pending"] if state == "pending" else []
+    if state == "note":
+        append = ("intent", "append", "--type", "note", "--text")
+    assert cli(project, *append, "Exclude reserved stock", "--supersedes", old, *proposal)[0] == 0
+    if state in ("conflicting", "duplicate"):
+        other = "Exclude reserved stock" if state == "duplicate" else "Count all stock"
+        assert cli(project, *append, other, "--supersedes", old)[0] == 0
+    if state == "rechecked":
+        (project / "built.txt").write_text("5\n")
+        assert cli(project, *VERIFY)[1]["verdict"] == "pass"
+    git(project, "add", ".factory/intent", "built.txt")
+    git(project, "commit", "-qm", "Record stock decision")
+    assert cli(project, "run", "release", "t1", "--session", "h1")[0] == 0
+    git(project, "switch", "-q", "main")
+    if state in ("loose", "staged"):
+        assert cli(project, *append, "Keep the unrelated report")[0] == 0
+        if state == "staged":
+            git(project, "add", ".factory/intent")
+    query = ("next", "--ticket", "t1", "--session", "relief")
+    reason = cli(project, *query)[1]["reason"]
+    assert "reserved stock" not in reason and git(project, "branch", "--show-current") == "main"
+    assert "factory begin t1 --session relief" in reason
+    if state == "pending":
+        assert "factory seal t1 --session relief" in reason and "verify" not in reason
+    elif state in ("corrected", "duplicate"):
+        assert "intent show" in reason and "factory verify t1 --session relief" in reason
+        assert "seal" not in reason and "factory next" not in reason
+    else:
+        assert "intent show" in reason and "factory next --ticket t1 --session relief" in reason
+        assert "seal" not in reason and "verify" not in reason
+    if state == "staged":
+        staged = git(project, "ls-files", "-s", ".factory/intent")
+        assert cli(project, "begin", "t1", "--session", "relief")[0] == 1
+        assert git(project, "ls-files", "-s", ".factory/intent") == staged
+        assert git(project, "branch", "--show-current") == "main"
+        return
+    resumed = cli(project, "begin", "t1", "--session", "relief", "--context")[1]
+    assert resumed["branch"] == "factory/t1" and resumed["phase"] == "integrate"
+    if state in ("pending", "rechecked"):
+        assert "next_step" not in resumed
+    else:
+        assert "factory intent show" in resumed["next_step"] and "conflicting" in resumed["next_step"]
+        assert "factory verify t1 --session relief" in resumed["next_step"]
+    after_switch = cli(project, *query)[1]["reason"]
+    assert ("factory seal" if state in ("pending", "rechecked") else "factory verify") in after_switch
+
+
+@pytest.mark.parametrize("fields", [
+    {"supersedes": "I1"}, {"supersedes": [1]}, {"status": "possibly"},
+    {"text": 42, "revokes": "a" * 64},
+])
+def test_switch_preview_declines_unreadable_decision_shapes(monkeypatch, project, fields):
+    from conftest import PLUGIN
+    from factory_cli import intent
+    from factory_cli.common import Context
+
+    row = {"id": "I2", "type": "decision", "text": "Correct the count", "source": "prompt", **fields}
+    monkeypatch.setattr(intent, "_committed", lambda ctx, ref="HEAD": "" if ref == "HEAD" else json.dumps(row))
+    assert intent.branch_entries(Context(project, PLUGIN), "factory/t1") is None
+
+
+def test_begin_distinguishes_a_new_ruling_from_a_checked_one(cli, project):
+    decided(cli, project, seal=False)
+    append = ("intent", "append", "--type", "decision", "--text")
+    old = cli(project, *append, "t1: Use gross weight")[1]["id"]
+    assert cli(project, *VERIFY, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, *append, "Use net weight", "--supersedes", old)[0] == 0
+    begin = ("begin", "t1", "--session", "h1", "--context")
+    before = cli(project, *begin, env=HOST)[1]
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
+    (project / "weights.py").write_text("def weight(gross, tare): return gross - tare\n")
+    (project / "test_net.py").write_text("from weights import weight\nassert weight(10, 2) == 8\n")
+    git(project, "add", "weights.py", "test_net.py")
+    git(project, "commit", "-qm", "Use net weight")
+    assert cli(project, *VERIFY, env=HOST)[1]["verdict"] == "pass"
+    after = cli(project, *begin, env=HOST)[1]
+    assert before["context"] == after["context"]
+    assert before["phase"] == after["phase"] == "integrate"
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["sealed"]
+    assert "net weight" not in before["next_step"] and "factory intent show" in before["next_step"]
+    assert commands(before["next_step"]) == [["verify", "t1", "--session", "h1"]]
+    assert "next_step" not in after

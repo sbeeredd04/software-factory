@@ -46,6 +46,18 @@ def test_observing_never_moves_the_run_or_stop_hook(cli, project, monkeypatch):
     assert "verdict" not in result
 
 
+def test_history_is_an_opt_in_read_of_retained_observations(cli, project):
+    start(cli, project)
+    assert cli(project, "progress", T, "--history")[1]["history"] == []
+    notes = [add(cli, project, criterion=name, outcome=result)[1]["latest"]
+             for name, result in (("A", "refuted"), ("B", "observed"), ("C", "observed"))]
+    before = cli(project, "progress", T)[1]
+    assert "history" not in before and before["latest"] == notes[-1]
+    assert cli(project, "progress", T, "--history", "--session", "other")[1] == {**before, "history": notes}
+    assert cli(project, "progress", T, "--history", "--record", "--session", S, stdin=json.dumps(CASE))[0] != 0
+    assert cli(project, "progress", T)[1] == before
+
+
 def test_rejected_writes_do_not_acquire_renew_or_release(cli, project, tmp_path):
     start(cli, project)
     path = record_file(project)
@@ -109,7 +121,7 @@ def test_repeated_failure_comparison_needs_matching_checks_and_no_intervening_pa
         assert progress.summary({"history": events})["signals"] == []
 
 
-def test_invalid_payloads_and_cache(cli, project):
+def test_invalid_payloads_and_cache(cli, project, monkeypatch):
     start(cli, project)
     for fields in ({"outcome": "passed"}, {"evidence": "x"*1000}, {"criterion": " "},
                    {"next": "line\nfeed"}, {"change": 7}, {"override": True}, {"evidence": "\ud800"},
@@ -120,7 +132,13 @@ def test_invalid_payloads_and_cache(cli, project):
     cache(project).write_text("bogus")
     data = cli(project, "progress", T)[1]
     assert "observations_unreadable" in data["signals"] and data["latest"] is None
+    assert cli(project, "progress", T, "--history")[1] == {**data, "history": None}
     assert add(cli, project)[0] == 1 and cache(project).read_text() == "bogus"
+
+    # An ordinary file in place of a parent directory blocks the read.
+    monkeypatch.setattr(progress, "_path", lambda ctx, ticket: cache(project) / "notes.json")
+    report, notes = progress.snapshot({"ticket": T}, Context(project=project, plugin_root=PLUGIN))
+    assert notes is None and "observations_unreadable" in report["signals"]
 
 
 def test_serialized_writers_and_bounded_storage(cli, project, monkeypatch):
@@ -135,6 +153,7 @@ def test_serialized_writers_and_bounded_storage(cli, project, monkeypatch):
     for i in range(progress.LIMIT + 2):
         progress.record(ctx, T, S, {**CASE, "evidence": str(i)})
     retained = progress.observations(ctx, json.loads(record_file(project).read_text()))
+    assert cli(project, "progress", T, "--history")[1]["history"] == retained
     assert len(retained) == progress.LIMIT
     assert retained[0]["evidence"] == "2" and retained[-1]["evidence"] == str(progress.LIMIT + 1)
 
@@ -185,3 +204,39 @@ def test_independent_refutations_can_share_an_output():
                "evidence": [{"check": "contracts", "result": "fail"}]}}
     record = {"history": [failure, failure]}
     assert progress._summary(record, [first, second])["signals"] == ["repeated_failure"]
+
+
+def test_failure_signal_distinguishes_commands_under_one_check():
+    def verdict(*commands):
+        rows = [{"check": "feature catalog", "command": command, "result": "fail"} for command in commands]
+        return {"event": "verdict", "detail": {"verdict": "fail", "evidence": rows}}
+
+    first, second = "check private-import", "check private-export"
+    for earlier, later in (
+        (verdict(first), verdict(second)),
+        (verdict(first, second), verdict(first)),
+        (verdict(first), verdict(first, second)),
+        (verdict([first]), verdict([first])),
+    ):
+        assert progress.summary({"history": [earlier, later]})["signals"] == []
+    summary = progress.summary({"history": [verdict(first, second), verdict(second, first)]})
+    assert summary["signals"] == ["repeated_failure"]
+    assert first not in str(summary) and second not in str(summary)
+
+
+def test_repaired_feature_command_does_not_look_like_the_next_failure(cli, project):
+    from test_features import _verify_project, add
+
+    _verify_project(cli, project, example=True)
+    first, second = "test ! -f inbound", "test ! -f outbound"
+    add(cli, project, "catalog", "--status", "shipped", "--file", "value.txt", "--test", first, "--test", second)
+    for marker, expected in (("inbound", first), ("outbound", second)):
+        path = project / marker
+        path.touch()
+        code, result, _ = cli(project, "verify", "t2", "--session", "s")
+        assert code == 0 and result["verdict"] == "fail"
+        assert [e["command"] for e in result["evidence"] if e["result"] == "fail"] == [expected]
+        path.unlink()
+    observation = cli(project, "progress", "t2")[1]
+    assert observation["signals"] == []
+    assert cli(project, "assignment", "t2")[1]["run"]["progress"] == observation

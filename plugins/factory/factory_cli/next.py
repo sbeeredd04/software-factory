@@ -23,10 +23,12 @@ unfinished prerequisites. Stop without an offer when none can proceed.
 from __future__ import annotations
 
 import argparse
-import os
+from functools import cache
+from pathlib import Path
+from typing import Iterator, NamedTuple
 
-from factory_cli import assume, claims, findings, focus, fuel, intent, next_step, pr_tend, project, queue, regress, runs, tickets, unmerged
-from factory_cli.common import Context, FactoryError
+from factory_cli import assume, claims, findings, focus, fuel, intent, next_step, pr_tend, project, queue, regress, runs, setup_commit, tickets, unmerged
+from factory_cli.common import Context, FactoryError, git_names, run_git
 
 SKIPPED_PHASES = frozenset({"done", "closed", "parked"})
 # H102: at 100 real moments an agent with the person's record named three pieces of work; 42% of them were asked for in the next message
@@ -44,11 +46,13 @@ def _created_at(record: dict) -> str:
     return ""
 
 
-def _held_by_other(ctx: Context, ticket: str, session: str | None) -> bool:
+def _held_by_other(ctx: Context, ticket: str, session: str | None, hook_host: str | None = None) -> bool:
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     if lock is None or claims.expired(lock):
         return False
-    return session is None or not claims.usable(lock, session, str(ctx.project.resolve()), ctx.lane)
+    if hook_host:
+        session = claims.label(lock, hook_host) or session
+    return session is None or not claims.usable(lock, session, str(ctx.project.resolve()), ctx.lane, hook_host)
 
 
 def _frozen_without_run(ctx: Context, have_run: set[str]) -> list[str]:
@@ -95,15 +99,11 @@ def _scope(ctx: Context, target: str, known: set[str], stopped: set[str], done: 
 
 
 def pick(ctx: Context, session: str | None = None, ticket: str | None = None, *, for_wake: bool = False) -> dict:
-    """{ticket, reason}: the next workable ticket, or null with the reason; <session> in the reason becomes the
-    given session, or this Claude Code session's id, so the command it names can be run as written."""
+    """{ticket, reason}: the next workable ticket, or null with the reason."""
     if ticket is not None:
         tickets.validate_id(ticket)
-    picked = _pick(ctx, session, ticket, for_wake=for_wake)
-    real = session or os.environ.get("CLAUDE_CODE_SESSION_ID")
-    if real and isinstance(picked.get("reason"), str):
-        picked["reason"] = picked["reason"].replace("<session>", real)
-    return picked
+    choice, _ = _pick(ctx, session, ticket, for_wake=for_wake)
+    return choice
 
 
 def _inventory(ctx: Context) -> tuple[list[dict], list[str], list[str], list[str], set[str]]:
@@ -115,39 +115,231 @@ def _inventory(ctx: Context) -> tuple[list[dict], list[str], list[str], list[str
     return records, fresh, imported, landed, done
 
 
-def focused_tickets(ctx: Context, target: str) -> dict[str, list[str] | None]:
-    """For hooks, distinguish unrelated work from blocked members of the chain."""
-    records, fresh, imported, _, done = _inventory(ctx)
-    known = {r["ticket"] for r in records}.union(fresh, imported)
-    stopped = {r["ticket"] for r in records if r.get("phase") in SKIPPED_PHASES}
-    holds, unresolved = queue.selection(ctx)
+class _Scan(NamedTuple):
+    records: list[dict]
+    fresh: list[str]
+    imported: list[str]
+    landed: list[str]
+    done: set[str]
+    holds: dict[str, str]
+    scope: dict[str, list[str] | None] | None
+    phase: str | None
+    advice: dict[str, str]
+    intake: queue.Intake
+
+    def with_waits(self, choice: dict) -> dict:
+        """A decision remains a known prerequisite even when selection is suppressed."""
+        scope = self.scope or {}
+        blocked = {dep for deps in scope.values() for dep in deps or []
+                   if dep not in scope or dep in self.holds}
+        waits = {dep: note for dep in sorted(blocked) if (note := self.intake.attention(dep))}
+        return {**choice, "queue_waits": waits} if waits else choice
+
+
+def _scan(ctx: Context, target: str | None, selection: tuple[dict[str, str], set[str]] | None = None,
+          *, for_pick: bool = False) -> _Scan:
+    records, fresh, imported, landed, done = _inventory(ctx)
+    advice = {}
+    intake = queue.Intake(ctx)
+    holds, unresolved = selection if selection is not None else queue.selection(ctx, intake=intake, advice=advice)
     done -= unresolved
-    return _scope(ctx, target, known - (unresolved - {target}), stopped | done | set(holds), done)
+    scope = phase = None
+    if target is not None:
+        known = {r["ticket"] for r in records}.union(fresh, imported)
+        stopped = {r["ticket"]: r["phase"] for r in records if r.get("phase") in SKIPPED_PHASES}
+        phase = stopped.get(target) or ("landed" if target in landed else None)
+        if not (for_pick and phase):
+            scope = _scope(ctx, target, known - (unresolved - {target}), set(stopped) | done | set(holds), done)
+    return _Scan(records, fresh, imported, landed, done, holds, scope, phase, advice, intake)
+
+
+def focused_tickets(ctx: Context, target: str, *,
+                    selection: tuple[dict[str, str], set[str]] | None = None) -> dict[str, list[str] | None]:
+    """For hooks, distinguish unrelated work from blocked members of the chain."""
+    return _scan(ctx, target, selection).scope or {}
+
+
+def focused_route(ctx: Context, host: str, target: str, *, scan: _Scan | None = None,
+                  resume_selection: tuple[dict[str, str], set[str]] | None = None
+                  ) -> tuple[dict[str, list[str] | None], str | None, str]:
+    """Use one dependency scan to find a worker whose suggested next command can run."""
+    scan = scan or _scan(ctx, target, selection=resume_selection)
+    scope = scan.scope or {}
+    # A resume command only needs selection when a live claim uses a different label.
+    if resume_selection is not None:
+        for record in scan.records:
+            ticket = record["ticket"]
+            if scope.get(ticket) != [] or ticket in scan.holds or record["phase"] in SKIPPED_PHASES:
+                continue
+            lock = claims.read_lock(runs.runs_dir(ctx), ticket)
+            label = claims.label(lock, host)
+            if label and label != host and not claims.expired(lock):
+                break
+        else:
+            return scope, None, host
+    choice, _ = _pick(ctx, host, target, scan=scan, preview_only=True, hook_host=host)
+    ticket = choice["ticket"]
+    if ticket:
+        lock = claims.read_lock(runs.runs_dir(ctx), ticket)
+        if lock and not claims.expired(lock):
+            return scope, ticket, claims.label(lock, host) or host
+    return scope, ticket, host
+
+
+def focused_choice(ctx: Context, session: str | None, target: str | None, *, preview_only: bool = False,
+                   scan: _Scan | None = None, focus_conflict: str | None = None) -> tuple[dict, dict, list[dict]]:
+    """Use one scan for the dependency view, the recommendation and the run list."""
+    if target is not None and scan is None:
+        scan = _scan(ctx, tickets.validate_id(target))
+    if scan is not None and focus_conflict:
+        return scan.scope or {}, scan.with_waits({"ticket": None, "focus_conflict": focus_conflict}), scan.records
+    choice, scan = _pick(ctx, session, target, preview_only=preview_only, scan=scan)
+    if scan is None:  # The day cap stopped selection before a project-wide scan.
+        return {}, choice, runs.list_runs(ctx)
+    return scan.scope or {}, choice, scan.records
 
 
 def preview(ctx: Context, session: str | None, target: str | None) -> dict:
     """Reuse the scheduler without preparing commands, capturing the patch or offering more work."""
-    return _pick(ctx, session, target, preview_only=True)
+    choice, _ = _pick(ctx, session, target, preview_only=True)
+    return choice
 
 
 def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only: bool = False,
-          for_wake: bool = False) -> dict:
-    unattended = fuel.binds(ctx)
+          for_wake: bool = False, scan: _Scan | None = None, hook_host: str | None = None) -> tuple[dict, _Scan | None]:
+    unattended = fuel.binds(ctx, host=hook_host)
     if unattended and fuel.day_over(ctx):
-        return {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
-                "work resumes the next UTC day"}
-    records, fresh, imported, landed, done = _inventory(ctx)
-    scope = None
-    holds, unresolved = queue.selection(ctx)
-    done -= unresolved
+        choice = {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
+                  "work resumes the next UTC day"}
+        return (scan.with_waits(choice) if scan else choice), scan
+    scan = scan or _scan(ctx, target, for_pick=True)
+    # A tick is attended but its launch checks the unattended day cap.
+    choice = _choose(ctx, session, target, scan, preview_only=preview_only, check_all=for_wake or unattended,
+                     hook_host=hook_host)
+    if scan.scope:
+        selected = choice["ticket"]
+        run = selected and next((r for r in scan.records if r["ticket"] == selected), None)
+        if (run and not ctx.lane and run["phase"] in ("build", "plan", "verify", "ground", "intake")
+                and not runs.job_summary(run)["active"]):
+            branch = run.get("branch")
+            if branch and branch != unmerged.checked_out(ctx) and not unmerged.elsewhere(ctx, branch):
+                if review := _checkout_review(ctx, selected, f"refs/heads/{branch}"):
+                    choice.update(review)
+        choice = scan.with_waits(choice)
+        if not selected and (waits := choice.get("queue_waits")):
+            choice["reason"] += ". " + next(iter(waits.values()))
+    return choice, scan
+
+
+def _checkout_review(ctx: Context, ticket: str, destination: str) -> dict | None:
+    """Surface a known refusal without preparing a checkout, inferring permission or changing selection."""
+    try:
+        setup_commit.keeps(ctx, destination)
+    except FactoryError as exc:
+        if exc.code == "base_config_changed":
+            return {"ticket": ticket, "checkout_blocker": exc.code,
+                    "reason": f"{ticket}: {exc.message} Compare the two revisions and reconcile the settings "
+                              "before retrying. Preserve the current restrictions."}
+    except (OSError, UnicodeError):
+        pass
+    return None
+
+
+def _local_choice(ctx: Context, scan: _Scan, first: str, remaining: Iterator[str]) -> tuple[str, dict | None]:
+    """Prefer a sibling already on the sealed base when begin would refuse the first import.
+    Keep the original choice for recovery if none can proceed. Never simulate a merge here.
+    """
+    original = first, None
+    if (ctx.lane or not scan.intake.state["items"].get(first, {}).get("imported")
+            or not any(r.get("phase") == "done" for r in scan.records)):
+        return original
+    if setup_commit.remotes(ctx):
+        return original
+    branch = unmerged.checked_out(ctx)
+    prior = branch and unmerged.on(ctx, first, branch, records=scan.records)
+    if not prior or prior["phase"] != "done" or not (sealed := unmerged.bound(prior)):
+        return original
+    tips = setup_commit.branches(ctx, [])
+    base, head = sealed[-1], tips[0].get(branch)
+    if not head or head == base:
+        return original
+
+    def touches(key: str) -> bool:
+        ticket = tickets.ticket_dir(ctx, key) / tickets.TICKET_FILE
+        source = (scan.intake.seen or {}).get(key)
+        return (ticket.relative_to(ctx.project).as_posix() in changed or
+                bool(source and Path(source["path"]).relative_to(ctx.project.resolve()).as_posix() in changed))
+
+    try:
+        changed = set(git_names(ctx.project, "diff", "--name-only", "--no-renames", "-z", base, head))
+        config_changed = setup_commit.changed_config(ctx, base, changed)
+    except (FactoryError, OSError, UnicodeError):
+        return original
+    # The first available sibling may sort before or after a saved checkout.
+    parent = next((key for key, needs in (scan.scope or {}).items() if needs and touches(key)), None)
+    if not config_changed and not parent and not touches(first):
+        return original
+    shared = unmerged.shared(ctx, tips)
+    if shared and (shared[1] == base or not unmerged.holds(ctx, base, shared[1])):
+        return original
+
+    def destination(ticket: str) -> str | FactoryError | None:
+        # Only predict starts where the sealed commit determines the base.
+        source = (scan.intake.seen or {}).get(ticket)
+        if (not source or not scan.intake.state["items"].get(ticket, {}).get("imported")
+                or f"factory/{ticket}" in tips[0] or unmerged.follows(ctx, ticket, records=scan.records)):
+            return None
+        try:
+            if tickets._parse_after(ticket, source["after_raw"]) not in ([], [prior["ticket"]]):
+                return None
+            return queue.corrected_base(ctx, ticket, base, head, intake=scan.intake)
+        except FactoryError as exc:
+            return exc if exc.code == "queue_base" else None
+        except (OSError, UnicodeError):
+            return None
+
+    start = destination(first)
+    if start is None or start == head:
+        return original
+    try:
+        # begin checks work left on another run's branch before it chooses a base.
+        dirty = run_git(ctx.project, "--no-optional-locks", "status", "--porcelain", "--no-renames", "-z", "--", ".", ":(exclude).factory")
+        if dirty:
+            if any(row[:1] not in ("?", " ", "!") for row in dirty.split("\0") if row):
+                return first, {"ticket": first, "checkout_blocker": "uncommitted",
+                               "reason": f"Review staged work on the current run before starting {first}. Keep the index intact."}
+            return original
+        if isinstance(start, str):
+            if config_changed and (not changed.issubset(setup_commit.FILES) or tickets.meta(ctx, first)["after"]
+                                   or setup_commit.beyond(ctx, base, head) != head):
+                return first, _checkout_review(ctx, first, base)
+            if parent:
+                return first, {"ticket": first, "checkout_blocker": "queue_base",
+                               "reason": f"Starting {first} at {base[:12]} would leave {parent} behind. "
+                                         f"Preserve the request on {branch} and review its changes before switching."}
+            return original
+    except (FactoryError, OSError, UnicodeError):
+        return original
+    original = first, {"ticket": first, "checkout_blocker": start.code, "reason": start.message}
+    # A change to the goal or any intermediate request could strand the remaining work.
+    if config_changed or parent:
+        return original
+    for other in remaining:
+        if isinstance(destination(other), str):
+            return other, None
+    return original
+
+
+def _choose(ctx: Context, session: str | None, target: str | None, scan: _Scan, *,
+            preview_only: bool, check_all: bool, hook_host: str | None = None) -> dict:
+    records, fresh, imported, landed, done, holds, scope, phase, advice, intake = scan
     if target is not None:
-        known = {r["ticket"] for r in records}.union(fresh, imported)
-        if target not in known:
+        if phase:
+            return {"ticket": None, "reason": f"ticket {target} is {phase}"}
+        if (target not in scope or target in holds) and (message := intake.attention(target)):
+            return {"ticket": None, "reason": message, "queue_attention": True}
+        if target not in scope:
             return {"ticket": None, "reason": f"unknown ticket: {target}"}
-        stopped = {r["ticket"]: r["phase"] for r in records if r.get("phase") in SKIPPED_PHASES}
-        if target in landed or target in stopped:
-            return {"ticket": None, "reason": f"ticket {target} is {stopped.get(target, 'landed')}"}
-        scope = _scope(ctx, target, known - (unresolved - {target}), set(stopped) | set(holds), done)
         records = [r for r in records if r["ticket"] in scope]
         fresh = [t for t in fresh if t in scope]
         imported = [t for t in imported if t in scope]
@@ -155,8 +347,6 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
     skipped: dict[str, list] = {"parked": [], "held": [], "blocked": [], "invalid": [], "merge_ready": [], "fuel": [],
                                 "day": [], "waiting": [], "landed": landed}
 
-    # The tick itself is attended. Its launch will be unattended, and the tick checks the day before launch.
-    check_all = for_wake or unattended
     sticky = any(r.get("unattended") for r in records)
     spent = fuel.spent_runs(ctx) if check_all or sticky else set()
     # An attended caller can still claim ordinary runs on a spent day.
@@ -188,6 +378,8 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
             skipped["blocked"].append(f"{ticket} (after {', '.join(blockers)})")
         return blockers == []
 
+    # Share branch discovery only for this selection. Grants and ancestry still belong to each run.
+    branches = cache(setup_commit.branches)
     open_runs: list[dict] = []
     tended: list[tuple[dict, str]] = []
     for record in records:
@@ -195,21 +387,24 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
             skipped["parked"].append(record["ticket"])
         if record.get("phase") in SKIPPED_PHASES or exhausted(record["ticket"], record):
             continue
-        struck = assume.unheld(record)  # work of its own: no pull request is waited for, and none lands
-        tend = pr_tend.reason(ctx, record) if record.get("phase") == "integrate" and not struck else None
-        if tend and not _held_by_other(ctx, record["ticket"], session):
+        # Check corrections here only for pull requests. Merge waits and the chosen step check them separately.
+        waiting = pr_tend.waiting(record)
+        has_pr = record.get("phase") == "integrate" and pr_tend.pr_of(record) is not None
+        struck = (has_pr or waiting) and assume.unheld(record, ctx)
+        tend = pr_tend.reason(ctx, record) if has_pr and not struck else None
+        if tend and not _held_by_other(ctx, record["ticket"], session, hook_host):
             # In a named chain, settle prerequisites before returning to a pending review.
             if (scope is not None or record["ticket"] in holds) and not workable(record["ticket"]):
                 continue
             tended.append((record, tend))
             continue
-        if pr_tend.waiting(record) and not struck:
+        if waiting and not struck:
             skipped["waiting"].append(record["ticket"])
             continue
-        if next_step.waits(ctx, record):
+        if next_step.waits(ctx, record, branches=branches):
             skipped["merge_ready"].append(record["ticket"])
             continue
-        if _held_by_other(ctx, record["ticket"], session):
+        if _held_by_other(ctx, record["ticket"], session, hook_host):
             skipped["held"].append(record["ticket"])
         elif workable(record["ticket"]):
             open_runs.append(record)
@@ -217,27 +412,65 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
         record, tend = min(tended, key=lambda pair: (_created_at(pair[0]), pair[0]["ticket"]))
         if preview_only:
             return {"ticket": record["ticket"], "reason": "pull request needs attention"}
+        tend = tend.replace("--session <session>", project.session_arg(session or claims.host()))
         return {"ticket": record["ticket"], "reason": tend + runs.job_note(record)}
-    if open_runs:
-        best = min(open_runs, key=lambda r: (_created_at(r), r["ticket"]))
+    # The branch list is only a scan aid. Recheck the winner before offering it.
+    for best in sorted(open_runs, key=lambda r: (_created_at(r), r["ticket"])):
         if preview_only:
-            return {"ticket": best["ticket"], "reason": "oldest workable run"}
-        return {"ticket": best["ticket"],
-                "reason": f"oldest workable run, in phase {best['phase']}; next: {next_step.step(ctx, best, session, claims.host())}"
-                          + runs.job_note(best)}
-    fresh = [t for t in fresh if t not in landed and not exhausted(t) and workable(t)]
-    if fresh:
-        return {"ticket": fresh[0],
-                "reason": "frozen ticket with no run; create the run with `factory run create`"}
-    imported = [t for t in imported if t not in landed and not exhausted(t) and workable(t)]
-    if imported:
+            if not next_step.waits(ctx, best):
+                return {"ticket": best["ticket"], "reason": "oldest workable run"}
+        elif (step := next_step.candidate(ctx, best, session, claims.host())) is not None:
+            return {"ticket": best["ticket"],
+                    "reason": f"oldest workable run, in phase {best['phase']}; next: {step}" + runs.job_note(best)}
+        skipped["merge_ready"].append(best["ticket"])
+
+    # Keep the first refused checkout for recovery if nothing else in scope can start.
+    pending = None
+
+    def recovery(pending: dict) -> dict:
+        ticket = pending["ticket"]
+        reason = runs.retry_reason(pending) if scope else f"Inspect the previous checkout with factory next --ticket {ticket}."
+        choice = {"ticket": ticket, "checkout_blocker": "invalid_branch", "reason": reason}
+        if note := advice.get(ticket):
+            choice.update(verify_existing=True, reason=f"{note} {reason}")
+        return choice
+
+    def eligible(candidates: list[str]) -> Iterator[str]:
+        nonlocal pending
+        for key in candidates:
+            if key in landed or exhausted(key) or not workable(key):
+                continue
+            if retry := runs.pending_start(ctx, key, queue_state=intake.state):
+                pending = pending or retry
+            else:
+                yield key
+
+    frozen = next(eligible(fresh), None)
+    choices = eligible(imported)
+    if ticket := frozen or next(choices, None):
+        if scope and not frozen and not advice.get(ticket):
+            ticket, review = _local_choice(ctx, scan, ticket, choices)
+            if review:
+                if pending and review["checkout_blocker"] == "queue_base":
+                    return recovery(pending)
+                return review
+        if note := advice.get(ticket):
+            choice = {"ticket": ticket, "reason": note, "verify_existing": True}
+            if preview_only and not frozen:
+                choice["needs_examples"] = True
+            return choice
+        if frozen:
+            return {"ticket": ticket,
+                    "reason": "frozen ticket with no run; create the run with `factory run create`"}
         if preview_only:
-            return {"ticket": imported[0], "reason": "backlog ticket without frozen examples or a run", "needs_examples": True}
-        return {"ticket": imported[0],
+            return {"ticket": ticket, "reason": "backlog ticket without frozen examples or a run", "needs_examples": True}
+        return {"ticket": ticket,
                 "reason": (f"backlog ticket with no frozen examples and no run; start it with "
-                           f"`{unmerged.begin_step(ctx, imported[0], session or '<session>')}` (begin reads ticket.md itself; never "
+                           f"`{unmerged.begin_step(ctx, ticket, session or claims.host())}` (begin reads ticket.md itself; never "
                            "put ticket text on a command line), then write and freeze its accept-* examples "
                            "before the change")}
+    if pending:
+        return recovery(pending)
     none = {"ticket": None, "reason": _none_reason(skipped)}
     return {**none, "offer": OFFER} if not preview_only and target is None and _offers(ctx, session, skipped, records) else none
 

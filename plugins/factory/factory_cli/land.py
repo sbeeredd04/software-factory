@@ -31,8 +31,8 @@ import subprocess
 from pathlib import Path
 
 from factory_cli import (
-    ask, assume, binding, config, ending, fair_base, feature_select, findings, ignored, intent, land_approve, lanes, leftovers,
-    principle_checks, queue_local, regress, remote, runs, status_line, tickets, trailers, unmerged, verify_run,
+    ask, assume, binding, config, ending, fair_base, feature_evidence, feature_select, findings, ignored, intent, land_approve,
+    lanes, leftovers, principle_checks, queue_local, regress, remote, runs, status_line, tickets, trailers, unmerged, verify_run,
 )
 from factory_cli.common import LIVE, Context, FactoryError, file_lock, git_names, read_json, worktrees, write_json
 from factory_cli.verify_shell import item
@@ -40,6 +40,42 @@ from factory_cli.verify_shell import item
 KERNEL_STATE = (".factory/authority.toml", *(f".factory/{name}" for name in LIVE))  # the director's grants, and the kernel's own
 LOCK = "land.lock"
 JOURNAL = "land.json"
+
+
+def merge_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--expect-merge", nargs=4, action="append", metavar=("BRANCH", "HEAD", "INTO", "TIP"),
+                        help="restrict this attended local merge to two branch names and their full commit IDs. Grants no approval")
+
+
+def expectation(args: argparse.Namespace) -> list[str] | None:
+    if not args.expect_merge:
+        return None
+    if len(args.expect_merge) != 1 or getattr(args, "approve", False) or getattr(args, "remote", False):
+        raise scope_error()
+    return args.expect_merge[0]
+
+
+def scope_error() -> FactoryError:
+    return FactoryError("merge_scope_changed", "--expect-merge requires one matching pair of local branches and full "
+                        "commit IDs for an attended merge without a remote. Keep the restriction and review the current pair before retrying.")
+
+
+def _require_pair(ctx: Context, ticket: str, plan: dict, tip: str, *, staged: bool = False) -> None:
+    """Recheck both checkouts under the landing lock, including after project checks."""
+    expected = plan.get("expected")
+    if expected is None:
+        return
+    branch, head, into = plan["branch"], plan["head"], plan["into"]
+
+    def checkout(where: Path) -> list[str]:
+        return _out(where, "rev-parse", "HEAD", "--symbolic-full-name", "HEAD").splitlines()
+
+    if (expected != [branch, head, into, tip] or land_approve.remote_only(ctx, ticket)
+            or land_approve.has_remote(ctx)
+            or checkout(ctx.project) != [head, f"refs/heads/{branch}"]
+            or checkout(plan["target"]) != [tip, f"refs/heads/{into}"]
+            or (staged and _merge_head(plan["target"]) != head)):
+        raise scope_error()
 
 
 def _git(where: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
@@ -127,9 +163,14 @@ def _prepare(ctx: Context, ticket: str, session: str, merges: bool = True) -> di
     external = merges and land_approve.contained(ctx, head, into)
     bound = binding.check(ctx, record, head, already_merged=external)
     findings.refuse_open(record)
-    assume.refuse_struck(record)
-    return {"binding": bound, "into": into, "branch": branch, "head": head, "external": external,
+    # A changed ruling cannot reopen a merge that already contains the exact verified patch.
+    if not external or assume.unheld(record):
+        assume.refuse_struck(ctx, record)
+    plan = {"binding": bound, "into": into, "branch": branch, "head": head, "external": external,
             "trailers": trailers.lines(ctx, record, head)}
+    if merges and not external:
+        plan["passed_features"] = feature_evidence.passed_commands(record, tickets.lock_id(ctx, ticket))
+    return plan
 
 
 def _refuse_kernel_state(ctx: Context, record: dict, into: str, head: str) -> None:
@@ -184,7 +225,7 @@ def _require_clean(ctx: Context, target: Path, into: str) -> None:
                            "cleared this checkout for integration.")
 
 
-def _checks(tctx: Context, ticket: str, tip: str, timeout: int) -> list[dict]:
+def _checks(tctx: Context, ticket: str, tip: str, timeout: int, passed_features: set[tuple[str, str]]) -> list[dict]:
     """T1 on the merged tree, this ticket included, then the affected features (AD-17) and the whole suite when it is quick."""
     active, pending = regress.partition(tctx, exclude=(ticket,))
     own = [ticket] if (tickets.ticket_dir(tctx, ticket) / tickets.LOCK_NAME).is_file() else []
@@ -193,7 +234,11 @@ def _checks(tctx: Context, ticket: str, tip: str, timeout: int) -> list[dict]:
         return [item("regress-lock", "factory regress", "fail", "; ".join(bad))]
     base, limit = verify_run._Base(tctx, ticket, tip), min(verify_run.EXAMPLE_TIMEOUT, timeout)
     evidence = regress.run_cases(tctx, active, limit, base, pending) + regress.run_cases(tctx, own, limit)  # its own must hold
-    evidence += feature_select.verify_evidence(tctx, base, timeout)
+    for row in feature_select.verify_evidence(tctx, base, timeout):
+        # The tip may lack code supplied by this lane. A red tip cannot erase a pass on the verified patch.
+        if row["result"] == "inconclusive" and (row["check"], row["command"]) in passed_features:
+            row.update(result="fail", detail=f"passed on the verified lane, failed on the merge. {row['detail']}")
+        evidence.append(row)
     return evidence + (verify_run._quick_suite(tctx, base, timeout, {}) if verify_run._outcome(evidence) == "pass" else [])
 
 
@@ -208,19 +253,20 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
     conflicts = git_names(target, "diff", "--name-only", "-z", "--diff-filter=U")
     if merged.returncode != 0 or conflicts:
         _abort(target)
+        retry = ("request fresh approval for the revised pair" if plan.get("expected") else f"land {ticket} again")
         question = ask.render(
             f"merge {plan['into']} into {plan['branch']} and resolve the conflict in "
-            f"{', '.join(conflicts) or 'the merge'}, then land {ticket} again",
+            f"{', '.join(conflicts) or 'the merge'}, then {retry}",
             "none", f"{plan['into']} is untouched; the resolution is one more commit on {plan['branch']}",
-            f"{ticket} stays parked; other tickets go on", f"resolve the conflict and land {ticket} again?")
+            f"{ticket} stays parked; other tickets go on", f"resolve the conflict and {retry}?")
         runs.advance(ctx, ticket, "parked", session, "land conflict", question)
         return {"landed": False, "conflicts": conflicts, "evidence": []}
     rules = plan["binding"].get("principles", {})
     commands = [(pid, rule["command"]) for pid, rule in rules.items() if "command" in rule]
-    staged = _out(target, "write-tree") if commands else None
+    staged = _out(target, "write-tree")
     evidence: list[dict] = []
     with leftovers.watched(tctx, evidence):
-        evidence.extend(_checks(tctx, ticket, tip, timeout))
+        evidence.extend(_checks(tctx, ticket, tip, timeout, plan["passed_features"]))
     # A test can write a product file. Restore it before each independent comparison.
     for pid, command in commands:
         binding.require_rules(ctx, ticket, plan["binding"])
@@ -230,11 +276,19 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
             # Compare with the tip's own tests. A new fixture can make the old product fail.
             base = verify_run._Base(tctx, ticket, tip)
             evidence.append(principle_checks.command_item(target, name, command, base, timeout, keep_tests=False))
-    if commands and staged != _out(target, "write-tree"):
-        raise FactoryError("tree_changed", "a check changed the proposed merge index; inspect the check before landing again")
+    observed = _out(target, "write-tree")
+    if staged != observed:
+        if _merge_head(target) == head:
+            _abort(target, check=False)
+            if _merge_head(target) == head and _out(target, "rev-parse", "HEAD") == tip:
+                # Restored worktree bytes can disagree with the index a check wrote. Retry abort on the original index.
+                _git(target, "read-tree", staged)
+                _abort(target)
+        raise FactoryError("tree_changed", f"a check changed the proposed merge index. Inspect tree {observed} before retrying")
     evidence.extend(principle_checks.landing_evidence(target, tip, rules))
     outcome = verify_run._outcome(evidence)
     if outcome != "pass":
+        _require_pair(ctx, ticket, plan, tip, staged=True)
         _abort(target)
         # A proof can also change while the checks run on a merge we are about to reject.
         with intent.rule_lock(ctx):
@@ -242,12 +296,14 @@ def _merge(ctx: Context, ticket: str, session: str, plan: dict, tip: str, timeou
             runs.land_failed(ctx, ticket, session, outcome, {"evidence": evidence, "into": plan["into"], "tip": tip})
         return {"landed": False, "conflicts": [], "evidence": evidence}
     runs._check_session(ctx, ticket, session, own=True)  # the checks ran long: another session may have taken the run over
-    assume.refuse_struck(runs.load(ctx, ticket) or {})  # the director may have struck a line meanwhile
     body = "\n".join(plan["trailers"])
     subject = f"Merge {plan['branch']} ({ticket}) into {plan['into']}"
     with intent.rule_lock(ctx):
         binding.require_rules(ctx, ticket, plan["binding"])
-        binding.require_plan(ctx, runs._require(ctx, ticket))
+        current = runs._require(ctx, ticket)
+        assume.refuse_struck(ctx, current)
+        binding.require_plan(ctx, current)
+        _require_pair(ctx, ticket, plan, tip, staged=True)
         committed = _git(target, "commit", "-q", "-m", subject, "-m", body, check=False)
     if committed.returncode != 0:
         _abort(target, check=False)
@@ -309,7 +365,8 @@ def _refuse_other_end(ctx: Context, record: dict, session: str, into: str) -> No
     raise FactoryError("not_a_lane", f"run '{ticket}' was not verified in a lane, and land merges only lanes: {advice}")
 
 
-def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, report: dict | None = None) -> dict:
+def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, report: dict | None = None,
+         *, expected: list[str] | None = None) -> dict:
     """Merge the lane, check the merged tree, and only then mark the run done."""
     ticket = runs._check_ticket(ticket)
     ignored = config.ignored_integration_branch(ctx)
@@ -322,9 +379,14 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
     plan = _prepare(ctx, ticket, session)
     timeout = verify_run._timeout(ctx, timeout)
     external = plan["external"]
-    if report is not None:
+    remote_only = not external and land_approve.remote_only(ctx, ticket)
+    if expected is not None:
+        if external or remote_only:
+            raise scope_error()
+        plan["expected"] = expected
+    elif report is not None:
         runs.log_event(ctx, ticket, session, "report", report)
-    if not external and land_approve.remote_only(ctx, ticket):  # no remote here: the director merges the lane
+    if remote_only:  # no remote here: the director merges the lane
         return _merge_ready(ctx, ticket, session, plan)
     plan.update(approved=land_approve.approved(ctx, ticket, plan["head"]), external=external)
     with file_lock(ctx.state / "cache" / LOCK):
@@ -341,6 +403,10 @@ def land(ctx: Context, ticket: str, session: str, timeout: int | None = None, re
             fair_base.recover(Context(project=target, plugin_root=ctx.plugin_root, home=ctx.state.parent))
             recovered = _recover(ctx, target)
             tip = _out(target, "rev-parse", "HEAD")
+            if expected is not None:
+                _require_pair(ctx, ticket, plan, tip)
+                if report is not None:
+                    runs.log_event(ctx, ticket, session, "report", report)
             with status_line.carried(target):  # the lane may bring one for the same ticket
                 result = _attempt(ctx, ticket, session, plan, tip, timeout)
         if result["landed"]:
@@ -376,6 +442,9 @@ def _next_step(phase: str | None, plan: dict, ticket: str, session: str, evidenc
     if phase == "done":
         return "landed; run factory next"
     if phase == "build":
+        if plan.get("expected"):
+            return ("The proposed merge failed its checks. Preserve the reviewed commits. Verify any authorized repair "
+                    "and request fresh approval for the revised pair before landing.")
         for entry in evidence:
             if entry["check"].startswith(principle_checks.PREFIX) and entry["result"] == "fail":
                 rule = plan["binding"]["principles"][entry["check"].removeprefix(principle_checks.PREFIX)]
@@ -389,11 +458,12 @@ def _next_step(phase: str | None, plan: dict, ticket: str, session: str, evidenc
 
 
 def _handle(args: argparse.Namespace, ctx: Context) -> dict:
+    expected = expectation(args)
     if args.approve:
         return land_approve.handle(args, ctx)
     if args.remote:
         return remote.land(ctx, args.ticket, args.session)
-    return land(ctx, args.ticket, args.session, args.timeout)
+    return land(ctx, args.ticket, args.session, args.timeout, expected=expected)
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -412,4 +482,5 @@ def register(sub: argparse._SubParsersAction) -> None:
                         help="land through a pull request: push the lane, open the pull request, merge it only "
                              "when factory/verify is green; the only way an unattended run merges")
     parser.add_argument("--timeout", type=int, help="seconds per feature test or principle command; default checks.timeout_seconds")
+    merge_option(parser)
     parser.set_defaults(func=_handle)

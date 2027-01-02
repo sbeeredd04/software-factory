@@ -4,14 +4,15 @@ parallel-safety query. The rule is docs/ARCHITECTURE.md AD-17.
 
 from __future__ import annotations
 
+import json
 from bisect import bisect_left
 from collections import defaultdict, deque
 from collections.abc import Callable, Iterable, Iterator
 from fnmatch import fnmatchcase
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
-from factory_cli import features
+from factory_cli import features, tally
 from factory_cli.common import Context
 
 PREFIX = "feature "
@@ -48,6 +49,17 @@ def _file_key(path: str) -> str:
     if start and start < len(path) and path[start] != "/" and not path[start].isspace():
         return path[start:]
     return path
+
+
+def _file_spellings(path: str) -> tuple[str, str, str]:
+    """Keep raw and prefix-only matches before comparing normalized literal paths."""
+    short = _file_key(path)
+    if ("//" in short or "/./" in short) and not any(c in short for c in "*?["):
+        key = PurePosixPath(short)
+        if key.parts and not key.is_absolute() and ".." not in key.parts and not key.parts[0][0].isspace():
+            suffix = "/" if short.endswith(("/", "/.")) else ""
+            return path, short, str(key) + suffix
+    return path, short, short
 
 
 def _pattern_prefix(name: str) -> str | None:
@@ -98,18 +110,82 @@ def _link_index(names: list[str]) -> Callable[[str], list[str]]:
     return links
 
 
-def _impact(feats: dict[str, dict], changed: list[str]) -> tuple[dict, set[str], set[str], dict]:
+def _path_index(paths: Iterable[str]) -> Callable[[Iterable[str], bool], list[str]]:
+    """Look up changed paths by mandatory prefix. Compare like spellings, keeping raw paths for reasons."""
+    files = [_file_spellings(path) for path in paths]
+    columns = [sorted((row[i], row[0]) for row in files) for i in range(3)]
+
+    def matching(patterns: Iterable[str], data: bool = False) -> list[str]:
+        found = set()
+        for pattern in patterns:
+            spellings = (pattern,) if data else _file_spellings(pattern)
+            for column, name in zip(columns, spellings):
+                prefix = _pattern_prefix(name)
+                if prefix is None:
+                    prefix = name.rstrip("/")
+                index = bisect_left(column, (prefix,))
+                while index < len(column) and column[index][0].startswith(prefix):
+                    key, path = column[index]
+                    if matches(key, name):
+                        found.add(path)
+                    index += 1
+        return sorted(found)
+
+    return matching
+
+
+def _features_at(root: Path, base: str) -> dict:
+    """Only current commands can run. Keep the base document local to this comparison."""
+    from factory_cli import fair_base
+
+    row = fair_base._git(root, "ls-tree", "-z", "--end-of-options", base, "--", f".factory/{features.MAP_NAME}")
+    if not row.startswith(("100644 blob ", "100755 blob ")):
+        return {}
+    raw = fair_base._git(root, "cat-file", "blob", row.split()[2], binary=True)
+    try:
+        doc = json.loads(raw)
+    except (ValueError, RecursionError):
+        return {}
+    if not isinstance(doc, dict) or doc.get("schema") != features.SCHEMA or not isinstance(doc.get("features"), dict):
+        return {}
+    return doc["features"]
+
+
+def _prior_owners(root: Path, base: str, feats: dict, paths: list[str], declared: dict) -> dict:
+    """Use only lost file declarations for surviving IDs."""
+    from factory_cli import fair_base
+
+    matching = _path_index(paths)
+    prior = {}
+    existing = None
+    for fid, entry in feats.items():
+        names = declared.get(fid, ())
+        lost = set(names).difference(entry.get("files", ()))
+        if not lost:
+            continue
+        for path in matching(lost, False):
+            if existing is None:
+                # A retired glob cannot own a file first introduced by this change.
+                existing = set(fair_base._git(root, "ls-tree", "-rz", "--name-only", "--end-of-options", base).split("\0"))
+            if path in existing:
+                prior[fid] = {"kind": "base_file", "path": path}
+                break
+    return prior
+
+
+def _impact(feats: dict[str, dict], changed: list[str], prior: dict[str, dict] | None = None) -> tuple[dict, set[str], set[str], dict]:
     """Keep one shortest explanation per feature. Only readers carry an effect onward."""
     touched, paths, reasons = {}, {}, {}
     unmatched = set(changed)
     readers, writers = defaultdict(set), defaultdict(set)
-    files = {path: _file_key(path) for path in sorted(unmatched)}
+    matching = _path_index(unmatched)
     for fid, entry in sorted(feats.items()):
-        patterns = [(p, _file_key(p)) for p in entry.get("files", ())]
-        for path, key in files.items():
-            if any(matches(path, p) or ((key != path or q != p) and matches(key, q)) for p, q in patterns):
-                touched.setdefault(fid, path)
-                unmatched.discard(path)
+        for path in matching(entry.get("files", ()), False):
+            touched.setdefault(fid, path)
+            unmatched.discard(path)
+        if prior and fid in prior and fid not in touched:
+            touched[fid] = prior[fid]["path"]
+            reasons[fid] = prior[fid]
         for key in entry["reads"]:
             readers[key].add(fid)
         for key in entry["writes"]:
@@ -117,14 +193,13 @@ def _impact(feats: dict[str, dict], changed: list[str]) -> tuple[dict, set[str],
 
     names = sorted(readers.keys() | writers.keys())
     for name in names:
-        for path in files:
-            if matches(path, name):
-                paths.setdefault(name, path)
-                unmatched.discard(path)
+        for path in matching((name,), True):
+            paths.setdefault(name, path)
+            unmatched.discard(path)
     # A data file can itself be the starting point, with no mapped producer.
     origins = dict.fromkeys(paths)
     for fid, path in touched.items():
-        reasons[fid] = {"kind": "file", "path": path}
+        reasons.setdefault(fid, {"kind": "file", "path": path})
         for name in feats[fid]["writes"]:
             origins.setdefault(name, fid)
 
@@ -157,9 +232,9 @@ def _impact(feats: dict[str, dict], changed: list[str]) -> tuple[dict, set[str],
     return touched, seeds, unmatched, reasons
 
 
-def select(feats: dict[str, dict[str, Any]], changed: list[str]) -> dict[str, Any]:
+def select(feats: dict[str, dict[str, Any]], changed: list[str], *, prior: dict[str, dict] | None = None) -> dict[str, Any]:
     """Return the original seeds, downstream features and separate run/skip lists."""
-    touched, data, unmatched, reasons = _impact(feats, changed)
+    touched, data, unmatched, reasons = _impact(feats, changed, prior)
     run, skipped = [], []
     for fid in sorted(reasons):
         entry = feats[fid]
@@ -202,50 +277,142 @@ def coverage_gaps(feats: dict[str, dict], scope: Iterable[str]) -> dict[str, Any
     }
 
 
-def select_change(ctx: Context, base: str, feats: dict, paths: list[str]) -> dict:
-    """A move retains its old match and explains its destination. Never project a hypothetical file list."""
-    if not feats or not paths:
-        return select(feats, paths)
+def affected_gaps(feats: dict, selected: dict) -> dict:
+    """Surface a lost reader without reattaching it or running a stale command."""
+    reasons, seeds = selected["reasons"], set(selected["data"])
+    gaps = coverage_gaps(feats, reasons)
+
+    def reached(writer: str, data: str) -> bool:
+        if writer not in reasons:
+            return False
+        if reasons[writer]["kind"] == "co_write":
+            return data in seeds and data in feats[writer]["writes"]
+        return True
+
+    # Every live read of these outputs is already reached by the forward walk.
+    missing = [{"writer": check["writer"], "reader": fid, "data": check["data"]}
+               for fid, entry in feats.items() if fid not in reasons
+               for check in entry.get("link_checks", ()) if reached(check["writer"], check["data"])]
+    if missing:
+        gaps["disconnected_checks"] = sorted(missing, key=lambda v: (v["writer"], v["reader"], v["data"]))
+    return gaps
+
+
+def _lost_readers(history: dict, feats: dict, paths: list[str], selected: dict, gaps: dict) -> list[str]:
+    """Compare only data flow from the same owners. Never select or quote a historical test."""
+    graph = {}
+    changed = False
+    for fid, entry in history.items():
+        if fid not in feats:
+            continue
+        if not isinstance(entry, dict):
+            return []
+        graph[fid] = {}
+        for key in ("reads", "writes"):
+            values = entry.get(key, [])
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                return []
+            graph[fid][key] = values
+            if values != feats[fid].get(key, []):
+                changed = True
+    if not changed:
+        return []
+    owners = {fid: selected["reasons"][fid] for fid in selected["touched"] if fid in graph}
+    previous = _impact(graph, paths, owners)[3]
+    omitted = previous.keys() - selected["reasons"].keys()
+    omitted.difference_update(row["reader"] for row in gaps.get("disconnected_checks", ()))
+    return sorted(fid for fid in omitted if previous[fid]["kind"] == "read"
+                  and feats[fid]["status"] in RUN_STATUSES
+                  and any(cmd.strip() for cmd in feats[fid].get("tests", ())))
+
+
+def select_at(ctx: Context, base: str, feats: dict, paths: list[str], *, history: dict | None = None) -> dict:
     from factory_cli import feature_sync
 
-    projected, report = feature_sync.projected(ctx, base, feats, paths)
-    result = select(projected, paths)
-    if report["moves"]:
-        result["moves"] = report["moves"]
-        result["_sync_map"] = feature_sync.fingerprint(feats)
+    if not feats or not paths:
+        return select(feats, paths)
+    if history is None:
+        history = _features_at(ctx.project, base)
+    declared = {fid: names for fid, entry in history.items()
+                if isinstance(entry, dict) and isinstance(names := entry.get("files"), list)
+                and all(isinstance(name, str) for name in names)}
+    prior = _prior_owners(ctx.project, base, feats, paths, declared)
+    result = select(feats, paths, prior=prior)
+    if declared and result["unmatched"]:
+        moved = feature_sync.base_moves(ctx.project, base, feats, declared, result["unmatched"])
+        if moved:
+            return select(feats, paths, prior={**moved, **prior})
+    return result
+
+
+def select_change(ctx: Context, base: str, feats: dict, paths: list[str], *, explain: bool = False) -> dict:
+    """A move retains its old match and explains its destination. Never project a hypothetical file list."""
+    from factory_cli import feature_sync
+
+    history = {}
+    if feats and paths:
+        projected, report = feature_sync.projected(ctx, base, feats, paths)
+        history = _features_at(ctx.project, base)
+        result = select_at(ctx, base, projected, paths, history=history)
+        if report["moves"]:
+            result["moves"] = report["moves"]
+            result["_sync_map"] = feature_sync.fingerprint(feats)
+    else:
+        result = select(feats, paths)
+    if explain:
+        gaps = result["coverage_gaps"] = affected_gaps(feats, result)
+        lost = _lost_readers(history, feats, paths, result, gaps)
+        if lost:
+            gaps["lost_readers"] = lost
     return result
 
 
 def affected_command(ctx: Context, base: str | None, files: list[str] | None) -> dict[str, Any]:
     feats = features.load(ctx) or {}
     changed = sorted({f.strip() for f in files if f.strip()}) if files else changed_files(ctx.project, base or "HEAD")
-    result = select(feats, changed) if files else select_change(ctx, base or "HEAD", feats, changed)
+    if files:
+        result = select(feats, changed)
+        result["coverage_gaps"] = affected_gaps(feats, result)
+    else:
+        result = select_change(ctx, base or "HEAD", feats, changed, explain=True)
     result.pop("_sync_map", None)
-    return {"changed": changed, **result, "coverage_gaps": coverage_gaps(feats, result["reasons"])}
+    return {"changed": changed, **result}
 
 
 def verify_evidence(ctx: Context, base: Any, timeout: int, chosen: dict | None = None) -> list[dict]:
     """One item per selected test command. A red command runs again on the fair base with the
     base's own tests (verify_run._Base): red there too is inconclusive, otherwise fail. No map:
     no items, so verify is unchanged."""
-    from factory_cli.verify_shell import item, run_shell
+    from factory_cli.shell import may_pipe
+    from factory_cli.verify_shell import item, run_check, run_once, run_shell
 
     if chosen is None:
         feats = features.load(ctx)
         if not feats:
             return []
-        chosen = select(feats, changed_files(ctx.project, base.sha))
+        chosen = select_at(ctx, base.sha, feats, changed_files(ctx.project, base.sha))
     evidence = []
     for skip in chosen["skipped"]:
         why = f"status {skip['status']}" if skip["tests"] else "no tests in the map"
         evidence.append(item(f"{PREFIX}{skip['feature']}", "", "skipped", f"selected, not run: {why}"))
+    pipefail = None
     for test in chosen["tests"]:
         check, command = f"{PREFIX}{test['feature']}", test["command"]
-        head = run_shell(command, ctx.project, timeout)
+        piped = may_pipe(command)
+        if piped and pipefail is None:
+            pipefail = run_once("set -o pipefail", ctx.project, timeout)["result"] == "pass"
+        if piped and not pipefail:
+            evidence.append(item(check, command, "error", "Cannot enable pipefail in /bin/sh. "
+                                 "Record the feature check without a pipe so the runner's exit is visible."))
+            continue
+        head = (run_check if piped else run_shell)(command, ctx.project, timeout)
+        if head["result"] == "pass" and (reason := tally.empty_reason(head)):
+            evidence.append(item(check, command, "skipped", reason))
+            continue
         if head["result"] != "fail":
             evidence.append(item(check, command, head["result"], head["detail"]))
             continue
-        before = base.run(command, timeout, keep_tests=False)
+        before = base.run(command, timeout, keep_tests=False, check=piped)
         evidence.append(item(check, command, *judge_rerun(head, before)))
     return evidence
 
@@ -255,13 +422,17 @@ def judge_rerun(head: dict, before: dict) -> tuple[str, str]:
     if before["result"] == "fail":
         return "inconclusive", (f"fails on the base too (base exit {before['code']}, change exit {head['code']}):"
                                 f" {head['detail']}")
-    state = "passes on the base" if before["result"] == "pass" else f"base run did not finish ({before['detail']})"
+    state = f"base run did not finish ({before['detail']})"
+    if before["result"] == "pass":
+        empty = tally.empty_reason(before)
+        state = f"base exit 0 ({empty})" if empty else "passes on the base"
     return "fail", f"{state}, fails on the change: {head['detail']}"
 
 
 def _conflict_rows(entries: list[dict], *, files: bool) -> Iterator[dict[int, set[str]]]:
     """For each feature, report overlaps with later owners in the same namespace."""
     owners = defaultdict(list)
+    normalized = {}
     declarations = []
     for i, entry in enumerate(entries):
         # As in pairwise comparison, leave the last entry's fields unread if it has no peers.
@@ -271,7 +442,14 @@ def _conflict_rows(entries: list[dict], *, files: bool) -> Iterator[dict[int, se
         names = entry["files"] if files else entry["reads"] + entry["writes"]
         indexed = [(name, name) for name in names]
         if files:
-            indexed.extend((key, name) for name in names if (key := _file_key(name)) != name)
+            for name in names:
+                _, short, key = _file_spellings(name)
+                if short != name:
+                    indexed.append((short, name))
+                if key != short:
+                    indexed.append((key, name))
+                if key != name:
+                    normalized[name] = key
         declarations.append(indexed)
         for key, name in indexed:
             owners[key].append((i, name))
@@ -283,7 +461,8 @@ def _conflict_rows(entries: list[dict], *, files: bool) -> Iterator[dict[int, se
                 for j, other in owners[key]:
                     # Compare like spellings. A stripped glob must not see a raw ./ prefix.
                     if j > i and ((source == name and key == other)
-                                  or (source == _file_key(name) and key == _file_key(other))):
+                                  or (source == _file_key(name) and key == _file_key(other))
+                                  or (source == normalized.get(name, name) and key == normalized.get(other, other))):
                         row[j].add(name)
                         # File conflicts list both declarations. Data lists only the first.
                         if files:

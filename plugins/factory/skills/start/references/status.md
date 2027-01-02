@@ -9,6 +9,11 @@ action is needed and name the next check. Separate a queued job, a failed check,
 permission denial and a decision. If the queue gives no reason, say so. Give one
 evidence link when available. Keep the full inventory for a requested audit.
 
+Use `factory feature evidence <ticket>` for the latest verification attempt.
+If it passed, the command checks whether that pass still covers the current
+checkout and check definitions without running the tests again.
+Read `state` and `reason` alongside any skipped checks or gaps in coverage.
+
 For “what can I work on now?” start with `factory status --work --session <session>`.
 Keep a named goal with `--ticket <goal>`. Explain the goal, selected prerequisite, claim,
 checkout, last recorded check, blockers and next step. For a pull request use the recorded

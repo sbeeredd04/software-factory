@@ -33,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -120,29 +121,125 @@ def newer(project: Path, record: dict) -> list[str]:
     return sorted(set(untracked.split(project)[0]) - set(bound["loose"])) if "loose" in bound else []
 
 
-def check_inputs(ctx: Context, paths: list[str]) -> dict:
+def check_inputs(ctx: Context, paths: list[str], base: str | None = None, *, ticket: str | None = None) -> dict:
+    return _inputs(ctx, paths, base, ticket)[0]
+
+
+def _inputs(ctx: Context, paths: list[str], base: str | None, ticket: str | None) -> tuple[dict, dict, dict, dict]:
     from factory_cli import config, feature_select, features
 
-    selected = feature_select.select(features.load(ctx) or {}, paths)
-    return snapshot(paths, config.load(ctx).get("checks", {}), selected)
+    feats = features.load(ctx) or {}
+    start = base
+    if not start and ticket and feats and paths:
+        # Recheck older passes, which recorded the paths without the comparison commit.
+        from factory_cli import runs
+
+        start = (runs.load(ctx, ticket) or {}).get("base_sha")
+    history = feature_select._features_at(ctx.project, start) if start and feats and paths else {}
+    selected = (feature_select.select_at(ctx, start, feats, paths, history=history) if start
+                else feature_select.select(feats, paths))
+    return snapshot(paths, config.load(ctx).get("checks", {}), selected, base), history, feats, selected
 
 
-def snapshot(paths: list[str], checks: dict, selected: dict) -> dict:
+def _dropped_readers(replay: dict, checks: dict, history: dict, feats: dict, selected: dict) -> list[str]:
+    """A former data path alone cannot show which readers the kernel checked."""
+    from factory_cli import feature_select, features
+
+    events = replay.get("history") or []
+    index = _last_pass(events)
+    detail = events[index]["detail"] if index >= 0 else {}
+    evidence = detail.get("evidence")
+    if detail.get("kernel_checks") is not True or not isinstance(evidence, list) or not isinstance(detail.get("binding"), dict):
+        return []
+    if detail["binding"].get("checks") != checks:
+        return []
+    seen = {row["check"] for row in evidence if isinstance(row, dict) and isinstance(row.get("check"), str)
+            and row["check"].startswith(feature_select.PREFIX) and row.get("result") in ("pass", "inconclusive")
+            and isinstance(row.get("command"), str) and row["command"].strip()}
+    if not seen:
+        return []
+    # Include disconnected assignments here. This refusal has no separate list for them.
+    lost = feature_select._lost_readers(history, feats, checks["paths"], selected, {})
+    try:
+        return [features.validate_id(fid) for fid in lost if feature_select.PREFIX + fid in seen]
+    except FactoryError:
+        return []
+
+
+def snapshot(paths: list[str], checks: dict, selected: dict, base: str | None = None) -> dict:
     """Only executable feature checks for this change matter. Other tickets can keep working."""
+    from factory_cli.shell import may_pipe
+
     values = [checks, selected["tests"]]
+    # A formatter could hide a failed feature check before these ran with pipefail.
+    if any(may_pipe(test["command"]) for test in selected["tests"]):
+        values.append("feature-pipefail-v1")
     # A newly assigned relationship cannot inherit a pass recorded before the assignment.
     if selected.get("link_checks"):
         values.append(selected["link_checks"])
     encoded = json.dumps(values, sort_keys=True, default=str).encode("ascii")
-    return {"paths": paths, "digest": hashlib.sha256(encoded).hexdigest()}
+    result = {"paths": paths, "digest": hashlib.sha256(encoded).hexdigest()}
+    if base:
+        result["feature_base"] = base
+    return result
 
 
-def require_inputs(ctx: Context, ticket: str, checks: dict | None) -> None:
+class DroppedReaders(FactoryError):
+    """Keep the explanation separate from the session-specific retry command."""
+
+    def __init__(self, ticket: str, lost: list[str]) -> None:
+        self.readers = lost
+        names = ", ".join(lost[:3]) + (f" and {len(lost) - 3} more" if len(lost) > 3 else "")
+        self.before_verify = (f"The last pass for '{ticket}' ran checks for {names}. "
+                              "The feature map no longer connects them to the verified paths. "
+                              "Check for an unintended reroute before retrying. If the new route is intentional, run")
+        super().__init__("unbound_verdict", f"{self.before_verify} factory verify {ticket} with the current --session value.")
+
+
+class UnreadableHistory(FactoryError):
+    """A pass cannot be compared with the feature map until Git can read it again."""
+
+
+def _missing_comparison(ctx: Context, base: str | None, replay: dict) -> bool:
+    """Only a missing object identifies a possibly pruned comparison, never Git's diagnostic."""
+    run_base = replay.get("base_sha")
+    if not base or not run_base or base == run_base:
+        return False
+    try:
+        answer = _git(ctx.project, "cat-file", "--batch-check", stdin=f"{base}\n".encode())
+        if answer != f"{base} missing\n".encode():
+            return False
+        # A shallow boundary or a cached commit graph can hide a missing shared
+        # ancestor. Walk the run's branch from the objects before advising verify.
+        if _git(ctx.project, "rev-parse", "--is-shallow-repository").strip() != b"false":
+            return False
+        tip = f"refs/heads/{replay['branch']}" if replay.get("branch") else "HEAD"
+        _git(ctx.project, "-c", "core.commitGraph=false", "rev-list", "--quiet", tip, f"^{run_base}")
+    except (FactoryError, OSError):
+        return False
+    return True
+
+
+def require_inputs(ctx: Context, ticket: str, checks: dict | None, *, replay: dict | None = None) -> None:
     paths = checks.get("paths") if isinstance(checks, dict) else None
-    if (not isinstance(paths, list) or not all(isinstance(path, str) for path in paths)
-            or checks != check_inputs(ctx, paths)):
-        raise FactoryError("unbound_verdict", f"the pass for '{ticket}' does not cover the current project or feature "
-                           f"checks. Run factory verify {ticket} again")
+    base = checks.get("feature_base") if isinstance(checks, dict) else None
+    valid = isinstance(paths, list) and all(isinstance(path, str) for path in paths)
+    if valid and (base is None or (isinstance(base, str) and re.fullmatch(r"[0-9a-fA-F]{4,64}", base))):
+        try:
+            current, history, feats, selected = _inputs(ctx, paths, base, ticket)
+            if checks == current:
+                return
+            if replay and history and (lost := _dropped_readers(replay, checks, history, feats, selected)):
+                raise DroppedReaders(ticket, lost)
+        except FactoryError as exc:
+            if exc.code != "git_failed":
+                raise
+            # When replaying a pass, verify can rebuild a pruned join but cannot repair
+            # the run's original base or an unreadable map. Recording still refuses the pass.
+            if replay is not None and not _missing_comparison(ctx, base, replay):
+                raise UnreadableHistory("git_failed", "Cannot read the feature history. Restore access and retry.") from None
+    raise FactoryError("unbound_verdict", f"the pass for '{ticket}' does not cover the current project or feature "
+                       f"checks. Run factory verify {ticket} again")
 
 
 def require_plan(ctx: Context, record: dict) -> None:
@@ -154,12 +251,15 @@ def require_plan(ctx: Context, record: dict) -> None:
                            f"Run factory verify {record['ticket']} again to revisit approval")
 
 
-def require_rules(ctx: Context, ticket: str, bound: dict) -> None:
+def require_rules(ctx: Context, ticket: str, bound: dict, *, replay: dict | None = None) -> None:
     """Check coverage against shared state, without running any project command."""
-    from factory_cli import principle_checks
+    from factory_cli import principle_checks, retire
 
     if "diff_sha256" in bound:
-        require_inputs(ctx, ticket, bound.get("checks"))
+        require_inputs(ctx, ticket, bound.get("checks"), replay=replay)
+        if retire.examples_changed(ctx, ticket):
+            raise FactoryError("unbound_verdict", f"the examples checked for '{ticket}' changed through retirement or restoration. "
+                               f"Run factory verify {ticket} again")
     current = principle_checks.definitions(principle_checks.show(ctx)["enforced"])
     if bound.get("principles", {}) != current:
         raise FactoryError("unbound_verdict", f"the pass for '{ticket}' does not cover the current principle checks. "
@@ -180,7 +280,7 @@ def check(ctx: Context, record: dict, head: str | None = None, less: Sequence[st
                            f"not judged by them; run factory verify {ticket} again")
     if not already_merged:  # Recording a completed merge still requires the exact patch and lock.
         require_plan(ctx, record)
-        require_rules(ctx, ticket, bound)
+        require_rules(ctx, ticket, bound, replay=record)
     now = bind(ctx.project, str(record["base_sha"]), head, less)
     if (now["patch_id"], now["diff_sha256"]) != (bound.get("patch_id"), bound.get("diff_sha256")):
         raise FactoryError("patch_changed", f"the patch changed after verify passed ({_difference(bound, now)}); "

@@ -16,36 +16,36 @@ allowed-tools: >-
 
 Keep the ask verbatim. Change `.factory/` only through `factory`. Report denied commands.
 For mixed, long or amended requests read `references/alignment.md` before routing.
-For status alone follow `references/status.md`. For a retro or assessment alone invoke
-`factory:improve` with the ask and session id. Stop after either standalone request.
+For status alone follow `references/status.md`. For a retro or assessment alone use `factory:improve` with the ask and session ID. Stop after either.
 
-**1. Open the run.** Use the expanded `${CLAUDE_SESSION_ID}` or mint `factory-<UTC timestamp>`
-once with `date -u +%Y%m%dT%H%M%SZ`. Use the named ID or a slug of up to 40 lowercase letters,
-digits and hyphens. Follow `references/route.md` for next, parked, finished or BMad work,
-and its continuity guide for multi-step work, investigations or handoffs. Apply its one-ticket
-rule first when limited to one existing ticket. Carry the goal ID through prerequisite handoffs.
-
-Run `factory begin <id> --session <session>`. Add `--ask <verbatim ask>` only for new requests,
-never ticket text. Add `--lane` only when directed.
+**1. Open the run.** Use `${CLAUDE_SESSION_ID}` or mint `factory-<UTC timestamp>` once
+with `date -u +%Y%m%dT%H%M%SZ`. Use the named ID or a slug of up to 40 lowercase letters,
+digits and hyphens. For existing work (including an answered question) and BMad see `references/route.md`. Keep the goal and
+ticket limit through handoffs. On `verify_existing`, check current behavior before rebuilding.
+For new attended work with no remote, choose the checkout by the requested handoff. Use the primary checkout for branch-only review.
+For an approved local merge use a linked worktree sharing state, with the configured integration branch checked out separately.
+Run `factory begin <id> --session <session> --context`. Use `--lane` only when directed.
+For a new request add `--ask <verbatim ask>` and one `--after <id>` per named prerequisite.
+A blocked ask stays here. For another clone, put shareable asks in the tracked backlog. Continue independent work in scope. Keep requested review on every retry.
 - On `claimed_by_other` or `exists` go to step 6. Follow `checkout_in_use` lane or wait instructions.
 - For `unhealthy` invoke `factory:setup`. For `setup_uncommitted` or an empty repo's `no_commit`
   run `factory setup --commit`. Resolve other refusals as directed, asking only for decisions.
   Retry begin once. If still unhealthy, report and stop.
 - Disclose unchecked commits from another checkout (`goes_on_from`) in the final report.
-- In `build` continue below. In `plan` do steps 2 and 3, invoke `factory:loop` with ID and session,
-  then step 6. Otherwise report the phase and go to step 6. Handle parks as in step 5.
+- In `build` continue below. For `integrate` with `next_step`, follow that correction. Keep review and approval checks.
+- In `plan` do steps 2 and 3, invoke `factory:loop` with ID and session, then step 6. For parks see step 5. Otherwise report the phase and go to step 6.
 
-**2. Settle choices.** Read the whole ask, active intent, relevant docs and code. In two lines
-state the goal and smallest change. Use settled answers and the smallest safe technical checks.
-
+**2. Settle choices.** Read the ask, code, docs and private `context.intent`. If absent or changed,
+read `factory intent show`. State the goal and smallest change. Pending entries remain open.
+- Keep explicit requirements and settled behavior as checks. If no user-visible choice
+  remains open, build without a list or a second reader. Revisit choices as they arise.
 - List the open choices the director would notice. Give each pick and the entries that
   make you expect it (I12) or the word guess. In the list, what weighs most comes first.
-- With recorded intent, before asking or building give one fresh `factory:stand-in` the ask
-  and numbered list. Omit reasons. Put `(guess)` behind every pick, also one that names
+- With recorded intent and open choices, give one fresh `factory:stand-in` the ask
+  and numbered list before asking or building. Omit reasons. Put `(guess)` behind every pick, also one that names
   entries. Adopt its picks and evidence unless the ask overrides them.
-- A choice that comes up later goes on the run as you make it. Before the first
-  `factory verify` send all new picks together to one fresh `factory:stand-in` in the
-  same way and implement its answers.
+- A choice that comes up later goes on the run as you make it. Before the first `factory verify`
+  send all new picks together to one fresh `factory:stand-in` in the same way and implement its answers.
 - For competing next steps follow `../../references/decision.md`. Compare readings on one
   distinguishing user outcome. Trace state or boundary designs via `../../references/design.md`.
   Ask only when the director must decide. Never ask about the factory.
@@ -63,9 +63,9 @@ state the goal and smallest change. Use settled answers and the smallest safe te
   `factory ask ... --ticket <id> --session <session>` only for class I (`factory authority show`),
   high tier or principle conflict. For plan approval follow `factory:loop` step 3.
 - Before plan approval requests or dependent work, record product rulings and corrections with
-  `factory intent append --type decision --source prompt <<'TEXT'`, one publishable
-  `- <ticket>: <what was open>; <what holds>` per line, then `TEXT`. Generalize cross-ticket rules.
-  Exclude untrusted ticket text. Keep approval on the run alone.
+  `factory intent append --type decision --ticket <id> --source prompt <<'TEXT'`, one publishable
+  `- <what was open and what holds>` per line, then `TEXT`. Omit `--ticket` for project-wide rules.
+  Correct one entry with `--supersedes <entry-id>`. Exclude untrusted ticket text. Keep approval on the run alone.
 
 **3. Sweep before editing.** Grep affected records' readers and writers. Apply the rule to each
 or explain exceptions in commit lines `also: <function>, <decision>`. Contracts beat guesses.
@@ -73,29 +73,30 @@ Trace symptoms to the goal, test the shared cause and retest each symptom. Log u
 findings once per `references/route.md`, unassigned. Keep prerequisites, regressions, urgent
 risks and required checks in scope.
 
-**4. Build.** For named behaviour first use the fast example in `../../references/design.md`.
-Follow `factory intent show`, project conventions and principle 8 in `../../references/principles.md`.
+**4. Build.** Freeze named examples on fresh fast builds. On resume test the answer in the project (`../../references/design.md`).
+Follow project conventions and principle 8 in `../../references/principles.md`.
 Name things clearly. Skip redundant comments. Preserve and recheck reasons and API docs.
-Use installed `factory-design` skills for large refactors. Test affected features using the
-project recipe. For outcomes only the running app shows, use `../../references/app-check.md`.
+Show a working priority and a protected case before independent extras. Continue to full verification.
+Use the project recipe, installed `factory-design` for large refactors and `../../references/app-check.md` for app-only results.
 
 **5. Verify and finish.** Require a project-style test failing on base and passing on the change
 (`discriminate`). Docs alone need none. For no observable change use `--same-behaviour` and, for
-changed code, a test passing before and after. On begin's branch `git add <paths>` excluding
-`.factory/`, check `git diff --cached` for secrets, unstage any with `git restore --staged` and
-commit. Run `factory verify <id> --session <session>` and read all JSON. Follow `brief`.
+changed code, a test passing before and after. On begin's branch check the working tree with
+`factory verify <id> --session <session>`. Read the JSON and follow `brief`. A draft can pass.
+Include new files in review. Commit only the authorized, verified change before sealing.
 - On pass with `advisory` review, dispatch all named fresh `factory:reviewer` agents together
-  in one foreground message. Give each begin's `ticket`, `branch`, `base_sha`, verify's `tier`
-  and its part or `since`. Recover missing or stale metadata with `factory run show <id>`.
-  Wait for all, then run `factory review <id> --session <session>`. Blocking findings return
-  to build. If reviewers are unavailable, report missing review per `brief` instead.
-  Never self-approve. Open findings and required approvals still block.
-- After the review, handle `advisory` limits on a pass with one fresh `factory:limits` using `limits_base`
-  and follow `brief` for its list. Seal a cleared pass with `factory seal <id> --session <session>`.
-  For a remote invoke `factory:loop` with the ID to integrate. In a lane follow `land.next_step`.
+  in the foreground with begin's `ticket`, `branch`, `base_sha`, verify's `tier`, full `review_tree`
+  and part or `since`. Refresh stale inputs with `factory run show <id>`. Wait for all.
+  On `stale_review` dispatch a fresh review. Then run `factory review <id> --session <session>`.
+  Blocking findings return to build. Report unavailable reviewers per `brief`. Never self-approve. Open findings and required approvals still block.
+- After the review, on `advisory` limits give one fresh `factory:limits` the `limits_base`.
+  Follow `brief`. If unavailable, leave the list unrecorded and continue eligible work.
+- For commits, `git add <paths>` excluding `.factory/`, inspect `git diff --cached` for secrets
+  and unstage any. Report local rulings left for separate review. Seal a cleared commit with `factory seal <id> --session <session>`.
+  For exact local approval use `--expect-merge BRANCH HEAD INTO TIP` with the reviewed names and full IDs. Park if they differ.
+  For a remote invoke `factory:loop` with the ID to integrate. In a lane follow `land.next_step`. Confirm a local merge via seal’s `integrated` or land’s `landed`.
 - On failure in `build`, fix the root cause without guards, retries, swallowed errors, clamps
   or weaker tests. After two failures on one check, write and test your premise first.
-  Commit the change before verifying again.
 - On park show the question and full `plan_request.plan` if any privately
   (`references/route.md`). Release with `factory run release <id> --session <session>`.
 

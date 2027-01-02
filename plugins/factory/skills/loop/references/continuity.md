@@ -21,7 +21,8 @@ you about a run. It cannot expand the assignment.
 
 For a long external job, keep its public-safe ID and result location with the assignment.
 After a confirmed launch on the claimed run, record the actual job ID or a short
-local key that maps to it in the project log.
+local key that maps to it in the project log. Keep the rule and input revision
+the job received with that local record. A late success can reflect an earlier rule.
 
 ```sh
 factory run job <id> --session <session> --job <key> --state started

@@ -5,7 +5,7 @@ three with a part each twice as many as one (H105). So the reviewers of a versio
 version gets one reviewer for what changed since (read).
 
 They share the checkout with each other. So `finding add` runs a command on the change alone, and the old code takes the tree only
-here, for a moment and for all findings at once, when the reviewers are done.
+here when the reviewers are done. Two reviewers can have kept different tests at the same path.
 """
 
 from __future__ import annotations
@@ -14,9 +14,8 @@ import argparse
 import subprocess
 from pathlib import Path
 
-from factory_cli import binding, config, fair_base, findings, leftovers, proof, runs, unmerged
+from factory_cli import binding, config, findings, leftovers, proof, runs, unmerged
 from factory_cli.common import Context, FactoryError, git_names
-from factory_cli.verify_shell import run_shell
 
 TIERS = ("medium", "high")  # whose changes get fresh reviewers
 PARTS = ("ticket", "use", "before")  # what each of three goes through, as agents/reviewer.md words it
@@ -74,17 +73,19 @@ def told(ctx: Context, record: dict, evidence: list[dict]) -> tuple[str, str]:
     return f"fresh reviewers proved {proved}" * bool(proved), "what changed since the last review" if due(ctx, record) else ""
 
 
-def done(ctx: Context, ticket: str, session: str) -> dict:
+def done(ctx: Context, ticket: str, session: str, *, tree: str | None = None) -> dict:
     """The reviewer has read the version that passed: said also when it proved nothing, so that nobody has to guess."""
-    record = findings.reviewed_run(ctx, ticket, session)
-    proven = sum(detail["session"] == session and detail["status"] == findings.PROVEN for _index, detail in findings.recorded(record))
-    runs.note(ctx, ticket, REVIEWED, {"session": session, "proven": proven})
+    with runs._open_record(ctx, ticket) as record:
+        findings.check_reviewer(record, session, tree)
+        proven = sum(detail["session"] == session and detail["status"] == findings.PROVEN for _index, detail in findings.recorded(record))
+        runs._event(record, REVIEWED, {"session": session, "proven": proven})
+        runs._save(ctx, record)
     return {"ticket": ticket, "phase": record["phase"], "proven": proven}
 
 
 def settle(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict:
     """Ask the old code about each proven finding. What it does not share blocks, and the run goes back to build."""
-    from factory_cli.verify_run import _Base, _timeout  # verify_run imports this module
+    from factory_cli.verify_run import _timeout  # verify_run imports this module
     runs._require(ctx, runs._check_ticket(ticket))
     runs._check_session(ctx, ticket, session)
     limit = _timeout(ctx, timeout)
@@ -101,12 +102,11 @@ def settle(ctx: Context, ticket: str, session: str, timeout: int | None) -> dict
         waiting = findings.open_ones(record, findings.PROVEN, runs._last_pass(record["history"]))  # an earlier one passed with this version
         found: dict[str, list[int]] = {"blocking": [], "pre-existing": []}
         if waiting:
-            base = _Base(ctx, ticket, unmerged.own_start(ctx, record))
-            with leftovers.quietly(ctx, newer), base.window():
+            base = unmerged.own_start(ctx, record)
+            with leftovers.quietly(ctx, newer):
                 for detail in waiting:
-                    with findings.with_its_tests(ctx, ticket, detail) as replay:
-                        out = run_shell(replay, ctx.project, limit, env=fair_base.base_env(ctx))
-                    found[findings.on_old_code(detail, out)].append(detail["n"])
+                    verdict = findings.on_base(ctx, ticket, detail, base, limit)
+                    found[verdict].append(detail["n"])
         with runs._held(ctx, ticket, session) as live:
             if found["blocking"]:
                 runs._move(live, "build", findings.SETTLED, found, None)  # no attempt spent: the verdict was wrong

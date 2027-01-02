@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from conftest import git
-from factory_cli import tier, verify_run
+from factory_cli import tier, verify_examples, verify_run
 
 PYTEST = f"{sys.executable} -m pytest -q -p no:cacheprovider"
 
@@ -162,3 +165,37 @@ def test_a_file_name_or_an_output_that_is_not_utf_8_does_not_crash(project: Path
     subprocess.run([b"git", b"update-index", b"--skip-worktree", b"notes-\xff.txt"], cwd=project, check=True)
     assert name in tier._tracked_changes(project, "4b825dc642cb6eb9a060e54bf8d69288fbee4904", 1)  # the empty tree
     assert verify_run.run_shell("printf 'a\\377b'", tmp_path, 10)["output"] == "a" + chr(0xFFFD) + "b"
+
+
+@pytest.mark.parametrize(("kind", "before", "after", "result", "counts"), [
+    ("feature", "1 failed, 1 passed, 5 skipped", "1 passed, 2 skipped", "pass", {"skipped": 2}),
+    ("spike", None, "1 passed, 3 xfailed", "pass", {"skipped": 3}),
+    ("refactor", "2 passed, 4 skipped", "1 passed, 2 skipped", "passed_both", {"base_skipped": 4, "skipped": 2}),
+    ("refactor", "2 passed, 4 skipped", "2 passed", "passed_both", {"base_skipped": 4}),
+    ("refactor", "1 failed, 5 skipped", "1 passed, 2 skipped", "pass", {"skipped": 2}),
+    ("refactor", "1 skipped", "1 passed, 2 skipped", "skipped", {}),
+    ("feature", "1 failed", "1 passed", "pass", {}),
+    ("feature", "1 failed", "custom runner reports 2 skipped", "pass", {}),
+    ("feature", "1 passed", "1 passed, 2 skipped", "fail", {}),
+    ("spike", None, "2 skipped", "fail", {}),
+])
+def test_frozen_example_records_only_skips_beside_passes(tmp_path, monkeypatch, kind, before, after, result, counts):
+    ctx = SimpleNamespace(project=tmp_path, state=tmp_path / "state", local_state=tmp_path / "state")
+    base = SimpleNamespace(ticket="t1", window=nullcontext)
+    cases = verify_examples.tickets.ticket_dir(ctx, base.ticket) / "examples"
+    cases.mkdir(parents=True)
+    (cases / "accept-total.py").write_text("# run: pytest\n")
+    monkeypatch.setattr(verify_examples.tickets, "judged_as", lambda *_: kind)
+    monkeypatch.setattr(verify_examples.tickets, "red_at_freeze", lambda *_: {"examples/accept-total.py": "exit 1"})
+
+    def run(path, command, project, timeout, env=None):
+        summary = before if env else after
+        code = int(" failed" in summary)
+        return {"code": code, "result": "fail" if code else "pass", "output": f"runner-only text\n{summary} in 0.01s"}
+
+    monkeypatch.setattr(verify_examples, "run_example", run)
+    row, = verify_examples._frozen_examples(ctx, base, 60)
+    assert row["result"] == ("skipped" if result == "passed_both" else result)
+    assert bool(row.get("passed_both")) == (result == "passed_both")
+    assert {key: row[key] for key in ("skipped", "base_skipped") if key in row} == counts
+    assert "runner-only text" not in str(row)

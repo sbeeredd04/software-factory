@@ -7,6 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from factory_cli import intent
 from factory_cli.assignment import PORTABLE
 from factory_cli.common import LIVE, REPORTS, STATE_DIR, Context
 from factory_cli.features import MAP_NAME
@@ -78,4 +79,13 @@ def inspect(ctx: Context) -> dict:
     except OSError:
         return {**result, "git": "unavailable", "files": {},
                 "attention": ["Cannot inspect Git visibility. Check the project and shared checkout before sharing."]}
-    return {**result, "git": "available", "files": files, "attention": _attention(files, ctx.lane)}
+    notes = _attention(files, ctx.lane)
+    if f"{STATE_DIR}/intent/" in files or f"{STATE_DIR}/installed.json" in files or ctx.state.is_symlink() or (
+        ctx.state / "intent"
+    ).is_symlink():
+        local = intent.uncommitted_rulings(ctx)
+        if local:
+            notes.append("An active ruling in the local intent log is missing from this commit. Review it privately before sharing.")
+        elif local is None:
+            notes.append("Cannot compare the live intent log with this commit. Check both privately before sharing.")
+    return {**result, "git": "available", "files": files, "attention": notes}

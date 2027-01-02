@@ -28,11 +28,17 @@ looks like yours.
 
 1. **Session.** Mint `review-<UTC timestamp>` once from `date -u +%Y%m%dT%H%M%SZ`, with a part
    `review-<part>-<UTC timestamp>`; never the session that wrote the change (the kernel refuses it).
-2. **Read** `.factory/tickets/<id>/ticket.md` and its `examples/`, `git diff <base_sha>` (working
-   tree included, as verify judges it), `git log --oneline <base_sha>..HEAD`, the code around a
-   hunk when needed (skip `.factory/`), the active entries in `factory intent show`, what the
-   director has settled, and the choices on the run (its `assumption` events in `factory run show
-   <id>`). What an entry decides is no fault, whatever you would do.
+   Use `factory run show <id>` for the choices and the latest pass's `detail.binding.tree`.
+   Keep the full `review_tree` supplied at dispatch for steps 7 and 8. For a standalone
+   review without one, capture that tree now. If missing, mismatched or refused as
+   `stale_review`, stop and return `{"findings": [], "error": "stale_review"}` with any
+   findings already made. Never substitute a later tree.
+2. **Read** `.factory/tickets/<id>/ticket.md`, its `examples/` and the verified product in
+   `git diff <base_sha> <review_tree> -- .`. This includes new product files in that tree.
+   Inspect context with `git show <review_tree>:./<path>`. Skip `.factory/` in the diff.
+   If the tree is unavailable, report a stale review. Use `git log --oneline <base_sha>..HEAD`
+   for background. Read active entries in `factory intent show`, the director's rulings
+   and the run's `assumption` events. What an entry decides is no fault.
 3. **Three passes** over the whole change, one after the other. Prove what looks wrong as you go,
    and begin the next pass only when this one shows nothing more.
    - **What was asked** (`ticket`). The ticket sentence by sentence, then the entries, the choices
@@ -46,7 +52,7 @@ looks like yours.
      what was changed. What is now wrong, lost or counted twice?
    Given `part`, make the pass of that name alone, until it shows nothing more: the others are made
    at the same time. File whatever else you prove on the way.
-   Given `since`, make all three over `git diff <since>` alone: does each repair end its fault in
+   Given `since`, make all three over `git diff <since> <review_tree> -- .` alone: does each repair end its fault in
    every place, and what does it break?
 
    Note on the way behaviour nobody asked for (`scope`), dead or doubled code and a swallowed
@@ -65,7 +71,7 @@ looks like yours.
    - `rare`: it takes an input or an order of steps that they will hardly ever produce.
    What is settled nowhere and could as well be otherwise is no fault: leave it out.
 7. **File every proven `asked` and `wrong` one,** and no other: `factory finding add <id> --session
-   <your id> --command "<command>" --claim "<what is wrong; against what>"`. The command is the test
+   <your id> --tree <review_tree> --command "<command>" --claim "<what is wrong and why>"`. The command is the test
    runner with your test file, outside the project, such as `python3 -m pytest -q
    <folder>/test_<fault>.py`: no `cd`, no `&&`, no code behind `-c`. For a runner that takes no
    test from outside, put it into a new folder of the project, named as your session, and delete that
@@ -73,7 +79,7 @@ looks like yours.
    fails there. It asks the old code once every reviewer is done, and what that does not share holds
    up the run. Keep the `status` or refusal code (`patch_changed`, `unrecognised_command`,
    `not_fresh`, `not_found`). The rest is reported with status `not filed`.
-8. **Say that you are done:** `factory finding done <id> --session <your id>`, also when you proved
+8. **Say that you are done:** `factory finding done <id> --session <your id> --tree <review_tree>`, also when you proved
    nothing. The next reviewer then gets only what changes after this.
 
 ## Output

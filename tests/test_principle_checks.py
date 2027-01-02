@@ -44,6 +44,30 @@ def test_added_lines_cover_edits_and_untracked_files(cli, project: Path):
     assert principle_checks.grep(project, base, {"grep": "TODO", "scope": ["*.py"]}) == ["new.py:2"]
 
 
+def test_grep_rules_share_one_diff_until_a_command_changes_the_tree(project, monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from conftest import PLUGIN
+    from factory_cli.common import Context
+
+    checks = [{"principle": "I1", "grep": "TODO"}, {"principle": "I2", "grep": "draft"},
+              {"principle": "I3", "command": "printf 'draft' > note.txt"},
+              {"principle": "I4", "grep": "draft", "scope": ["*.txt"]},
+              {"principle": "I5", "grep": "draft", "scope": ["*.py"]}]
+    monkeypatch.setattr(principle_checks, "show", lambda ctx: {"enforced": checks, "advisory": [], "coverage_gaps": []})
+    ctx, base = Context(project, PLUGIN), SimpleNamespace(sha="HEAD")
+    with patch.object(principle_checks, "added_lines", wraps=principle_checks.added_lines) as read:
+        rows, _, rules = principle_checks.evidence(ctx, base, 10)
+        assert [r["result"] for r in rows] == ["pass", "pass", "pass", "fail", "pass"]
+        assert rows[3]["detail"] == "violates at note.txt:1"
+        assert rules == principle_checks.definitions(checks)
+        assert read.call_count == 2
+        checks[:] = checks[:2]
+        assert principle_checks.evidence(ctx, base, 10)[0][-1]["result"] == "fail"
+        assert read.call_count == 3
+
+
 def test_a_grep_check_is_proven_on_its_break(cli, project: Path, tmp_path: Path):
     pid, patch = ready(cli, project, tmp_path)
     code, data, _ = cli(project, "principle", "prove", pid, "--grep", r"\bprint\(", "--scope", "*.py",

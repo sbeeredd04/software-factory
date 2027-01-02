@@ -16,10 +16,16 @@ _CHECK = re.compile(r"(?:feature |principle |regress )?[A-Za-z0-9][A-Za-z0-9_.:-
 _STATUSES = {*runs.VERDICTS, "failed", "passed", "error", "inconclusive", "skipped", "unknown", "none", "ok"}
 
 
+_FOLLOW_UP = {
+    "still_failing": "failed again",
+    "later_pass": "passed on retest",
+    "unknown": "has no conclusive retest in the latest attempt",
+}
+
 _Commands = frozenset[str | None]
 
 
-def _check_results(detail: dict) -> dict[str, set[tuple[str | None, str]]]:
+def _check_results(detail: dict, wanted: set[str] | None) -> dict[str, set[tuple[str | None, str]]]:
     """Keep command identities private. A label can cover several commands."""
     results = defaultdict(set)
     rows = detail.get("evidence")
@@ -29,7 +35,9 @@ def _check_results(detail: dict) -> dict[str, set[tuple[str | None, str]]]:
         if not isinstance(row, dict):
             continue
         name = row.get("check")
-        if not isinstance(name, str) or len(name) > 256 or name.lower() in _STATUSES or not _CHECK.fullmatch(name):
+        if not isinstance(name, str) or (wanted is not None and name not in wanted):
+            continue
+        if len(name) > 256 or name.lower() in _STATUSES or not _CHECK.fullmatch(name):
             continue
         # The verifier emits "" for commandless checks. Malformed values can
         # establish that a failure was recorded, but can never identify a retest.
@@ -45,7 +53,8 @@ def _passed(results: set[tuple[str | None, str]]) -> bool:
     return bool(results) and all(command is not None and result == "pass" for command, result in results)
 
 
-def _outcomes(record: dict, commands: dict[str, _Commands] | None = None) -> dict[str, str]:
+def _outcomes(record: dict, commands: dict[str, _Commands] | None = None,
+              wanted: set[str] | None = None) -> dict[str, str]:
     """Classify checks by ticket. A later pass of the run alone proves nothing about a check."""
     history = record.get("history", [])
     if not isinstance(history, list):
@@ -61,7 +70,7 @@ def _outcomes(record: dict, commands: dict[str, _Commands] | None = None) -> dic
         if not isinstance(detail, dict):
             detail = {}
         outcome = detail.get("verdict") if event["event"] == "verdict" else None
-        checks = _check_results(detail)
+        checks = _check_results(detail, wanted)
         for name, results in checks.items():
             for command, result in results:
                 if result == "fail":
@@ -131,12 +140,15 @@ def _focused_pair(focus: str, open_cases: list[str], recovered: list[str], passi
     return first, None
 
 
-def _evidence(statuses: dict[str, str], commands: dict[str, _Commands], focus: str | None = None) -> dict:
+def _evidence(statuses: dict[str, str], commands: dict[str, _Commands], focus: str | None = None,
+              *, brief: bool = False) -> dict:
     groups = defaultdict(list)
     for ticket in sorted(statuses):
         groups[statuses[ticket]].append(ticket)
     open_cases = groups["still_failing"] + groups["unknown"]
     recovered = groups["later_pass"]
+    if brief and focus is None and open_cases and groups["pass_only"]:
+        focus = open_cases[0]  # Keep the first open failure while looking for a comparable peer.
     if focus is None:
         examples = (open_cases[:1] + recovered + open_cases[1:])[:2]
         comparison = _comparison(examples, groups["pass_only"], commands)
@@ -154,13 +166,31 @@ def report(ctx: Context, *, brief: bool = False, ticket: str | None = None,
            failed_now: set[str] | None = None) -> dict:
     if records is None:
         records = runs.list_runs(ctx)
+    wanted = {check} if check is not None else failed_now
+    focused = {}
+    if ticket is not None and wanted is None:
+        # Only these labels can recur on the named ticket. Still validate all records in order below.
+        wanted = set()
+        for index, record in enumerate(records):
+            if isinstance(record, dict) and record.get("ticket") == ticket and isinstance(record.get("history"), list):
+                commands = {}
+                statuses = _outcomes(record, commands)
+                # Duplicate ticket IDs can have different outcomes and command signatures.
+                focused[index] = statuses, commands
+                wanted.update(name for name, status in statuses.items() if status != "pass_only")
     by_check, signatures = defaultdict(dict), defaultdict(dict)
-    for record in records:
+    for index, record in enumerate(records):
         run_ticket = record.get("ticket") if isinstance(record, dict) else None
         if not isinstance(run_ticket, str) or not tickets._valid_id(run_ticket):
             raise FactoryError("corrupt_json", "Invalid run ticket ID. Inspect the run records before comparing them.")
-        commands = {}
-        for name, status in _outcomes(record, commands).items():
+        if index in focused:
+            statuses, commands = focused[index]
+        else:
+            commands = {}
+            statuses = _outcomes(record, commands, wanted)
+        for name, status in statuses.items():
+            if wanted is not None and name not in wanted:
+                continue
             prior = by_check[name].get(run_ticket)
             by_check[name][run_ticket] = status if prior in (None, status) else "unknown"
             seen = signatures[name].get(run_ticket)
@@ -178,20 +208,34 @@ def report(ctx: Context, *, brief: bool = False, ticket: str | None = None,
         if len(ids) >= 2 and (ticket is None or ticket in ids) and (check is None or name == check):
             repeats.append({"check": name, "run_count": len(ids), "tickets": ids})
     repeats.sort(key=lambda row: (-row["run_count"], row["check"]))
-    advice = {}
-    if brief:
+    advice, prepared = {}, {}
+    if brief and active:
         from factory_cli import improvement_proposal
 
-        advice = {item["check"]: item for item in improvement_proposal.lessons(active, "improve")}
+        eligible = {row["check"] for row in repeats}
+
+        def failed(name: str) -> _Commands | None:
+            if name not in eligible:
+                return None
+            if ticket:
+                return signatures[name][ticket]
+            lead = prepared[name] = _evidence(by_check[name], signatures[name], brief=True)
+            return signatures[name][lead["examples"][0]]
+
+        advice = improvement_proposal.investigation_advice(active, failed)
+    if brief:
         # Only break ties in unresolved counts. Advice cannot qualify a check for a trial.
         repeats.sort(key=lambda row: row["check"] not in advice)
         repeats.sort(key=lambda row: -sum(s in ("still_failing", "unknown")
                                           for s in by_check[row["check"]].values()))
-    # A ticket handoff can mention only an unresolved check with a comparable pass.
+        if ticket is not None:
+            # A check can still fail on other tickets after a successful retest here.
+            repeats.sort(key=lambda row: by_check[row["check"]][ticket] == "later_pass")
+    # Prefer comparisons with an open case, keeping the focused order in each group.
     leads, fallback = [], []
     for row in repeats:
         name = row["check"]
-        evidence = _evidence(by_check[name], signatures[name], ticket)
+        evidence = prepared.get(name) or _evidence(by_check[name], signatures[name], ticket, brief=brief)
         if ticket is None or (evidence["comparison"] and (evidence["unknown"] or evidence["still_failing"])):
             leads.append((name, evidence))
             if len(leads) == 3:
@@ -205,8 +249,10 @@ def report(ctx: Context, *, brief: bool = False, ticket: str | None = None,
         "recommendations": [
             {"check": name, "evidence": evidence,
              **({"advice": advice[name]} if name in advice else {}),
-             "investigation": "Compare the failing cases and later verdicts across these tickets. "
-                              "Did the same condition fail each time?"}
+             "investigation": (f"On {ticket}, this check {_FOLLOW_UP[by_check[name][ticket]]}. Compare the recorded failures."
+                               if brief and ticket is not None else
+                               "Compare the failing cases and later verdicts across these tickets. "
+                               "Did the same condition fail each time?")}
             for name, evidence in (leads + fallback)[:3]
         ],
     }

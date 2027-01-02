@@ -14,7 +14,7 @@ from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 
-from factory_cli import config, verify_scope, verify_shell
+from factory_cli import config, tally, verify_scope, verify_shell
 from factory_cli.common import Context, FactoryError, now, parse_time, read_json, write_json
 
 CHECK = "suite"
@@ -70,11 +70,16 @@ def evidence(ctx: Context, ran: dict[str, dict], judge: Callable[[str], dict],
                 write_json(_late_file(ctx), {**late, command: {"seconds": limit, "at": now()}})
             found.append(verify_shell.item(CHECK, command, "skipped", f"{LATE} {limit} s, so only the tests related to the change ran"))
             continue
-        if outcome["code"] and verify_shell.run_once(strict, ctx.project, limit)["code"] == 0:
+        retry = verify_shell.run_once(strict, ctx.project, limit) if outcome["code"] else None
+        empty = tally.empty_reason(retry) if retry and retry["code"] == 0 else None
+        if retry and retry["code"] == 0 and not empty:
             found.append(verify_shell.item(CHECK, command, "pass", f"passes when run again; the first run: {outcome['detail']}"))
         elif outcome["code"] == NO_TESTS and "pytest" in command:
             found.append(verify_shell.item(CHECK, command, "skipped", "the project has no test"))
         else:
             ran[command] = outcome
-            found.append({**judge(command), "check": CHECK})
+            item = {**judge(command), "check": CHECK}
+            if empty:
+                item["detail"] += f"; retry: {empty}"
+            found.append(item)
     return found

@@ -2,7 +2,7 @@
 
 The director writes one file per ticket in the backlog folder (config queue.dir, default
 `backlog/`), with frontmatter: id (default: the file name), title, status, priority, after,
-labels, kind, tier, repo. The rest of the file is the body. The CLI writes only the `status`
+labels, kind, review, tier, repo. The rest of the file is the body. The CLI writes only the `status`
 line, so a person reading the folder sees the queue's state without a tracker.
 
 Everything read from these files is untrusted data. It is parsed, never executed, and never
@@ -12,6 +12,8 @@ passed on a command line.
 from __future__ import annotations
 
 import hashlib
+import os
+import subprocess
 from pathlib import Path
 
 from factory_cli import status_line, tickets
@@ -81,7 +83,7 @@ class LocalBackend:
             return []
         return sorted(p for p in self.folder.glob("*.md") if p.is_file() and not p.is_symlink())
 
-    def _read(self, path: Path) -> dict:
+    def _read(self, path: Path, *, id_only: bool = False) -> dict:
         item: dict = {"id": path.stem, "path": path.as_posix(), "error": None}
         try:
             if path.stat().st_size > MAX_BYTES:
@@ -91,22 +93,72 @@ class LocalBackend:
         except (OSError, ValueError, UnicodeDecodeError) as exc:
             item.update(title="", body="", status="open", digest="", error=f"unreadable: {exc}")
             return item
+        item["id"] = (fields.get("id") or path.stem).strip()
+        if id_only:
+            return item
         item.update(
-            id=(fields.get("id") or path.stem).strip(),
             title=fields.get("title", "").strip(),
             status=fields.get("status", "").strip() or "open",
             priority=fields.get("priority", "").strip(),
             after_raw=fields.get("after", ""),
             labels=_list(fields.get("labels", "")),
             kind=fields.get("kind", "").strip(),
+            review=fields.get("review", "").strip().lower(),
             tier=fields.get("tier", "").strip().lower(),
             repo=fields.get("repo", "").strip(),
             body=body.strip(),
             digest=_digest(text),
+            file_digest=hashlib.sha256(text.encode()).hexdigest(),
         )
         if not tickets._valid_id(item["id"]):
             item["error"] = f"id {item['id']!r} must use letters, digits, - _ . only"
         return item
+
+    def source_match(self, ticket: str, origin: dict | None, digest: str | None) -> dict | None:
+        """Check only the recorded local branch and its regular file. Never follow links or fetch objects."""
+        if not isinstance(origin, dict):
+            return None
+        name, branch = origin.get("path"), origin.get("branch")
+        if not all(isinstance(s, str) and s.isprintable() and len(s) <= 4096 for s in (name, branch)):
+            return None
+        path = self.project / name
+        if path.parent != self.folder or not name.endswith(".md") or Path(name).is_absolute():
+            return None
+
+        def git(*args: str) -> str:
+            return subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", *args], cwd=self.project,
+                                  env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}, check=True, capture_output=True,
+                                  text=True, encoding="utf-8").stdout
+
+        try:
+            if path.is_symlink() or path.exists():
+                return None
+            tip = git("show-ref", "--verify", "--hash", f"refs/heads/{branch}").strip()
+            meta, _, found = git("ls-tree", "-lz", tip, "--", name).partition("\t")
+            mode, kind, blob, size = meta.split()
+            if found != name + "\0" or mode not in ("100644", "100755") or kind != "blob" or int(size) > MAX_BYTES:
+                return None
+            text = git("cat-file", "blob", blob)
+            if hashlib.sha256(text.encode()).hexdigest() != origin.get("file_digest") or _digest(text) != digest:
+                return None
+            fields, _ = parse_frontmatter(text)
+            if (fields.get("id") or path.stem).strip() == ticket:
+                return {"path": name, "branch": branch, "commit": tip}
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            pass
+        return None
+
+    def contains(self, ticket: str, root: Path) -> bool:
+        """Check the frontmatter ID using the ticket directory's case rules."""
+        for path in self._files():
+            key = self._read(path, id_only=True)["id"]
+            if key == ticket:
+                return True
+            if key.lower() == ticket.lower():
+                alias = root.with_name(root.name.upper())
+                if alias.is_dir() and alias.samefile(root):
+                    return True
+        return False
 
     def items(self) -> list[dict]:
         """Every ticket in the folder, in file-name order."""
@@ -120,8 +172,8 @@ class LocalBackend:
                 found[ticket] = item
         return list(found.values())
 
-    def get(self, ticket: str) -> dict:
-        for item in self.items():
+    def get(self, ticket: str, *, items: list[dict] | None = None) -> dict:
+        for item in (self.items() if items is None else items):
             if item["id"] == ticket:
                 return item
         raise FactoryError("not_found", f"no backlog ticket with id {ticket!r} in {self.folder.name}/")

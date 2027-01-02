@@ -15,12 +15,18 @@ Check `factory status --files` for the live state root. Review the ticket, examp
 there for private material, including the original request. Keep private records out of the PR.
 If sharing required records is unresolved, hold that step and report the missing decision.
 A linked checkout can have stale copies. Never stage another checkout's work on its behalf.
-For authorized records in this checkout run `factory intent render`, then
-`git status --short .factory/tickets/<id> .factory/intent`. After reviewing all listed paths,
-`git add .factory/tickets/<id> .factory/intent/log.jsonl
-.factory/intent/INTENT.md`, read `git diff --cached` for secrets (`build.md` step 3),
-`git commit -m "chore(factory): record ticket <id>"`. Never add anything under
-`.factory/runs/`: run records and claims are git-ignored and live in the main checkout.
+Confirm the run branch with `git branch --show-current`. Inspect the staged and
+unstaged edits and any untracked files before rendering or staging. A mixed decision log,
+partially staged target or unclear permission stays untouched for separate review.
+Render approved intent only if needed. Review all content, including the rendered copy,
+for scope and secrets. Leave private runtime files under `.factory/runs/` out of Git.
+
+For an authorized local commit, name only reviewed files in `git add -- <paths>`.
+Inspect `git diff --cached -- <paths>` and check `git diff -- <paths>` is empty.
+If anything changed, stop and reconcile it. Use
+`git commit --only -m "chore(factory): record ticket <id>" -- <paths>` with the
+same exact files. Check the resulting commit and preserve other staged edits.
+For a records-only request, return to the report here.
 
 ## 3. Base moved
 
@@ -59,6 +65,14 @@ on a bound verifier pass. Unattended it merges only through the PR (`factory lan
 --session <session> --remote`; a plain land refuses with `remote_required`), when
 `factory/verify` is green and `.factory/authority.toml` grants `merge_integration`; without the
 grant it records merge-ready and waits for the director.
+
+## Limited local approval
+
+For an attended merge without a remote that the director limited to an exact
+pair, pass `--expect-merge BRANCH HEAD INTO TIP` to seal or land. Use the
+two branch names and full commit IDs from that decision. This restricts one
+call. If the pair differs or the restriction cannot apply, preserve the work
+and park for a fresh decision. Never retry with a broader scope.
 
 ## 5. Move on
 

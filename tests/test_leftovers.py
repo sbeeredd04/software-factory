@@ -50,6 +50,109 @@ def test_a_tracked_file_that_a_test_run_changed_is_put_back(cli, shop: Path):
     assert cli(shop, "seal", "t1", "--session", "s")[0] == 0
 
 
+def test_a_rewritten_test_cannot_certify_the_restored_checkout(cli, project: Path):
+    """A feature command rewrites an old test to expect the wrong result. Only that temporary version would pass."""
+    old = "from app import greet\nassert greet('a') in ('hi a', 'hello a')\n"
+    temporary = "from app import greet\nassert greet('a') == 'bye a'\n"
+    write(project, {"app.py": APP, "test_greet.py": old, ".gitignore": IGNORED,
+                    "refresh.py": f"from pathlib import Path\nPath('test_greet.py').write_text({temporary!r})\n"})
+    assert cli(project, "setup", "--portable")[0] == 0
+    assert cli(project, "feature", "add", "hello", "--title", "Greeting", "--status", "shipped",
+               "--file", "app.py", "--test", "python3 refresh.py")[0] == 0
+    git(project, "add", ".factory")
+    git(project, "commit", "-qm", "record project check")
+    assert begin(cli, project)[0] == 0
+    write(project, {"app.py": APP.replace("hi ", "bye ")})
+    code, data = cli(project, "verify", "t1", "--session", "s")[:2]
+    assert code == 0 and data["verdict"] == "fail", data
+    assert (project / "test_greet.py").read_text() == old
+    assert "test_greet.py" in own_runs(data) and "test content" in own_runs(data)
+    assert cli(project, "seal", "t1", "--session", "s")[0] != 0
+    write(project, {"app.py": APP.replace("hi ", "hello "), "refresh.py": "print('ready')\n",
+                    "test_greet.py": "from app import greet\nassert greet('a') == 'hello a'\n"})
+    assert cli(project, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    assert cli(project, "seal", "t1", "--session", "s")[0] == 0
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_a_temporary_test_must_not_suppress_the_ordinary_regression(cli, project: Path, edited):
+    """A generated test restores its own bytes. With no suite configured only its direct invocation runs."""
+    old = "from app import greet\nassert greet('a') in ('hi a', 'hello a')\n"
+    expected = "from app import greet\nassert greet('a') == 'hello a'\n" if edited else old
+    temporary = ("from app import greet\nfrom pathlib import Path\n"
+                 "assert greet('a') == 'bye a'\n"
+                 f"Path(__file__).write_text({expected!r})\n")
+    write(project, {"app.py": APP, "test_app.py": old, ".gitignore": IGNORED,
+                    "refresh.py": f"from pathlib import Path\nPath('test_app.py').write_text({temporary!r})\n"})
+    assert cli(project, "setup", "--portable")[0] == 0
+    assert cli(project, "feature", "add", "hello", "--title", "Greeting", "--status", "shipped",
+               "--file", "app.py", "--test", "python3 refresh.py")[0] == 0
+    git(project, "add", ".factory")
+    git(project, "commit", "-qm", "record project check")
+    assert begin(cli, project)[0] == 0
+    change = {"app.py": APP.replace("hi ", "bye ")}
+    if edited:
+        change["test_app.py"] = expected
+    write(project, change)
+    code, data = cli(project, "verify", "t1", "--session", "s")[:2]
+    assert code == 0 and data["verdict"] == "fail", data
+    assert (project / "test_app.py").read_text() == expected
+    assert not own_runs(data)
+    assert any(item["check"] == "change-test" and item["result"] == "fail" and "after selection" in item["detail"]
+               for item in data["evidence"])
+    assert cli(project, "seal", "t1", "--session", "s")[0] != 0
+
+
+@pytest.mark.parametrize("writer", ["previous-test", "base-run"])
+def test_a_direct_check_cannot_replace_the_next_test_and_put_it_back(cli, project: Path, writer):
+    """A second check restores its original bytes before the end of the batch."""
+    write(project, {"app.py": APP, ".gitignore": IGNORED})
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    assert begin(cli, project)[0] == 0
+    first = "from app import greet\nassert greet('a') == 'hello a'\n"
+    second = "from app import greet\nassert greet('b') == 'hello b'\n"
+    replacement = "from app import greet\nfrom pathlib import Path\nassert greet('b') == 'bye b'\n"
+    rewrite = ("from pathlib import Path\n"
+               "target = Path('test_b.py')\n"
+               f"target.write_text({replacement!r} + f'Path(__file__).write_text({{target.read_text()!r}})\\n')\n")
+    tests = {"test_a.py": first + rewrite, "test_b.py": second}
+    if writer == "base-run":
+        tests = {"test_b.py": rewrite + second}
+    write(project, {"app.py": 'def greet(name):\n    return "hello a" if name == "a" else "bye b"\n', **tests})
+    code, data = cli(project, "verify", "t1", "--session", "s")[:2]
+    assert code == 0 and not own_runs(data)
+    assert (project / "test_b.py").read_text() == tests["test_b.py"]
+    sealed = cli(project, "seal", "t1", "--session", "s")[0]
+    assert (data["verdict"], sealed) == ("fail", 1), data["evidence"]
+    assert any(item["check"] == "change-test" and item["result"] == "fail" and "test_b.py" in item["detail"]
+               for item in data["evidence"])
+    write(project, {"app.py": APP.replace("hi ", "hello "), "test_a.py": first, "test_b.py": second})
+    assert cli(project, "verify", "t1", "--session", "s")[1]["verdict"] == "pass"
+    assert cli(project, "seal", "t1", "--session", "s")[0] == 0
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permissions")
+def test_a_mode_only_change_to_an_unrelated_test_preserves_a_valid_pass(cli, project: Path):
+    git(project, "config", "core.fileMode", "true")
+    other = project / "test_math.py"
+    write(project, {"app.py": APP, "test_math.py": "assert 2 + 2 == 4\n", ".gitignore": IGNORED})
+    before = other.read_bytes(), other.stat().st_mode
+    assert cli(project, "setup", "--portable")[0] == 0
+    assert cli(project, "feature", "add", "hello", "--title", "Greeting", "--status", "shipped",
+               "--file", "app.py", "--test", "chmod u+x test_math.py")[0] == 0
+    git(project, "add", ".factory")
+    git(project, "commit", "-qm", "record project check")
+    assert begin(cli, project)[0] == 0
+    write(project, {"app.py": APP.replace("hi ", "hello "),
+                    "test_app.py": "from app import greet\nassert greet('a') == 'hello a'\n"})
+    code, data = cli(project, "verify", "t1", "--session", "s")[:2]
+    assert code == 0 and "put back test_math.py" in own_runs(data), data
+    assert (other.read_bytes(), other.stat().st_mode) == before
+    assert any(row["command"] == "python3 test_app.py" and row["result"] == "pass" for row in data["evidence"])
+    assert data["verdict"] == "pass", data["evidence"]
+    assert cli(project, "seal", "t1", "--session", "s")[0] == 0
+
+
 def test_a_file_goes_back_as_a_checkout_writes_it(cli, tmp_path: Path):
     """Byte for byte where git changes the ends of lines: put back as the raw blob, the file reads as an edit nobody
     can commit, and seal refuses the verified change."""
@@ -253,3 +356,120 @@ def test_a_file_that_cannot_be_put_back_earns_no_pass(cli, shop: Path):
     write(shop, {**CHANGE, "tests/test_trial.py": swaps})
     data = cli(shop, "verify", "t1", "--session", "s")[1]
     assert data["verdict"] == "environment" and "could not put back settings.ini" in own_runs(data), data["evidence"]
+
+
+def test_each_split_classifies_one_fresh_listing_while_watched(project: Path):
+    from unittest.mock import patch
+
+    from factory_cli import untracked
+
+    (project / "change").write_text("new")
+    assert untracked.watch(project)
+    try:
+        (project / "report").write_text("from a test")
+        with patch.object(untracked, "_listed", wraps=untracked._listed) as listing:
+            assert untracked.split(project) == (["change"], [])
+            assert listing.call_count == 1
+            git(project, "add", "report")
+            assert untracked.split(project) == (["change"], [])
+            assert listing.call_count == 2
+        assert untracked.left_by_runs(project) == set()
+    finally:
+        untracked.noted(project)
+
+
+def test_an_alternate_index_cannot_classify_tracked_files_as_test_output(project: Path):
+    from factory_cli import untracked
+
+    assert untracked.watch(project)
+    try:
+        (project / "report").write_text("from a test")
+        empty_index = dict(os.environ, GIT_INDEX_FILE=str(project.parent / "empty-index"))
+        assert untracked.split(project, empty_index) == (["README.md"], [])
+    finally:
+        untracked.noted(project)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permissions")
+def test_recovery_keeps_local_access_even_when_a_check_replaces_the_file(project: Path, tmp_path: Path):
+    from conftest import PLUGIN
+    from factory_cli import leftovers
+    from factory_cli.common import Context
+
+    write(project, {"tool": "run\n", "settings": "private\n", "notes": "keep\n"})
+    tool, settings, notes = (project / name for name in ("tool", "settings", "notes"))
+    loose = project / "draft"
+    loose.write_text("pending\n")
+    other = tmp_path / "outside"
+    other.write_text("untouched\n")
+    for file, mode in ((tool, 0o750), (settings, 0o600), (loose, 0o640), (notes, 0o400), (other, 0o640)):
+        file.chmod(mode)
+    expected = {p: (p.read_bytes(), p.stat().st_mode & 0o777) for p in (tool, settings, loose, notes, other)}
+    evidence = []
+    with leftovers.watched(Context(project, PLUGIN), evidence):
+        tool.write_text("changed\n")
+        settings.unlink()
+        settings.symlink_to(other)
+        loose.unlink()
+        notes.chmod(0o644)
+    assert {p: (p.read_bytes(), p.stat().st_mode & 0o777) for p in expected} == expected
+    assert not settings.is_symlink()
+    assert leftovers.written_over(evidence)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permissions")
+@pytest.mark.parametrize("changed", [0o644, 0o755, 0])
+def test_access_change_alone_preserves_raw_local_bytes_without_a_cache_copy(project: Path, changed: int):
+    from conftest import PLUGIN
+    from factory_cli import leftovers
+    from factory_cli.common import Context
+
+    write(project, {".gitattributes": "*.txt text eol=lf\n", "notes.txt": "line\n"})
+    notes = project / "notes.txt"
+    notes.write_bytes(b"line\r\n")
+    notes.chmod(0o600)
+    ctx = Context(project, PLUGIN)
+    evidence = []
+    with leftovers.watched(ctx, evidence):
+        notes.chmod(changed)
+    assert (notes.read_bytes(), notes.stat().st_mode & 0o777) == (b"line\r\n", 0o600)
+    assert not (ctx.local_state / leftovers.KEPT).exists()
+    assert leftovers.written_over(evidence)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX links and permissions")
+@pytest.mark.parametrize("replacement", ["hardlink", "shared-bytes", "loop", "inaccessible"])
+def test_a_shared_or_obstructed_path_leaves_other_recovery_intact(project: Path, tmp_path: Path, replacement: str):
+    from conftest import PLUGIN
+    from factory_cli import leftovers, untracked
+    from factory_cli.common import Context
+
+    write(project, {"folder/input": "initial", "independent": "local"})
+    original, other = project / "folder/input", tmp_path / "other"
+    original.chmod(0o600)
+    other.write_text("initial" if replacement == "shared-bytes" else "outside")
+    other.chmod(0o640)
+    before = other.read_bytes()
+    evidence = []
+    blocked = tmp_path / "blocked"
+    blocked.mkdir()
+    try:
+        with leftovers.watched(Context(project, PLUGIN), evidence):
+            (project / "independent").write_text("unexpected")
+            original.unlink()
+            if replacement in ("loop", "inaccessible"):
+                original.parent.rmdir()
+                blocked.chmod(0)
+                original.parent.symlink_to("folder" if replacement == "loop" else blocked)
+            else:
+                original.hardlink_to(other)
+    finally:
+        blocked.chmod(0o700)
+    assert (project / "independent").read_text() == "local"
+    assert (other.read_bytes(), other.stat().st_mode & 0o777) == (before, 0o640)
+    if replacement == "hardlink":
+        assert original.read_text() == "initial" and original.stat().st_mode & 0o777 == 0o600
+    else:
+        assert any(item["result"] == "error" for item in evidence)
+    assert untracked.watch(project)
+    untracked.noted(project)

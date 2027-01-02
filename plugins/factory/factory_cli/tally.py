@@ -61,8 +61,12 @@ def _unittest(text: str) -> Tally | None:
     runs = _UNITTEST.findall(text)
     if not runs:
         return None
-    rest = _sum([(count, word) for _ran, said in runs for word, count in re.findall(r"([a-z][a-z ]*)=(\d+)", said)], _UNITTEST_WORDS)
-    return rest._replace(passed=sum(int(ran) for ran, _said in runs) - rest.failed - rest.skipped)
+    totals = []
+    for ran, said in runs:
+        rest = _sum([(count, word) for word, count in re.findall(r"([a-z][a-z ]*)=(\d+)", said)], _UNITTEST_WORDS)
+        # A class or module setup can skip before any test starts. Count each run separately.
+        totals.append(rest._replace(passed=max(0, int(ran) - rest.failed - rest.skipped)))
+    return Tally(*map(sum, zip(*totals)))
 
 
 def _node(text: str) -> Tally | None:
@@ -121,6 +125,12 @@ def of(run: dict) -> Tally | None:
 def said(found: Tally) -> str:
     words = zip(found, ("passed", "failed", "skipped", "not loaded"))
     return ", ".join(f"{count} {word}" for count, word in words if count) or "no test ran"
+
+
+def empty_reason(run: dict) -> str | None:
+    """Identify a completed runner summary with no passes or failures. Unknown output keeps its exit status."""
+    counts = of(run)
+    return said(counts) if counts and not counts.passed and not counts.red else None
 
 
 def unearned(base: dict, head: dict, same_tests: bool = False) -> str | None:

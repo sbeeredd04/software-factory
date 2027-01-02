@@ -311,7 +311,7 @@ def _merged_already(ctx: Context, ticket: str, session: str, report: dict | None
     if not merged:
         return None
     findings.refuse_open(record)
-    assume.refuse_struck(record)
+    assume.refuse_struck(ctx, record)
     history = record["history"]
     plan = {"into": into, "branch": record["branch"], "head": merged[1], "pr": merged[0], "remote": _name(ctx), "external": True,
             "binding": (history[runs._last_pass(history)].get("detail") or {}).get("binding"),

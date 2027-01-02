@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from factory_cli import assume
+from factory_cli import assume, ending
+from factory_cli.common import Context
 
 SHOWN = 3
 DETAIL = 160
@@ -58,7 +59,7 @@ def _listed(items: list[str], where: str = "evidence") -> str:
 
 
 def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped",
-          start: str = "", recorded: int = 0, since: str = "", shares: Sequence[str] = ()) -> str:
+          start: str = "", recorded: int = 0, since: str = "", shares: Sequence[str] = (), *, uncommitted: bool = False) -> str:
     if phase == "integrate":
         due = []
         if reviewer == "advisory":
@@ -71,19 +72,30 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
                        " all of it one repair). If no fresh reviewer can run, report the missing review. Do not submit"
                        " self-review or call factory review without independent findings or a completed review."
                        " Keep every required approval and open finding in force")
-        due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
-                   f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; one of them that no longer holds: the same with"
-                   " --instead <its number> and what holds now; seal closes the list, and the director strikes only what it numbers)")
+        if recorded:
+            due.append(f"every choice of yours the director has not agreed to, a line `- <choice>, because <evidence>` each, with factory assume"
+                       f" {ticket} --session {session} <<'TEXT' ({recorded} on the run so far; one of them that no longer holds: the same with"
+                       " --instead <its number> and what holds now; seal closes the list, and the director strikes only what it numbers)")
+        else:
+            due.append("record any choices the director has not agreed to, one `- <choice>, because <evidence>` per line,"
+                       f" with factory assume {ticket} --session {session} <<'TEXT'")
         if limits == "advisory":
-            due.append(f"one fresh factory:limits, given base {start[:12]} (it lists the limits this change adds: take"
-                       " out one that goes against a ruling, and record the first three that stay and that no choice on the run"
-                       " says already, a line `- <rule> (<file>)` each, `none` when all are said, with"
-                       f" factory assume {ticket} --session {session} --limits <<'LIMITS'; the new list replaces"
-                       " the last; if you only took limits out since, record what is left and ask for no other)")
-        due.append(f"factory seal {ticket} --session {session}.")
+            due.append(f"one fresh factory:limits, given base {start[:12]} (advisory). If no fresh reader can run, skip --limits"
+                       " so the report says `not listed`. Continue eligible work without asking or waiting."
+                       " Remove any limit that violates a ruling. From the reader's list record the first three that stay"
+                       " and that no choice on the run says already with"
+                       f" factory assume {ticket} --session {session} --limits <<'LIMITS' (one `- <rule> (<file>)` per line)."
+                       " Use `none` only when the fresh check leaves nothing to list. Each list replaces the last."
+                       " If you only removed limits since that check, record what remains without another reader")
+        seal = f"factory seal {ticket} --session {session}."
+        if uncommitted:
+            due.append(f"{ending.COMMIT}. {ending.PRESERVE.capitalize()}. "
+                       f"Leave the run open until a commit holds the verified patch. Only then run {seal}")
+        else:
+            due.append(seal)
         return f"Next: {', then '.join(due)}"
     if phase == "build":
-        return "Next: fix what failed and commit, then verify again."
+        return "Next: fix what failed, then verify again."
     if phase == "parked":
         return (
             f"Parked: a person must answer the question (also in factory run show {ticket});"
@@ -95,7 +107,8 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
 def verdict_brief(
     ticket: str, session: str, outcome: str, record: dict, evidence: list[dict], reviewer: str = "skipped",
     limits: str = "skipped", start: str = "", overturned: list[str] | None = None, hint: str = "", since: str = "",
-    shares: Sequence[str] = (),
+    shares: Sequence[str] = (), *, ctx: Context | None = None, uncommitted: bool = False,
+    unconfirmed: Sequence[str] = (), focused: Sequence[str] = (),
 ) -> str:
     """Verdict, phase, tier, attempts, failing and inconclusive checks, overturned earlier tests, and the next step."""
     phase = record["phase"]
@@ -108,6 +121,17 @@ def verdict_brief(
         f"verdict {outcome}, phase {phase}, tier {record.get('tier', 'low')},"
         f" attempts used {used} of {limit}{left}."
     ]
+    if focused:
+        names = _listed([_clip(repr(path), LABEL) for path in focused], "focused_only_tests")
+        parts.append(f"Focused checks passed for {names} outside the project test paths. Check normal discovery before handoff.")
+    if unconfirmed:
+        names = _listed([_clip(repr(path), LABEL) for path in unconfirmed], "unconfirmed_change_tests")
+        parts.append(f"The configured check passed. I cannot confirm it ran {names}. "
+                     "Check test discovery or run a focused test before relying on that coverage.")
+    if uncommitted:
+        parts.append("Checked the working tree with uncommitted edits.")
+        if phase == "integrate" and "advisory" in (reviewer, limits):
+            parts.append("Include new files in review and limits checks.")
     failing = [
         f"{_label(item)} {item['result']}: {_detail(item['detail'])}"
         for item in evidence if item["result"] in ("fail", "error")
@@ -124,16 +148,21 @@ def verdict_brief(
                      " next reviewer and in the report.")
     if overturned:
         parts.append(f"Earlier tests this change overturns: {_listed(overturned, 'overturned')}. If the ticket does not ask for that,"
-                     " keep the old behaviour, commit and verify again; if it does, go on: the report shows them to the director.")
+                     " keep the old behaviour and verify again; if it does, go on: the report shows them to the director.")
     if hint:
         parts.append(hint)
     if phase == "parked" and record.get("question"):
         parts.append(f"Question: {_clip(record['question'], QUESTION)}")
-    struck = assume.waiting(record) if phase == "integrate" else ""
+    struck = assume.waiting(ctx, record) if phase == "integrate" else ""
     if struck:
         return " ".join([*parts, f"Next: {struck}."])
+    if phase == "integrate" and (review := assume.review_hint(record)):
+        parts.append(review + ".")
+        if assume.repeated_answer_check(record):
+            return " ".join(parts)
     recorded = len(assume.texts(record))
-    parts.extend(text for text in (_next(phase, ticket, session, reviewer, limits, start, recorded, since, shares), AGAIN) if text)
+    step = _next(phase, ticket, session, reviewer, limits, start, recorded, since, shares, uncommitted=uncommitted)
+    parts.extend(text for text in (step, AGAIN) if text)
     return " ".join(parts)
 
 

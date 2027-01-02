@@ -124,3 +124,28 @@ def test_summary_does_not_repeat_untrusted_text():
         "private output"]]
     assert runs.job_summary({"history": events}) == {
         "active": [], "latest": {"job": "one", "state": "finished", "exit_code": 0}}
+
+
+@pytest.mark.parametrize("failure", ["read", "metadata"])
+def test_unconfirmed_queue_preserves_job_refusal(project, cli, monkeypatch, failure):
+    from conftest import PLUGIN
+    from factory_cli import queue
+    from factory_cli.common import Context, FactoryError
+
+    start(cli, project)
+    assert report(cli, project)[0] == 0
+    assert cli(project, "run", "release", T, "--session", S)[0] == 0
+    before = record_file(project).read_bytes()
+
+    def unavailable(ctx, ticket):
+        if failure == "read":
+            raise PermissionError("private filename")
+        raise FactoryError("invalid_ticket", "private metadata")
+
+    monkeypatch.setattr(queue, "require_current", unavailable)
+    with pytest.raises(FactoryError) as caught:
+        runs.job(Context(project, PLUGIN), T, S, "eval-1", "finished", 0)
+    assert caught.value.code == "not_claimed"
+    message = caught.value.message
+    assert "queue" in message and "run claim" not in message and "private" not in message
+    assert record_file(project).read_bytes() == before

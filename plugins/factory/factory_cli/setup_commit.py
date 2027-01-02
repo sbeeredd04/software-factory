@@ -15,10 +15,11 @@ import subprocess
 from pathlib import PurePosixPath
 
 from factory_cli import config, facts, override_checks, project, settings
-from factory_cli.common import LIVE, Context, FactoryError, changes, git_names
+from factory_cli.common import LIVE, STATE_DIR, Context, FactoryError, changes, git_names, run_git
 
 INSTALLED = ".factory/installed.json"
-OVERRIDES, IGNORES, INTENT = ".factory/overrides.toml", ".factory/.gitignore", ".factory/intent/log.jsonl"
+OVERRIDES, IGNORES, INTENT = f"{STATE_DIR}/{config.OVERRIDES_FILE}", ".factory/.gitignore", ".factory/intent/log.jsonl"
+CHECKOUT_CONFIG = (OVERRIDES, f"{STATE_DIR}/{config.GRANTS_FILE}")
 FILES = (settings.SETTINGS_REL, IGNORES, INSTALLED, INTENT, OVERRIDES)
 HELD = {settings.SETTINGS_REL, OVERRIDES}  # what verify holds a change for
 MESSAGE = "chore(factory): set up"
@@ -261,9 +262,10 @@ def _startable(ctx: Context) -> None:
                            "begin again")
     own = [name for _state, name in changes(ctx.project) if name not in FILES and not name.startswith((".factory/", "../"))]
     said = "the project has no commit yet, and its own files are in none"
-    if has_commit(ctx):
-        held = any(map(_is_code, _git(ctx, "ls-tree", "-r", "--name-only", "-z", "HEAD").stdout.split("\0")))
-        own, said = [] if held else list(filter(_is_code, own)), "no commit holds the code of the project yet"
+    if own and has_commit(ctx):
+        own, said = list(filter(_is_code, own)), "no commit holds the code of the project yet"
+        if own and any(map(_is_code, _git(ctx, "ls-tree", "-r", "--name-only", "-z", "HEAD").stdout.split("\0"))):
+            return
     if own:
         raise FactoryError("no_commit", f"{said}: {', '.join(own[:5])}{' and others' if len(own) > 5 else ''}. Setup commits only "
                            "its own files, so ask the director to commit the project as it is first (git add -A, then git "
@@ -299,13 +301,46 @@ def lost(ctx: Context, commit: str) -> list[str]:
     return sorted(held[0] - held[1])
 
 
+def _link_target(ctx: Context, commit: str, name: str) -> bytes:
+    """Compare Git objects behind a tracked link. Git never opens targets outside the tree."""
+    result = subprocess.run(["git", "-C", str(ctx.project), "cat-file", "--batch-check=%(objectname)", "--follow-symlinks"],
+                            input=os.fsencode(f"{commit}:./{name}\n"), capture_output=True)
+    if result.returncode:
+        raise FactoryError("git_failed", f"Could not compare the linked settings in {name}.")
+    # An unchanged link can point at an untracked local file in both trees.
+    if result.stdout.startswith(b"dangling ") or result.stdout.endswith(b" missing\n"):
+        return b""
+    return result.stdout
+
+
+def changed_config(ctx: Context, commit: str, changed: list[str] | set[str]) -> list[str]:
+    """Report the setting names only, including links whose tracked targets would change."""
+    return [name for name in CHECKOUT_CONFIG if name in changed or (
+        (ctx.project / name).is_symlink() and _link_target(ctx, "HEAD", name) != _link_target(ctx, commit, name))]
+
+
 def keeps(ctx: Context, commit: str) -> None:
     """Refuse to move the checkout to a commit that lacks setup's files this one holds: the run would lose its checks and
     the session its settings, and verify would pass what the project's own lint refuses."""
+    target = commit if commit.startswith("refs/heads/") else commit[:12]
     if missing := lost(ctx, commit):
-        raise FactoryError("base_without_setup", f"{commit[:12]} does not hold {', '.join(missing)}, which the commit checked "
+        raise FactoryError("base_without_setup", f"{target} does not hold {', '.join(missing)}, which the commit checked "
                            "out here does, so a run that works there would lose the set-up. The checkout was not moved. Start "
                            "from a commit that holds them, or ask the director to merge the set-up into that branch")
+    # A lane reads its live settings from the main checkout, regardless of its own branch.
+    if not ctx.lane:
+        changed = git_names(ctx.project, "diff", "--name-only", "--no-renames", "-z", "HEAD", commit, "--", *CHECKOUT_CONFIG)
+        if affected := changed_config(ctx, commit, changed):
+            head, destination = run_git(ctx.project, "rev-parse", "HEAD", f"{commit}^{{commit}}").splitlines()
+            if commit.startswith("refs/heads/"):
+                destination = f"{commit} ({destination})"
+            raise FactoryError("base_config_changed", f"Switching from HEAD {head} to {destination} would change "
+                               f"{', '.join(affected)}. The checkout was not moved. Keep the current branch and restrictions intact.")
+
+
+def _pending(ctx: Context, held: list[str]) -> str:
+    items = " and ".join(f"changes to {name}" if _tracked(ctx, name) else f"the new {name}" for name in held)
+    return f"Until committed, {items} will trigger review on every run."
 
 
 def require(ctx: Context) -> None:
@@ -316,14 +351,15 @@ def require(ctx: Context) -> None:
                            "the first one from setup's own files, then factory begin again")
     held, theirs, way = uncommitted(ctx)
     if held and not (theirs and _tracked(ctx, INSTALLED)):  # a later change of the director's: verify holds it, and says so
-        raise FactoryError("setup_uncommitted", f"{' and '.join(held)} is not committed, and verify would hold every change for "
-                           f"that: {way}, then factory begin again")
+        raise FactoryError("setup_uncommitted", f"{_pending(ctx, held)} First {way}, then factory begin again.")
 
 
 def for_good(ctx: Context) -> str:
     """What the question of a change that verify holds adds, when it is held for lines that stay behind uncommitted."""
     held, _theirs, way = uncommitted(ctx)
-    return f" No commit holds {' and '.join(held)}, so every change is held until then: once approved, {way}." if held else ""
+    if not held:
+        return ""
+    return f" {_pending(ctx, held)} To resolve this once approved, {way}."
 
 
 def beyond(ctx: Context, base: str, head: str) -> str:

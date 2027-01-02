@@ -102,10 +102,11 @@ def _timeout(ctx: Context, override: int | None) -> int:
 
 
 def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: bool = True,
-          patch: str | None = None) -> dict:
+          patch: str | None = None, *, break_attempts: list[dict] | None = None) -> dict:
     """Run each planned {kind, command, source?} on HEAD (see the module doc); write and return the recipe.
 
     plant: also try planted breaks (planted.py); without it, a command keeps its earlier break record.
+    break_attempts collects this call's observations for the caller, separate from the saved recipe.
     """
     if not planned:
         raise FactoryError("no_candidates", "no test or lint command was given or found; pass --test or --lint")
@@ -139,10 +140,14 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
             log = logs / f"{item['kind']}-{index}.log"
             atomic_write(log, outcome.get("output") or outcome.get("detail") or "")
             judged = judge(item["kind"], runner, outcome)
+            retained = earlier.get(item["command"])
+            if plant:
+                found = _break(tree, files, item, runner, outcome, judged, limit, env, patch, window)
+                if break_attempts is not None:
+                    break_attempts.append({"kind": item["kind"], "command": item["command"], **found})
+                retained = _kept(found, retained)
             commands.append({
-                "break": _kept(_break(tree, files, item, runner, outcome, judged, limit, env, patch, window),
-                               earlier.get(item["command"]))
-                if plant else earlier.get(item["command"]),
+                "break": retained,
                 "kind": item["kind"], "command": item["command"], "runner": runner,
                 "source": item.get("source") or "given", "seconds": seconds, "log": shown(ctx, log),
                 "detail": clip(outcome.get("detail", "")),
@@ -318,8 +323,14 @@ def _prove(args: argparse.Namespace, ctx: Context) -> dict:
             patch = Path(args.break_patch).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
             raise FactoryError("invalid_break", f"cannot read break patch {args.break_patch}: {exc}") from exc
-    recipe = prove(ctx, _planned(args, ctx), args.timeout, patch=patch)
-    return {"path": shown(ctx, recipe_path(ctx)), "recipe": recipe}
+    attempts = [] if patch is not None else None
+    recipe = prove(ctx, _planned(args, ctx), args.timeout, patch=patch, break_attempts=attempts)
+    result = {"path": shown(ctx, recipe_path(ctx)), "recipe": recipe}
+    if attempts is not None:
+        result["break_attempts"] = attempts
+        if recipe["proven_in"] == "scratch":
+            result["break_scope"] = "These attempts used HEAD in a scratch worktree. They do not verify uncommitted edits."
+    return result
 
 
 def register(sub: argparse._SubParsersAction) -> None:

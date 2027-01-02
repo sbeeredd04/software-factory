@@ -1,11 +1,14 @@
 """A draft belongs to the claimed run. Only freeze executes it before the build."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
-from conftest import git
-from test_lean import ALWAYS_PASSES, DISCRIMINATING, SESSION, TICKET, begin, example, setup_committed
+from conftest import CLI, git
+from factory_cli import tickets
+from test_lean import ALWAYS_PASSES, ASK, DISCRIMINATING, SESSION, TICKET, begin, example, setup_committed
 from test_seal_completes import verify
 
 FOLDER = Path(".factory/tickets") / TICKET
@@ -40,6 +43,24 @@ def refused(cli, project, body=BODY, session=SESSION):
     code, data = draft(cli, project, body, session)
     assert code == 1 and data["error"]["code"], data
     assert state(project) == before
+    return data["error"]
+
+
+def test_draft_help_example_stages_and_freezes(cli, started):
+    help_text = subprocess.check_output(
+        [sys.executable, str(CLI), "ticket", "draft", "--help"], cwd=started, text=True,
+    )
+    assert "stdin" in help_text and "reject-*" in help_text
+    body = help_text[help_text.index("{"):help_text.rindex("}") + 1]
+    code, result = draft(cli, started, body)
+    assert code == 0 and result["frozen"] is False, result
+    for name, text in json.loads(body).items():
+        assert (started / FOLDER / "examples" / name).read_text() == text
+    code, result, _ = cli(started, "freeze", TICKET, "--before-build")
+    assert code == 0 and result["fails_today"]["examples/accept-hello.sh"], result
+    (started / "greeting.txt").write_text("hello\n")
+    code, result = verify(cli, started)
+    assert code == 0 and result["verdict"] == "pass", result
 
 
 def test_draft_waits_for_freeze_before_running_or_spending_an_attempt(cli, started, tmp_path):
@@ -126,12 +147,55 @@ def test_wrong_branch_or_dirty_product_blocks_drafting_without_discarding_work(c
     path = started / "README.md"
     original = path.read_bytes()
     path.write_text("pending\n")
-    refused(cli, started)
+    error = refused(cli, started)
+    assert error["code"] == "baseline_changed" and error["message"].endswith(tickets.VERIFY_WITH_TESTS)
     assert path.read_text() == "pending\n"
     git(started, "add", "README.md")
     path.write_bytes(original)
     refused(cli, started)
     assert path.read_bytes() == original and git(started, "show", ":README.md") == "pending"
+
+
+def test_project_tests_before_the_first_draft_can_verify_normally(cli, project, tmp_path):
+    from test_lean import RUNNER, VALUE_TEST, checked_project, results
+
+    checked_project(cli, project, RUNNER, {})
+    test = project / "test_value.py"
+    test.write_text(VALUE_TEST)
+    error = refused(cli, project)
+    assert error["code"] == "baseline_changed"
+    assert test.read_text() == VALUE_TEST and not (tmp_path / "ran").exists()
+    (project / "app.py").write_text("VALUE = 2\nOTHER = 1\n")
+    code, data = verify(cli, project)
+    assert code == 0 and data["verdict"] == "pass" and results(data, "change-test") == ["pass"], data
+    assert test.name in error["message"] and error["message"].endswith(tickets.VERIFY_WITH_TESTS)
+
+
+@pytest.mark.parametrize("lane", ["full", "high"])
+def test_dirty_first_draft_keeps_the_plan_and_required_approval(cli, project, lane):
+    setup_committed(cli, project)
+    assert begin(cli, project, "--lane", lane)[1]["phase"] == "plan"
+    (project / "README.md").write_text("pending\n")
+    error = refused(cli, project)
+    assert error["code"] == "baseline_changed"
+    assert error["message"].endswith(tickets.CONTINUE_PLAN)
+    if lane == "high":
+        code, data, _ = cli(project, "run", "advance", TICKET, "build", "--session", SESSION)
+        assert code == 1 and data["error"]["code"] == "approval_required", data
+
+
+def test_a_published_draft_can_still_freeze_after_unrelated_edits(cli, started):
+    assert draft(cli, started)[0] == 0
+    readme = started / "README.md"
+    readme.write_text("pending\n")
+    before = state(started)
+    code, data, _ = cli(started, "freeze", TICKET, "--before-build")
+    assert code == 1 and data["error"]["code"] == "baseline_changed", data
+    assert data["error"]["message"].endswith(tickets.FREEZE_PUBLISHED)
+    assert state(started) == before
+    code, data, _ = cli(started, "freeze", TICKET)
+    assert code == 0 and "baseline" not in data and data["fails_today"]["examples/accept-hello.py"], data
+    assert readme.read_text() == "pending\n"
 
 
 def test_interrupted_batch_can_be_submitted_without_partial_evidence(cli, started, tmp_path):
@@ -168,7 +232,15 @@ def test_missing_submission_can_only_be_restored_with_the_same_bytes(cli, starte
     folder = started / FOLDER / "examples"
     assert draft(cli, started)[0] == 0
     folder.rename(tmp_path / "put-aside")
-    refused(cli, started, json.dumps({**FILES, "accept-hello.py": "pass\n"}))
+    path = started / "README.md"
+    original = path.read_bytes()
+    path.write_text("pending\n")
+    error = refused(cli, started)
+    assert error["code"] == "baseline_changed" and path.read_text() == "pending\n"
+    assert error["message"].endswith(tickets.RESTORE_DRAFT)
+    path.write_bytes(original)
+    changed = refused(cli, started, json.dumps({**FILES, "accept-hello.py": "pass\n"}))
+    assert changed["code"] == "draft_changed"
     before = state(started)
     code, data = verify(cli, started)
     assert code == 1 and data["error"]["code"] == "unfrozen_examples"
@@ -219,3 +291,80 @@ def test_rejected_submission_preserves_the_draft_and_directs_corrections_to_inta
     message = data["error"]["message"].lower()
     assert "park" in message and "intake" in message and "correct it and freeze again" not in message
     assert state(started) == before
+
+
+def test_fix_a_misplaced_example_before_the_first_submission(cli, started, tmp_path):
+    before = state(started)
+    cases = {"accept-other.py": ACCEPT, "NO_REJECT.md": "No new refusal."}
+    for where in ("README.md", "../outside.py", str(tmp_path / "absolute.py")):
+        cases["accept-greeting.py"] = f"# run: python3 check.py\n# at: {where}\n{ACCEPT}"
+        code, data = draft(cli, started, json.dumps(cases))
+        assert code == 1 and data["error"]["code"] == "invalid_draft", data
+        assert "accept-greeting.py" in data["error"]["message"] and "unused" in data["error"]["message"]
+        assert state(started) == before and not (tmp_path / "ran").exists()
+        assert (started / "README.md").read_text() == "test\n"
+
+    cases["accept-greeting.py"] = f"# run: python3 check.py\n# at: check.py\n{ACCEPT}"
+    assert draft(cli, started, json.dumps(cases))[0] == 0
+    assert not (tmp_path / "ran").exists() and not (started / "check.py").exists()
+    code, result, _ = cli(started, "freeze", TICKET, "--before-build")
+    assert code == 0 and len(result["fails_today"]) == 2, result
+    assert (tmp_path / "ran").exists() and not (started / "check.py").exists()
+    (started / "greeting.txt").write_text("hello")
+    code, data = verify(cli, started)
+    assert (code, data["verdict"]) == (0, "pass"), data
+    assert any(e["check"].endswith("/accept-greeting.py") and e["result"] == "pass" for e in data["evidence"])
+
+
+@pytest.mark.parametrize(("name", "text"), [
+    ("accept-receipt.js", "throw Error('receipt missing')\n"),
+    ("reject-invalid.py", "# run:   \nassert False\n"),
+])
+def test_missing_example_command_can_be_fixed_on_the_same_ticket(cli, started, tmp_path, name, text):
+    ticket = started / FOLDER / "ticket.md"
+    original = ticket.read_text()
+    assert ASK in original
+    batch = dict(FILES)
+    if name.startswith("reject-"):
+        del batch["NO_REJECT.md"]
+    batch[name] = text
+    before = state(started)
+    code, data = draft(cli, started, json.dumps(batch))
+    assert code == 1 and data["error"]["code"] == "invalid_draft", data
+    message = data["error"]["message"]
+    assert name in message and "run:" in message and "No draft was recorded" in message
+    assert state(started) == before
+    batch[name] = "# run: test -f greeting.txt\n"
+    assert draft(cli, started, json.dumps(batch))[0] == 0
+    assert not (tmp_path / "ran").exists()
+    code, data, _ = cli(started, "freeze", TICKET, "--before-build")
+    assert code == 0 and f"examples/{name}" in data["fails_today"], data
+    assert ticket.read_text() == original
+    assert (tmp_path / "ran").exists()
+
+
+def test_a_placement_error_cannot_replace_an_interrupted_draft(cli, started, tmp_path):
+    assert draft(cli, started)[0] == 0
+    (started / FOLDER / "examples").rename(tmp_path / "saved")
+    before = state(started)
+    files = dict(FILES, **{"accept-bad.py": "# run: exit 1\n# at: README.md\n"})
+    code, data = draft(cli, started, json.dumps(files))
+    assert code == 1 and data["error"]["code"] == "draft_changed", data
+    assert state(started) == before
+    assert draft(cli, started)[0] == 0
+
+
+def test_restoring_a_record_keeps_a_later_placement_conflict_for_freeze(cli, started, tmp_path):
+    git(started, "config", "core.excludesFile", str(tmp_path / "ignore"))
+    (tmp_path / "ignore").write_text("check.py\n")
+    body = json.dumps({"accept-edge.py": "# run: python3 check.py\n# at: check.py\nassert False\n",
+                       "NO_REJECT.md": "No new refusal."})
+    assert draft(cli, started, body)[0] == 0
+    (started / FOLDER / "examples").rename(tmp_path / "backup")
+    (started / "check.py").write_text("keep me")
+    assert draft(cli, started, body)[0] == 0
+    code, data, _ = cli(started, "freeze", TICKET, "--before-build")
+    assert code == 1 and data["error"]["code"] == "unusable_example", data
+    assert "already exists" in data["error"]["message"]
+    assert (started / "check.py").read_text() == "keep me"
+    assert not (started / FOLDER / "examples.lock").exists()

@@ -1,6 +1,7 @@
 """Lock the labels and compare both observers with the original trace-level report."""
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 from collections import Counter
@@ -21,7 +22,7 @@ def test_replay_frozen_observers():
     report = json.loads(output)
     assert report["cases_sha256"] == FROZEN
     assert report["current"]["observer_sha256"] == hashlib.sha256(
-        (REPO / "plugins" / "factory" / "factory_cli" / "progress.py").read_bytes()
+        (STUDY / "observer.py.txt").read_bytes()
     ).hexdigest()
     traces = json.loads(raw)["traces"]
     labels = {row["id"]: row["expected"] for row in traces}
@@ -39,6 +40,17 @@ def test_replay_frozen_observers():
         assert {row["id"] for row in rows if row["category"] == "unknown"} == {
             "retry-or-replay", "unclear-control", "missing-order",
         }
+
+
+def test_live_observer_on_both_frozen_trace_sets():
+    replay = runpy.run_path(str(STUDY / "replay.py"))
+    source = REPO / "plugins" / "factory" / "factory_cli" / "progress.py"
+    for name, receipt in (("cases", "results.json"), ("transfer", "transfer-results.json")):
+        _, traces = replay["frozen_cases"](name)
+        actual = replay["score"](source, traces)
+        expected = json.loads((STUDY / receipt).read_bytes())["current"]
+        assert actual["observer_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+        assert actual["results"] == expected["results"]
 
 
 def test_only_the_pair_of_controls_changed():

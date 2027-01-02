@@ -12,8 +12,6 @@ import json
 from pathlib import Path
 
 from conftest import git
-from factory_cli import continuation
-from factory_cli.common import Context
 from test_first_run import repository, set_up
 from test_land import integration, start
 
@@ -154,13 +152,12 @@ def test_session_start_names_the_id_to_pass_as_session(cli, project):
     assert "pass --session abc-123 to every factory command" in data["hookSpecificOutput"]["additionalContext"]
 
 
-def test_the_stop_reason_fills_in_the_session_id(project, monkeypatch, tmp_path):
-    (project / ".factory" / "cache").mkdir(parents=True)
-    monkeypatch.setattr(continuation, "reason", lambda ctx, event: "run factory next --session <session> and work it.")
-    monkeypatch.setattr(continuation, "fingerprint", lambda ctx, host, cwd: "x")
-    ctx = Context(project=project, plugin_root=tmp_path)
-    why = continuation.decide(ctx, {"session_id": "abc-123"})
-    assert why == "run factory next --session abc-123 and work it."
+def test_the_stop_reason_fills_in_the_session_id(cli, project):
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    assert cli(project, "run", "create", T, "--branch", "feat/x", "--base-sha", "abc123")[0] == 0
+    event = json.dumps({"session_id": "abc-123"})
+    code, data, _ = cli(project, "stop", stdin=event, env={"FACTORY_UNATTENDED": "1"})
+    assert code == 0 and "run factory next --session abc-123 and work it." in data["reason"], data
 
 
 def test_an_unattended_process_without_a_session_id_is_refused(cli, project):

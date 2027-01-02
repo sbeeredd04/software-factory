@@ -101,3 +101,42 @@ def test_a_command_that_changes_inside_a_run_parks_once(cli, project: Path, comm
         code, data = cli(project, "begin", "t2", "--session", "s", "--ask", "fix the farewell")[:2]
     assert (code, data["branch"], data.get("left_behind")) == (0, "factory/t2", None), data
     assert cli(project, "config", "get", "checks.test")[1]["value"] == [SUITE] and not git(project, "status", "--short", "--", OVERRIDES)
+
+
+@pytest.mark.parametrize("staged", [False, True])
+def test_verify_names_edits_to_an_existing_setup_file(cli, tmp_path: Path, staged: bool):
+    project = repository(tmp_path / "p", "main")
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    assert git(project, "ls-tree", "--name-only", "HEAD", OVERRIDES) == OVERRIDES
+    assert begin(cli, project)[0] == 0
+    assert cli(project, "config", "set-checks", "--test", SUITE)[0] == 0
+    if staged:
+        git(project, "add", OVERRIDES)
+    content = (project / OVERRIDES).read_bytes()
+    before = git(project, "diff", "--cached", "--", OVERRIDES)
+    assert bool(before) == staged
+    data = cli(project, "verify", "t1", "--session", "s")[1]
+    assert data["phase"] == "parked" and data["plan_request"]["id"] and not data["evidence"], data
+    assert f"changes to {OVERRIDES}" in data["brief"] and "once approved, run factory setup --commit" in data["brief"]
+    assert git(project, "diff", "--cached", "--", OVERRIDES) == before
+    assert (project / OVERRIDES).read_bytes() == content
+
+
+def test_setup_advice_distinguishes_new_files_and_discarded_edits(cli, tmp_path: Path):
+    from conftest import PLUGIN
+    from factory_cli import setup_commit
+    from factory_cli.common import Context
+
+    project = repository(tmp_path / "p", "main")
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    assert cli(project, "setup", "--portable")[0] == 0
+    code, data = begin(cli, project)
+    assert code == 1 and data["error"]["code"] == "setup_uncommitted"
+    assert f"the new {OVERRIDES}" in data["error"]["message"] and "factory setup --commit" in data["error"]["message"]
+    assert f"the new {OVERRIDES}" in setup_commit.for_good(ctx)
+    assert cli(project, "setup", "--commit")[0] == 0
+    assert cli(project, "config", "set-checks", "--test", SUITE)[0] == 0
+    code, data = begin(cli, project)
+    assert code == 1 and f"changes to {OVERRIDES}" in data["error"]["message"]
+    git(project, "restore", "--", OVERRIDES)
+    assert setup_commit.for_good(ctx) == ""

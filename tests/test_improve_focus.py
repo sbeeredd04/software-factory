@@ -88,3 +88,130 @@ def test_filtered_brief_is_read_only_and_validates_ticket(project, cli):
     code, data, _ = cli(project, *args, "../elsewhere")
     assert code and data["error"]["code"] == "invalid_ticket"
     assert not (project / ".factory").exists()
+
+
+def test_peer_failures_cannot_hide_the_only_open_check_on_resume(monkeypatch):
+    old = ("carton", "dispatch", "invoice")
+    labels = (*old, "waybill")
+    failed = _verdict("fail", *((name, "fail") for name in labels))
+    retest = _verdict("fail", *((name, "pass") for name in old), ("waybill", "fail"))
+    other = _verdict("fail", *((name, "fail") for name in old))
+    history = [failed]
+    records = [
+        {"ticket": "shipping", "history": history},
+        {"ticket": "peer", "history": [failed]},
+        {"ticket": "clean", "history": [_verdict("pass", *((name, "pass") for name in labels))]},
+        {"ticket": "pack", "history": [other]},
+        {"ticket": "manifest", "history": [other]},
+    ]
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+
+    def brief(ticket=None, check=None):
+        return improve.report(None, brief=True, ticket=ticket, check=check, records=records)
+
+    before = brief("shipping")
+    history.extend([{"event": "released"}, {"event": "claimed"}, {"event": "job", "detail": {"exit_code": 0}}])
+    assert brief("shipping") == before
+    history.append(retest)
+    result = brief("shipping")
+    assert result["repeated_check_count"] == 4
+    assert [row["check"] for row in result["recommendations"]] == ["waybill", "carton", "dispatch"]
+    lead = result["recommendations"][0]
+    assert lead["evidence"]["examples"] == ["shipping", "peer"]
+    assert lead["evidence"]["comparison"] == "clean"
+    assert [row["check"] for row in brief()["recommendations"]] == list(old)
+    assert [row["check"] for row in brief("peer")["recommendations"]] == list(old)
+    assert brief("shipping", "invoice")["recommendations"][0]["evidence"]["later_pass"] == 1
+
+
+def test_focus_only_classifies_commands_for_checks_the_ticket_failed(monkeypatch):
+    class OtherCheck(dict):
+        def get(self, key, default=None):
+            assert key != "command", "unrelated peer command"
+            return super().get(key, default)
+
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    failed = _verdict("fail", ("open", "fail"), ("fixed", "fail"))
+    passed = _verdict("pass", ("fixed", "pass"), ("open", "pass"))
+    peer = _verdict("fail", ("open", "fail"), ("fixed", "fail"))
+    peer["detail"]["evidence"].append(OtherCheck(check="other", command="private", result="fail"))
+    records = [
+        {"ticket": "peer", "history": [peer]},
+        {"ticket": "good", "history": [passed]},
+        {"ticket": "target", "history": [failed, _verdict("fail", ("fixed", "pass"), ("open", "fail"))]},
+    ]
+    result = improve.report(None, records=records, brief=True, ticket="target")
+    assert result["runs_examined"] == 3
+    assert [r["check"] for r in result["recommendations"]] == ["open", "fixed"]
+    assert all(r["evidence"]["comparison"] == "good" for r in result["recommendations"])
+    assert result["recommendations"][1]["evidence"]["later_pass"] == 1
+    assert improve.report(None, records=records, brief=True, ticket="missing")["recommendations"] == []
+
+
+def test_focus_keeps_every_copy_and_validates_unrelated_histories(monkeypatch):
+    from factory_cli.common import FactoryError
+
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    records = [
+        {"ticket": "target", "history": [_verdict("fail", ("a", "fail")), _verdict("pass", ("b", "pass"))]},
+        {"ticket": "peer", "history": [_verdict("fail", ("a", "fail"), ("b", "fail"))]},
+        {"ticket": "target", "history": [_verdict("fail", ("b", "fail"))]},
+        {"ticket": "good", "history": [_verdict("pass", ("a", "pass"), ("b", "pass"))]},
+    ]
+    for order in (records, list(reversed(records))):
+        report = improve.report(None, records=order, brief=True, ticket="target")
+        assert [r["check"] for r in report["recommendations"]] == ["a", "b"]
+        # The two copies disagree on b. No passing ticket can resolve that conflict.
+        assert [r["evidence"]["comparison"] for r in report["recommendations"]] == ["good", None]
+    records.append({"ticket": "unrelated", "history": None})
+    with pytest.raises(FactoryError, match="Invalid run history"):
+        improve.report(None, records=records, brief=True, ticket="missing")
+
+
+def test_focused_brief_reads_each_history_once_per_request(monkeypatch):
+    class History(list):
+        reads = 0
+
+        def __iter__(self):
+            self.reads += 1
+            return super().__iter__()
+
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    fail = _verdict("fail", ("layout", "fail"))
+    passed = _verdict("pass", ("layout", "pass"))
+    records = [
+        {"ticket": "target", "history": History([fail])},
+        {"ticket": "peer", "history": History([fail])},
+        {"ticket": "good", "history": History([passed])},
+    ]
+
+    def evidence():
+        result = improve.report(None, records=records, brief=True, ticket="target")
+        lead, = result["recommendations"]
+        return lead["evidence"]
+
+    assert evidence()["later_pass"] == 0
+    assert all(row["history"].reads == 1 for row in records)
+    records[0]["history"].append(passed)
+    assert evidence()["later_pass"] == 1
+    assert all(row["history"].reads == 2 for row in records)
+
+
+def test_the_focused_brief_distinguishes_opposite_results_with_identical_totals(monkeypatch):
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    fail = _verdict("fail", ("capacity", "fail"))
+    recovered = _verdict("pass", ("capacity", "pass"))
+    omitted = _verdict("pass", ("labels", "pass"))
+
+    def handoff(local, other):
+        records = [{"ticket": "desk", "history": [fail, local]},
+                   {"ticket": "gate", "history": [fail, other]},
+                   {"ticket": "control", "history": [recovered]}]
+        lead, = improve.report(None, brief=True, ticket="desk", records=records)["recommendations"]
+        return lead
+
+    current, peer = handoff(fail, recovered), handoff(recovered, fail)
+    assert current["evidence"] == peer["evidence"]
+    assert "On desk, this check failed again" in current["investigation"]
+    assert "On desk, this check passed on retest" in peer["investigation"]
+    assert "no conclusive retest in the latest attempt" in handoff(omitted, fail)["investigation"]

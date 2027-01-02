@@ -22,6 +22,8 @@ GO_V = "=== RUN   TestA\n--- PASS: TestA (0.00s)\n=== RUN   TestB\n    --- PASS:
     ("Ran 5 tests in 0.001s\n\nFAILED (failures=1, errors=1, skipped=1, expected failures=1)\n", Tally(1, 2, 2)),
     ("Ran 2 tests in 0.001s\n\nOK (skipped=2)\n", Tally(0, 0, 2)),
     ("Ran 0 tests in 0.000s\n\nNO TESTS RAN\n", Tally(0, 0, 0)),
+    ("Ran 0 tests in 0.000s\n\nOK (skipped=1)\n", Tally(0, 0, 1)),
+    ("Ran 0 tests in 0.000s\n\nOK (skipped=1)\nRan 1 test in 0.001s\n\nOK\n", Tally(1, 0, 1)),
     (NODE, Tally(1, 1, 2)),
     (NODE.replace("\N{INFORMATION SOURCE}", "#"), Tally(1, 1, 2)),
     ("Test Suites: 1 failed, 1 passed, 2 total\nTests:       1 skipped, 2 passed, 3 total\n", Tally(2, 0, 1, 1)),

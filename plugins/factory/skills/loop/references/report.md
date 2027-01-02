@@ -43,7 +43,9 @@ Leave out what they agreed to before, what stayed as it was, tier, attempts and 
 ## 2. One lesson for a hard run
 
 Defer the lesson while a plan request or its approval is in use. Adding active
-intent changes the scope that the director reviewed.
+intent changes the scope that the director reviewed. Also defer if the live checkout
+is unclear or either intent file has staged work, unrelated edits or a private entry
+that rendering could expose. Preserve the earlier records and finish the report.
 
 Hard: `attempts` above 0, phase `parked`, a `rerun` event, or a `mismatch` verdict. Unless an
 active `lesson` in `factory intent show` already starts with `<id>:` and says the same:
@@ -54,11 +56,11 @@ check, file or cause.
 ## 3. Close
 
 - Phase `report`: `factory run advance <id> done --session <session> --detail "<pr url>"`.
-- `factory run release <id> --session <session>` (`not_claimed` is fine).
-- Last, `git status --short .factory/intent`. Anything listed: on the run's branch
-  (`git branch --show-current`), `git add .factory/intent/log.jsonl .factory/intent/INTENT.md`,
-  read `git diff --cached`, `git commit -m "chore(factory): record intent for <id>"`; a branch
-  pushed before gets `git push origin <branch>`.
+- If you still hold the claim, run `factory run release <id> --session <session>`.
+- Reporting leaves the index and local decisions in place. If the owner separately
+  authorized a records commit, use [the project records step](integrate.md#2-commit-the-factory-records)
+  on the run branch. Push only with permission covering those commits and the destination.
+  Verify the remote tip before reporting publication.
 
 ## Final report
 

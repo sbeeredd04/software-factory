@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 
-from factory_cli import config, land_approve, runs, setup_commit, tickets, unmerged
+from factory_cli import config, land_approve, project, runs, setup_commit, tickets, unmerged
 from factory_cli.common import Context
 
 SEAL, LAND, REMOTE = "seal", "land", "land --remote"
@@ -50,9 +50,9 @@ def step(ctx: Context, record: dict) -> str:
     return LAND if lane and not land_approve.remote_only(ctx, record["ticket"]) else REMOTE
 
 
-def command(ctx: Context, record: dict, session: str) -> str:
+def command(ctx: Context, record: dict, session: str | None) -> str:
     verb, _, flag = step(ctx, record).partition(" ")
-    return f"factory {verb} {record['ticket']} --session {session}" + (f" {flag}" if flag else "")
+    return f"factory {verb} {record['ticket']} {project.session_arg(session)}" + (f" {flag}" if flag else "")
 
 
 def advice(ctx: Context, record: dict, session: str) -> str:

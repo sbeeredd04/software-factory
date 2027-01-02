@@ -86,6 +86,83 @@ def test_stop_hook_active_without_progress_allows_the_stop(cli, project):
     assert stop(cli, project, {"stop_hook_active": True}) is None
 
 
+def test_begin_restoring_the_ticket_can_continue_once(cli, project):
+    setup_committed(cli, project)
+    branch = f"factory/{TICKET}"
+    git(project, "switch", "-qc", branch)
+    head = git(project, "rev-parse", "HEAD")
+    worker = (TICKET, "--session", SESSION)
+    assert cli(project, "run", "create", TICKET, "--branch", branch, "--base-sha", head)[0] == 0
+    assert cli(project, "run", "claim", *worker, env=OWNER)[0] == 0
+    for phase in ("plan", "build"):
+        assert cli(project, "run", "advance", *worker, phase, env=OWNER)[0] == 0
+    assert stop(cli, project)["decision"] == "block"
+    restored = own(cli, project, "--lane", "fast")
+    assert restored["created_ticket"] and not restored["created_run"]
+    assert git(project, "rev-parse", "HEAD") == head
+    assert stop(cli, project, {"stop_hook_active": True})["decision"] == "block"
+    assert stop(cli, project, {"stop_hook_active": True}) is None
+
+
+def test_repeating_begin_or_claim_is_idle_until_the_checkout_changes(cli, project):
+    from test_preflight import ready
+
+    ready(project, cli)
+    assert cli(project, "preflight")[1]["ok"]
+    begin = ("begin", TICKET, "--session", SESSION)
+    claim = ("run", "claim", TICKET, "--session", SESSION)
+    env = {**OWNER, **ALONE}
+    again = {"stop_hook_active": True}
+    assert cli(project, *begin, "--ask", ASK, env=env)[0] == 0
+    assert stop(cli, project, env=env)["decision"] == "block"
+    for minute, action in enumerate((begin, claim, begin), 1):
+        env["FACTORY_NOW"] = f"2026-01-01T00:{minute:02d}:00Z"
+        assert cli(project, *action, env=env)[0] == 0
+        assert stop(cli, project, again, env) is None
+    record = json.loads((project / ".factory/runs" / f"{TICKET}.json").read_text())
+    assert sum(e["event"] == "renewed" for e in record["history"]) == 3
+    assert record["claim"]["lease_until"] == "2026-01-01T01:03:00Z"
+
+    assert cli(project, *claim, "--lease-minutes", "1", env=env)[0] == 0
+    assert stop(cli, project, again, env)["decision"] == "block"
+    assert stop(cli, project, again, env) is None
+
+    git(project, "switch", "-qc", "standby")
+    assert stop(cli, project, env=env)["decision"] == "block"
+    assert cli(project, *begin, env=env)[0] == 0  # returns to the run branch at the same commit
+    assert stop(cli, project, again, env)["decision"] == "block"
+    assert stop(cli, project, again, env) is None
+
+
+def test_renewal_keeps_changes_of_authority_checkout_and_owner_visible(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
+    env = {**OWNER, **ALONE}
+    claim = ("run", "claim", TICKET, "--session", SESSION)
+    again = {"stop_hook_active": True}
+    assert stop(cli, project, env=env)["decision"] == "block"
+    assert cli(project, *claim, env=env)[1]["claim"]["unattended"]
+    assert stop(cli, project, again, env)["decision"] == "block"
+
+    lane = project.parent / "lane"
+    git(project, "worktree", "add", "-q", "-b", "side", str(lane))
+    again["cwd"] = str(lane)
+    assert cli(lane, *claim, env=env)[0] == 0
+    assert stop(cli, project, again, env)["decision"] == "block"
+    other = {**env, "CLAUDE_CODE_SESSION_ID": "other"}
+    # A handoff and return between Stops leave the original owner on the live claim.
+    assert cli(lane, *claim, env=other)[0] == 0
+    assert cli(lane, *claim, env=env)[0] == 0
+    assert stop(cli, project, again, env)["decision"] == "block"
+    assert stop(cli, project, again, env) is None
+    assert cli(lane, *claim, env=other)[1]["claim"]["host_session"] == "other"
+    assert stop(cli, project, again, env)["decision"] == "block"
+    assert stop(cli, project, again, env) is None
+    env["FACTORY_NOW"] = "2026-01-01T02:00:00Z"
+    assert cli(project, *claim, env=env)[1]["taken_over"]
+    assert stop(cli, project, again, env)["decision"] == "block"
+
+
 def test_stop_hook_active_after_progress_blocks_again(cli, project):
     setup_committed(cli, project)
     own(cli, project)
@@ -345,3 +422,131 @@ def test_the_stop_hooks_own_state_write_is_not_progress(cli, project):
     own(cli, project)
     assert stop(cli, project)["decision"] == "block"
     assert stop(cli, project, {"stop_hook_active": True}) is None
+
+
+def test_ownership_reads_worktrees_once_per_observation(cli, project, tmp_path, monkeypatch):
+    from unittest.mock import call, patch
+
+    from factory_cli import common
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    base = git(project, "rev-parse", "HEAD")
+    lane = tmp_path / "lane"
+    git(project, "worktree", "add", "-q", "-b", "orders", str(lane), base)
+    for branch, checkout in (("main", project), ("orders", lane)):
+        assert cli(project, "run", "create", branch, "--branch", branch, "--base-sha", base)[0] == 0
+        assert cli(checkout, "run", "claim", branch, "--session", branch, env=OWNER)[0] == 0
+
+    monkeypatch.setenv("FACTORY_NOW", "2026-01-01T00:00:00Z")  # Match the claims created by the CLI fixture.
+    ctx = common.Context(project, project)
+    for cwd, expected in ((project, []), (lane, ["orders"]), (None, [])):
+        with patch.object(common, "_git_out", wraps=common._git_out) as git_out:
+            found = continuation.owned(ctx, "new-host", str(cwd) if cwd else None)
+        assert [row["ticket"] for row in found] == expected
+        assert git_out.call_args_list.count(call(project, "worktree", "list", "--porcelain")) == int(cwd is not None)
+
+
+@pytest.mark.parametrize("skip", ["secret", "in_progress"])
+def test_stop_ignores_its_own_checkpoint_skips_but_keeps_the_history(cli, project, skip):
+    setup_committed(cli, project)
+    own(cli, project)
+    env = {**OWNER, **ALONE}
+    event = {"cwd": str(project), "stop_hook_active": True}
+    draft = project / "README.md"
+    if skip == "secret":
+        (project / ".env").write_text("sample\n")
+        git(project, "add", ".env")
+    else:
+        assert cli(project, "focus", "--ticket", TICKET, "--session", SESSION, env=env)[0] == 0
+        git(project, "switch", "-qc", "incoming")
+        (project / "incoming.txt").write_text("incoming\n")
+        git(project, "add", "incoming.txt")
+        git(project, "commit", "-qm", "incoming")
+        git(project, "switch", "-q", f"factory/{TICKET}")
+        git(project, "merge", "--no-ff", "--no-commit", "incoming")
+        draft.write_text("draft one\n")
+
+    head = git(project, "rev-parse", "HEAD")
+    assert stop(cli, project, {"cwd": str(project)}, env)["decision"] == "block"
+    assert stop(cli, project, event, env) is None
+    job = ("run", "job", TICKET, "--session", SESSION, "--job", "build", "--state")
+    for action in [("started",), ("finished", "--exit-code", "0")]:
+        assert cli(project, *job, *action, env=env)[0] == 0
+        assert stop(cli, project, event, env)["decision"] == "block"
+        assert stop(cli, project, event, env) is None
+
+    draft.write_text("draft two\n")
+    assert stop(cli, project, event, env)["decision"] == "block"
+    assert stop(cli, project, event, env) is None
+    record = json.loads((project / ".factory/runs" / f"{TICKET}.json").read_text())
+    assert sum(e["event"] == f"checkpoint_skipped_{skip}" for e in record["history"]) == 8
+    if skip == "secret":
+        assert git(project, "show", "HEAD:README.md") == "draft two"
+        assert git(project, "ls-files", ".env") == "" and (project / ".env").read_text() == "sample\n"
+    else:
+        assert git(project, "rev-parse", "HEAD") == head
+        assert git(project, "rev-parse", "MERGE_HEAD") == git(project, "rev-parse", "incoming")
+
+
+def test_stop_reports_partial_staging_without_reopening_the_same_turn(cli, project):
+    setup_committed(cli, project)
+    own(cli, project)
+    draft = project / "README.md"
+    draft.write_text("first version\n")
+    git(project, "add", draft.name)
+    draft.write_text("second version\n")
+    (project / ".env").write_text("sample\n")
+    git(project, "add", ".env")
+    head = git(project, "rev-parse", "HEAD")
+
+    data = stop(cli, project, env={**ALONE, **OWNER})
+    assert data["decision"] == "block" and "build" in data["reason"]
+    assert "checkpoint" in data["reason"].lower() and "staged" in data["reason"]
+    assert stop(cli, project, {"stop_hook_active": True}, env={**ALONE, **OWNER}) is None
+    assert git(project, "show", ":README.md") == "first version"
+    assert git(project, "show", ":.env") == "sample"
+    assert draft.read_text() == "second version\n"
+    assert git(project, "rev-parse", "HEAD") == head
+
+    git(project, "add", draft.name)
+    stop(cli, project, env={**ALONE, "CLAUDE_CODE_SESSION_ID": "another-session"}, host="another-session")
+    assert git(project, "rev-parse", "HEAD") == head
+    assert git(project, "show", ":README.md") == "second version"
+    resumed = stop(cli, project, {"stop_hook_active": True}, env={**ALONE, **OWNER})
+    assert resumed["decision"] == "block" and "checkpoint" not in resumed["reason"].lower()
+    assert git(project, "show", "HEAD:README.md") == "second version"
+    assert ".env" not in git(project, "ls-tree", "--name-only", "HEAD").splitlines()
+    assert (project / ".env").read_text() == "sample\n"
+
+
+@pytest.mark.parametrize("diagnostic", ["echo private-diagnostic >&2", ""])
+def test_stop_reports_a_failed_checkpoint_without_quoting_the_hook(cli, project, diagnostic):
+    setup_committed(cli, project)
+    own(cli, project)
+    (project / "README.md").write_text("draft\n")
+    hook = project / ".git/hooks/pre-commit"
+    hook.write_text(f"#!/bin/sh\n{diagnostic}\nexit 1\n")
+    hook.chmod(0o755)
+    head = git(project, "rev-parse", "HEAD")
+
+    data = stop(cli, project, {"background_tasks": True}, env={**ALONE, **OWNER})
+    assert data["decision"] == "block" and "Background tasks" in data["reason"]
+    assert "checkpoint" in data["reason"].lower() and TICKET in data["reason"]
+    assert "private-diagnostic" not in data["reason"]
+    assert git(project, "rev-parse", "HEAD") == head
+
+
+def test_checkpoint_error_keeps_the_spending_limit(project, monkeypatch, capsys):
+    from conftest import PLUGIN
+    from factory_cli import stop as stop_command
+    from factory_cli.common import Context, FactoryError
+
+    def unavailable(ctx, event):
+        raise FactoryError("no_session", "private diagnostic")
+
+    monkeypatch.setattr(stop_command, "event_text", lambda: '{"background_tasks": true}')
+    monkeypatch.setattr(stop_command.fuel, "at_stop", lambda ctx, event: True)
+    monkeypatch.setattr(stop_command.resume, "at_hook", unavailable)
+    assert stop_command._handle(None, Context(project, PLUGIN)) is None
+    err = capsys.readouterr().err.lower()
+    assert "checkpoint" in err and "fuel" not in err and "private" not in err

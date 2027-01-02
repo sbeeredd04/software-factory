@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from conftest import PLUGIN, git
-from factory_cli import findings, review, say
-from factory_cli.common import Context
+from factory_cli import findings, review, runs, say
+from factory_cli.common import Context, FactoryError
 from test_findings import CHECK, VALUE_TEST, add, reviewed, settle, verified
 from test_land import TIMEOUT, record
 
@@ -81,10 +81,60 @@ def test_a_version_that_nobody_read_is_not_settled(cli, lane: Path):
     assert code == 1 and data["error"]["code"] == "not_reviewed", data
 
 
+def test_a_delayed_review_only_counts_on_the_tree_it_read(cli, lane: Path, project: Path, tmp_path: Path):
+    (lane / "value.txt").write_text("good\n", encoding="utf-8")
+    old = verify(cli, lane)["review_tree"]
+    (lane / "value.txt").write_text("bad\n", encoding="utf-8")
+    current = verify(cli, lane)["review_tree"]
+    assert git(lane, "show", f"{old}:value.txt") == "good"
+    assert git(lane, "show", f"{current}:value.txt") == "bad"
+    before = record(project, "t1")
+    probe = tmp_path / "test_probe.py"
+    probe.write_text("from pathlib import Path\nPath(__file__).with_suffix('.ran').touch()\n", encoding="utf-8")
+    for verb, args in [("done", []), ("add", ["--claim", "old value", "--command", f"python3 -m pytest -q {probe}"])]:
+        code, data, _ = cli(lane, "finding", verb, "t1", "--session", "late", "--tree", old, *args)
+        assert code == 1 and data["error"]["code"] == "stale_review", data
+    assert not probe.with_suffix(".ran").exists()
+    for incomplete in ("", current[:12]):
+        code, data, _ = cli(lane, "finding", "done", "t1", "--session", "late", "--tree", incomplete)
+        assert code == 1 and data["error"]["code"] == "stale_review", data
+    assert record(project, "t1") == before
+    assert settle(cli, lane)[1]["error"]["code"] == "not_reviewed"
+    assert cli(lane, "finding", "done", "t1", "--session", "first", "--tree", current)[0] == 0
+    assert cli(lane, "finding", "add", "t1", "--session", "second", "--tree", current, "--command",
+               CHECK, "--claim", "bad value", *TIMEOUT)[1]["finding"]["status"] == "proven"
+    data = reviewed(cli, lane)
+    assert (data["reviewers"], data["statuses"]) == (2, ["blocking"])
+
+
+@pytest.mark.parametrize("verb", ["done", "add"])
+def test_a_new_pass_before_recording_invalidates_the_review(cli, lane: Path, project: Path, monkeypatch, verb: str):
+    ctx = Context(project=lane, plugin_root=PLUGIN, home=project)
+    (lane / "active.txt").write_text("active\n", encoding="utf-8")
+    tree = verify(cli, lane)["review_tree"]
+    open_record = runs._open_record
+
+    def after_change(ctx, ticket):
+        (lane / "value.txt").write_text("good\n", encoding="utf-8")
+        assert verify(cli, lane)["review_tree"] != tree
+        return open_record(ctx, ticket)
+
+    monkeypatch.setattr(runs, "_open_record", after_change)
+    with pytest.raises(FactoryError) as exc:
+        if verb == "done":
+            review.done(ctx, "t1", "fresh", tree=tree)
+        else:
+            findings.add(ctx, "t1", "fresh", CHECK, "bad value", None, tree=tree)
+    assert exc.value.code == "stale_review"
+    assert settle(cli, lane)[1]["error"]["code"] == "not_reviewed"
+
+
 def test_a_proven_finding_waits_for_the_builder_and_holds_up_the_seal(cli, lane: Path):
     assert add(cli, lane, CHECK)[0] == 0
     git(lane, "add", "value.txt")
     git(lane, "commit", "-q", "-m", "feat: a value")
+    code, resumed, _ = cli(lane, "begin", "t1", "--session", "t1", "--context")
+    assert code == 0 and "next_step" not in resumed
     code, data, _ = cli(lane, "seal", "t1", "--session", "t1")
     assert code == 1 and data["error"]["code"] == "open_finding" and "factory review t1" in data["error"]["message"], data
 

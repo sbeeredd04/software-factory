@@ -62,14 +62,14 @@ def _noted(project: Path) -> set[str]:
         return set()
 
 
-def left_by_runs(project: Path) -> set[str]:
+def left_by_runs(project: Path, *, listed: set[str] | None = None) -> set[str]:
     """The files that came with a test run of the kernel's own in this checkout, as long as git does not track them:
     those an earlier watch noted, and those new since the open one began. They are part of no change: git add makes
     one of them the agent's, .gitignore makes it nobody's."""
     earlier, before = _noted(project), _before.get(project)
     if not earlier and before is None:
         return set()
-    now = _listed(project)
+    now = _listed(project) if listed is None else listed
     return now & earlier | (now - before if before is not None else set())
 
 
@@ -82,10 +82,15 @@ def watch(project: Path) -> bool:
     return True
 
 
+def end_watch(project: Path) -> None:
+    """Drop this checkout's transient inventory even if Git could not take the final snapshot."""
+    _before.pop(project, None)
+
+
 def noted(project: Path) -> set[str]:
     """End the watch: what the runs left, written down for the commands to come."""
     left = left_by_runs(project)
-    _before.pop(project, None)
+    end_watch(project)
     if left or (project / LEFT).is_file():
         write_json(project / LEFT, {"schema": 1, "files": sorted(left)})
     return left
@@ -94,7 +99,9 @@ def noted(project: Path) -> set[str]:
 def split(project: Path, env: dict[str, str] | None = None, less: Sequence[str] = ()) -> tuple[list[str], list[str]]:
     """(usable, left_out): the listed paths, less those of the kernel's own runs, by whether git can add them."""
     names = _listed(project, env, less)
-    names = sorted(names - left_by_runs(project) if names else names)
+    # Only the unfiltered checkout listing describes what the watch can exclude.
+    current = names if env is None and not less else None
+    names = sorted(names - left_by_runs(project, listed=current) if names else names)
     # A nested repository is listed as its folder, with a trailing slash.
     usable = [name for name in names if not name.endswith("/") and _addable(project / name)]
     return usable, sorted(set(names) - set(usable))

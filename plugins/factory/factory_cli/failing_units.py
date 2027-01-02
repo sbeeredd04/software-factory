@@ -30,6 +30,8 @@ import shlex
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from factory_cli import shell
+
 PASSES, ABSENT, BUILDS = "passes", "absent", "builds"
 PHRASES = {
     PASSES: "passes on the base, fails on the change",
@@ -70,17 +72,50 @@ class Trees:
     files: frozenset[str]
 
 
+def direct_words(command: str) -> list[str]:
+    """Split a single literal command, leaving compound or malformed commands opaque."""
+    if _SHELL.search(command):
+        return []
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return []
+
+
 def runner(command: str) -> str | None:
     """`pytest` or `go` when the command runs one of them directly, else None."""
-    if _SHELL.search(command):
-        return None
-    try:
-        tokens = shlex.split(command)
-    except ValueError:
-        return None
+    return runner_argv(words) if (words := direct_words(command)) else None
+
+
+def runner_argv(tokens: list[str]) -> str | None:
+    """Identify the runner of one parsed command. Only runner() determines whether it can be rewritten."""
     if tokens[:2] == ["go", "test"]:
         return "go"
-    return "pytest" if any(Path(token).name in ("pytest", "py.test") for token in tokens) else None
+    # A script can take "pytest" as data. Adding runner flags to that script can
+    # make the working base fail and hide a regression on the change.
+    words = shell.command_words(tokens)
+    if shell.command_name(words) in ("uv", "poetry", "pipenv") and words[1:2] == ["run"]:
+        words = words[2:]
+        while words:
+            if words[0] == "--with":
+                words = words[2:]
+            elif words[0] in ("--frozen", "--locked", "--no-sync", "--offline", "--") or words[0].startswith("--with="):
+                words = words[1:]
+            else:
+                break
+    name = shell.command_name(words)
+    if name in ("pytest", "py.test"):
+        return "pytest"
+    if re.fullmatch(r"python[0-9.]*", name):
+        args = iter(words[1:])
+        for arg in args:
+            if arg == "-m":
+                return "pytest" if next(args, None) == "pytest" else None
+            if arg in ("-W", "-X", "--check-hash-based-pycs"):
+                next(args, None)
+            elif not re.fullmatch(r"-[bBdEiIOPqRsSuvx]+|-[WX].+", arg):
+                break
+    return None
 
 
 def base_command(kind: str, command: str) -> str:

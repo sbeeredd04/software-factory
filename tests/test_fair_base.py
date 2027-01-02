@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import signal
@@ -88,6 +89,48 @@ def test_the_base_side_holds_a_file_as_a_checkout_writes_it(project: Path):
     with fair_base.reverted(ctx_for(project), TICKET, "HEAD", ["run.bat"]):
         assert (project / "run.bat").read_bytes() == b"echo one\r\n"
     assert (project / "run.bat").read_bytes() == b"echo two\r\n"
+
+
+def test_one_tree_read_names_only_the_requested_blobs_in_the_project(project: Path, monkeypatch):
+    root = project / "sub"
+    (root / "src").mkdir(parents=True)
+    (root / "src/kept").write_text("untouched")
+    (root / "src/data\tfile\n").write_text("base")
+    (root / ":link").symlink_to("src/kept")
+    (root / "--run").write_text("run")
+    (root / "--run").chmod(0o755)
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "base")
+    read, calls = fair_base._git, []
+
+    def counted(*args):
+        calls.append(args)
+        return read(*args)
+
+    monkeypatch.setattr(fair_base, "_git", counted)
+    paths = ["src", "src/data\tfile\n", "gone", ":link", "--run"]
+    assert fair_base._entries("HEAD", [], root) == {}
+    assert list(fair_base._entries("HEAD", paths, root).items()) == [
+        ("src/data\tfile\n", "100644"), (":link", "120000"), ("--run", "100755")]
+    assert len(calls) == 1 and "ls-tree" in calls[0]
+
+
+def test_a_long_argument_list_is_split_before_the_tree_is_touched(project: Path, monkeypatch):
+    base = changed_project(project)
+    ctx, before = ctx_for(project), snapshot(project)
+    read = fair_base._git
+
+    def limited(*args, **kwargs):
+        if "ls-tree" in args and len(args[args.index("--") + 1:]) > 1:
+            raise OSError(errno.E2BIG, "argument list too long")
+        return read(*args, **kwargs)
+
+    monkeypatch.setattr(fair_base, "_git", limited)
+    with fair_base.reverted(ctx, TICKET, base, ["gone.py", "new_module.py", "app.py"]):
+        assert (project / "gone.py").read_text() == "OLD = 1\n"
+        assert (project / "app.py").read_text() == "VALUE = 1\n"
+        assert not (project / "new_module.py").exists()
+    assert snapshot(project) == before and fair_base.pending(ctx) is None
 
 
 def test_a_clean_window_puts_the_tests_back_too(project: Path):
@@ -195,8 +238,10 @@ def test_doctor_reports_a_left_journal_and_repair_restores_it(cli, project: Path
     assert snapshot(project) == before
 
 
-def test_the_base_side_does_not_read_the_change_bytecode(project: Path):
-    """Same size, same mtime: without its own pycache prefix the base would import the change's .pyc."""
+def test_the_base_side_does_not_read_the_change_bytecode(project: Path, monkeypatch):
+    """Same size and mtime let the ordinary reader reuse the change's cached module."""
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)
+    monkeypatch.delenv("PYTHONPYCACHEPREFIX", raising=False)
     (project / "mod.py").write_text("V = 1\n")
     git(project, "add", "-A")
     git(project, "commit", "-q", "-m", "base")
@@ -300,3 +345,81 @@ def test_a_test_file_is_parsed_only_when_its_text_holds_a_changed_name(tmp_path:
 def test_go_packages_are_the_folders_of_changed_non_test_files():
     paths = ["main.go", "a/x.go", "a/y.go", "a/x_test.go", "b/only_test.go", "c/notes.md"]
     assert verify_scope.go_packages(paths) == ["./", "./a"]
+
+
+def test_only_scoped_runners_need_source_discovery(project: Path):
+    from unittest.mock import patch
+
+    scripts = ["sh checks.sh", "make test", "sh checks.sh"]
+    (project / "app.py").write_text("VALUE = 2\n")
+    (project / "test_app.py").write_text("import app\n")
+    (project / "main.go").write_text("package main\n")
+    with patch.object(verify_scope, "sources", wraps=verify_scope.sources) as scan:
+        assert verify_scope.aimed(scripts, project, "HEAD", []) == ([], scripts)
+        scan.assert_not_called()
+        commands = [scripts[0], "go test ./...", "pytest -q", "cd . && pytest", "pytest -q", *scripts[1:]]
+        assert verify_scope.aimed(commands, project, "HEAD", []) == (
+            ["go test -count=1 ./", "pytest -q test_app.py"], [scripts[0], "cd . && pytest", *scripts[1:]])
+        scan.assert_called_once_with(project, "HEAD")
+
+
+def test_broad_base_reads_share_git_only_for_plain_checkout_bytes(project: Path, monkeypatch):
+    root = project / "sub"
+    root.mkdir()
+    git(project, "config", "core.autocrlf", "false")
+    git(project, "config", "filter.unspecified.smudge", "tr a-z A-Z")
+    (root / ".gitattributes").write_text("*.bat text eol=crlf\n*.tag filter=unspecified\n")
+    files = {f"item {n}": b"\x00\nblob\n" + bytes([n]) for n in range(70)}
+    files.update({"odd\tname\n": b"", "tool.bat": b"x\r\n", "one.tag": b"lower\n", "large": b"x" * 65537})
+    for name, data in files.items():
+        (root / name).write_bytes(data)
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "base")
+    for name in files:
+        (root / name).write_bytes(b"draft")
+    read, calls = fair_base._git, []
+
+    def counted(*args, **kwargs):
+        if "cat-file" in args:
+            calls.append(args)
+        return read(*args, **kwargs)
+
+    monkeypatch.setattr(fair_base, "_git", counted)
+    with fair_base.reverted(ctx_for(root), TICKET, "HEAD", list(files)):
+        assert {p: (root / p).read_bytes() for p in files} == files | {"one.tag": b"LOWER\n"}
+    assert all((root / p).read_bytes() == b"draft" for p in files)
+    assert 0 < sum("--batch" in args for args in calls) < 5
+    assert {args[-1] for args in calls if "--filters" in args} == {"HEAD:./one.tag", "HEAD:./tool.bat", "HEAD:./large"}
+
+
+@pytest.mark.parametrize("case", ["conversion", "config-file", "unknown", "wrong-object", "truncated", "extra"])
+def test_uncertain_group_uses_the_same_individual_checkouts(project: Path, monkeypatch, case: str):
+    files = {f"line-{n}": f"{n}\n".encode() for n in range(6)}
+    for name, data in files.items():
+        (project / name).write_bytes(data)
+    git(project, "add", "-A")
+    git(project, "commit", "-qm", "base")
+    converts = case in ("conversion", "config-file")
+    git(project, "config", "core.autocrlf", "true" if converts else "false")
+    if case == "config-file":
+        monkeypatch.setenv("GIT_CONFIG", os.devnull)
+    for name in files:
+        (project / name).write_bytes(b"draft")
+    read, calls = fair_base._git, []
+
+    def uncertain(*args, **kwargs):
+        if "check-attr" in args and case == "unknown":
+            raise FactoryError("git_failed", "attribute lookup failed")
+        raw = read(*args, **kwargs)
+        if "--filters" in args:
+            calls.append(args[-1])
+        if "--batch" in args and not converts:
+            return {"wrong-object": b"x" + raw[1:], "truncated": raw[:-1], "extra": raw + b"\n"}[case]
+        return raw
+
+    monkeypatch.setattr(fair_base, "_git", uncertain)
+    with fair_base.reverted(ctx_for(project), TICKET, "HEAD", list(files)):
+        for name, data in files.items():
+            assert (project / name).read_bytes() == (data.replace(b"\n", b"\r\n") if converts else data)
+    assert calls == ["HEAD:./" + name for name in files]
+    assert all((project / name).read_bytes() == b"draft" for name in files)

@@ -5,6 +5,7 @@ import pytest
 
 from conftest import PLUGIN, git
 from test_assignment import BRIEF, SESSION, record, start
+from test_improvement_proposal import body, call, history
 
 ORIGINAL = {**BRIEF, "constraints": ["Do not publish until reviewed"]}
 FIELDS = ["completed", "constraints", "decisions", "jobs", "remaining"]
@@ -180,3 +181,34 @@ def test_count_duplicate_commitments_even_when_marking_complete(cli, project):
     done = {**both, "remaining": [], "completed": ORIGINAL["completed"] + ORIGINAL["remaining"]}
     refuse(cli, project, done, ["remaining"])
     assert record(cli, project, {**done, "completed": done["completed"] + ORIGINAL["remaining"]})[0] == 0
+
+
+def test_workflow_approval_and_withdrawal_stale_assignment_at_same_revision(cli, monkeypatch, body, history):
+    ctx, _ = history
+    project = ctx.project
+    start(cli, project)
+    head = git(project, "rev-parse", "HEAD")
+    export = ("assignment", "trip", "--export", *SESSION)
+    digest = call(monkeypatch, ctx, body)["digest"]
+
+    def refresh():
+        assert record(cli, project, ORIGINAL)[1]["recorded"]
+        view = inspect(cli, project)
+        assert not view["local_stale"]
+        code, portable, _ = cli(project, *export)
+        assert code == 0 and portable == {"schema": 1, "ticket": "trip", "revision": head, "brief": ORIGINAL}
+        return view
+
+    before = refresh()
+    for decision in ({"approve": digest}, {"revoke": digest}):
+        assert call(monkeypatch, ctx, body, **decision)["changed"]
+        assert git(project, "rev-parse", "HEAD") == head
+        assert inspect(cli, project) == {**before, "local_stale": True}
+        code, error, raw = cli(project, *export)
+        assert code == 1 and error["error"]["code"] == "stale_assignment"
+        private = (digest, before["local"]["evidence"], body["lesson"], body["reason"],
+                   "Internal planning notes", "private command", "private diagnostic", str(project))
+        assert not any(text in raw for text in private)
+        after = refresh()
+        assert after["local"]["evidence"] != before["local"]["evidence"]
+        before = after

@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
+import re
 import stat
 from collections import Counter, defaultdict
+from collections.abc import Callable, Iterator
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -56,19 +59,30 @@ def _blob(root: Path, name: str, length: int) -> tuple[str, str]:
         return digest.hexdigest(), "100755" if info.st_mode & stat.S_IXUSR else "100644"
 
 
-def _conflict(feats: dict, old: str, new: str) -> bool:
-    for entry in feats.values():
+def _blocker_index(feats: dict) -> Callable[[str, str], Iterator[str]]:
+    """Index declarations once per report. Only strict file owners can move with the source."""
+    declarations = defaultdict(list)
+    tests = []
+    for fid, entry in feats.items():
         for pattern in entry.get("files", ()):
-            key = feature_select._file_key(pattern)
-            if key != old and (feature_select.overlaps(old, key) or feature_select.overlaps(new, key)):
-                return True
+            _, strict, key = feature_select._file_spellings(pattern)
+            declarations[key].append((fid, strict))
         for pattern in entry.get("reads", []) + entry.get("writes", []):
-            key = feature_select._file_key(pattern)
-            if feature_select.overlaps(old, key) or feature_select.overlaps(new, key):
-                return True
-        if any(old in command for command in entry.get("tests", ())):
-            return True
-    return False
+            declarations[feature_select._file_key(pattern)].append((fid, None))
+        tests.extend((fid, command) for command in entry.get("tests", ()))
+    links = feature_select._link_index(sorted(declarations))
+
+    def blockers(old: str, new: str) -> Iterator[str]:
+        for path in (old, new):
+            for key in links(path):
+                for fid, strict in declarations[key]:
+                    if strict != old:
+                        yield fid
+        for fid, command in tests:
+            if old in command:
+                yield fid
+
+    return blockers
 
 
 def _tree(root: Path, ref: str) -> dict:
@@ -81,7 +95,185 @@ def _tree(root: Path, ref: str) -> dict:
     return tree
 
 
-def _moves(root: Path, base: str, feats: dict, review: dict, audit: bool, head: dict | None = None) -> list[dict]:
+def _last_touches(root: Path, base: str, paths: set[str]) -> dict:
+    """Share a last-touch lookup only for paths changed in that commit."""
+    log = ("--literal-pathspecs", "log", "-1", "--full-history", "--first-parent", "--no-show-signature")
+    names = sorted(paths)
+    result = {}
+    for start in range(0, len(names), 128):
+        pending = names[start:start + 128]
+        while len(pending) > 1 and sum(len(os.fsencode(p)) + 1 for p in pending) <= 32768:
+            try:
+                row = fair_base._git(root, *log, "--format=%H %P", "--name-only", "--relative", "-z",
+                                     "--no-renames", "--end-of-options", base, "--", *pending)
+            except (FactoryError, OSError):
+                break
+            header, _, body = row.partition("\0\n")
+            revisions = tuple(header.split())
+            touched = set(body[:-1].split("\0"))
+            if len(revisions) != 2 or not body.endswith("\0") or not touched.issubset(pending):
+                break
+            result.update(dict.fromkeys(touched, revisions))
+            pending = [name for name in pending if name not in touched]
+
+        # Single paths, merges and uncertain diffs use the original per-path history.
+        for name in pending:
+            row = fair_base._git(root, *log, "--format=%H %P", "--no-patch", "--end-of-options", base, "--", name)
+            result[name] = tuple(row.split())
+    return result
+
+
+_MAP = f".factory/{features.MAP_NAME}"
+
+
+def _map_blobs(root: Path, commit: str, base: str, trees: tuple[dict, ...]) -> set[str]:
+    """Prove the entire sequence, including a retirement followed by an identical restoration."""
+    snapshots = [tree.get(_MAP) for tree in trees]
+    if any(not item or item[1] not in ("100644", "100755") for item in snapshots):
+        return set()
+    blobs = {item[0] for item in snapshots}
+    if commit == base:
+        return blobs
+    scope = ("--first-parent", "--full-history", "--end-of-options", f"{commit}..{base}", "--", _MAP)
+    if not fair_base._git(root, "rev-list", "-1", *scope):
+        return blobs if snapshots[1] == snapshots[-1] else set()
+    changes = fair_base._git(root, "log", "--raw", "--no-abbrev", "--no-renames", "--no-show-signature",
+                             "--no-ext-diff", "--no-color", "--relative", "--format=%P", "-z", *scope)
+    # Follow each map blob backwards. A merge, missing snapshot or change of file kind breaks the chain.
+    tip = snapshots[-1][0]
+    separator = f"\0{_MAP}\0"
+    for change in changes.split(separator)[:-1]:
+        fields = change.split()
+        if (len(fields) != 6 or fields[1] not in (":100644", ":100755")
+                or fields[2] not in ("100644", "100755") or fields[4] != tip or fields[5] != "M"):
+            return set()
+        tip = fields[3]
+        blobs.add(tip)
+    return blobs if changes.endswith(separator) and tip == snapshots[1][0] else set()
+
+
+def _declarations(stream: io.BytesIO, oid: str) -> dict:
+    """Only ownership and data paths can constrain the match. Even a reader may have retargeted its test."""
+    header = stream.readline().split()
+    if len(header) != 3 or header[:2] != [oid.encode(), b"blob"] or not header[2].isdigit():
+        return {}
+    try:
+        doc = json.loads(stream.read(int(header[2])))
+    except (ValueError, RecursionError):
+        return {}
+    if stream.read(1) != b"\n" or not isinstance(doc, dict) or doc.get("schema") != features.SCHEMA:
+        return {}
+    items = doc.get("features")
+    if not isinstance(items, dict) or not all(isinstance(entry, dict) for entry in items.values()):
+        return {}
+    paths = {fid: {key: entry.get(key, []) for key in ("files", "reads", "writes")} for fid, entry in items.items()}
+    if any(not isinstance(v, list) or not all(isinstance(p, str) for p in v) for row in paths.values() for v in row.values()):
+        return {}
+    return paths
+
+
+def _continuous(root: Path, blobs: set[str], candidates: dict, owners: dict) -> dict:
+    """Check distinct map versions in bounded groups, once per move rather than once per path."""
+    from factory_cli import binding
+
+    if not blobs:
+        return {}
+    kept = {old: owners[old] for old in candidates.values()}
+    ids = sorted(blobs)
+    for i in range(0, len(ids), 16):
+        group = ids[i:i + 16]
+        raw = binding._git(root, "cat-file", "--batch", stdin="".join(oid + "\n" for oid in group).encode())
+        stream = io.BytesIO(raw)
+        for oid in group:
+            entries = _declarations(stream, oid)
+            blockers = _blocker_index(entries)
+            for new, old in candidates.items():
+                if not kept[old]:
+                    continue
+                if next(blockers(old, new), None) is not None:
+                    kept[old] = set()
+                else:
+                    kept[old] = {fid for fid in kept[old]
+                                 if any(feature_select._file_key(p) == old for p in entries.get(fid, {}).get("files", []))}
+            if not any(kept.values()):
+                return {}
+    return kept
+
+
+def base_moves(root: Path, base: str, feats: dict, declared: dict, unmatched: list[str]) -> dict:
+    """Find checks left behind by exact moves. Only current declarations can supply commands."""
+    # Search by missing source, not the latest edit among all destinations. Adding a second
+    # unrelated edit must not erase a check. Group files moved together for the uniqueness proof.
+    owners = defaultdict(set)
+    for fid, entry in feats.items():
+        for name in entry.get("files", ()):
+            old = feature_select._file_key(name)
+            if name in declared.get(fid, ()) and _literal(old):
+                owners[old].add(fid)
+    if not owners:
+        return {}
+    tracked = set(fair_base._git(root, "ls-tree", "-rz", "--name-only", "--end-of-options", base).split("\0"))
+    missing = owners.keys() - tracked
+    if not missing or tracked.isdisjoint(unmatched):
+        return {}
+    # A root or shallow boundary cannot prove a move from an earlier snapshot.
+    try:
+        parents = fair_base._git(root, "rev-list", "--parents", "-n", "1", "--end-of-options", base, "--")
+    except (FactoryError, OSError):
+        parents = ""
+    ids = parents.split()
+    oid = r"[0-9a-f]{40}(?:[0-9a-f]{24})?"
+    if ids and all(re.fullmatch(oid, part) for part in ids):
+        if len(ids) == 1:
+            return {}
+        base = ids[0]
+    elif not re.fullmatch(oid, base):
+        base = fair_base._git(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
+    current = _tree(root, base)
+    counts = Counter(oid for oid, _, _ in current.values())
+    changed = {current[name][0]: name for name in unmatched if name in current and _literal(name)}
+    if not changed:
+        return {}
+
+    groups = defaultdict(list)
+    for old, revisions in _last_touches(root, base, missing).items():
+        if len(revisions) == 2:
+            groups[revisions].append(old)
+
+    blockers = _blocker_index(feats)
+    moved = {}
+    for (commit, parent), names in sorted(groups.items()):
+        before = _tree(root, parent)
+        after = current if commit == base else _tree(root, commit)
+        sources = Counter(oid for oid, _, _ in before.values())
+        targets = Counter(oid for oid, _, _ in after.values())
+        candidates = {}
+        for old in sorted(names):
+            if old not in before or old in after:
+                continue
+            oid, mode, size = before[old]
+            new = changed.get(oid)
+            if (not new or new in before or mode not in ("100644", "100755") or size == "0"
+                    or after.get(new) != before[old] or current[new] != before[old]
+                    or sources[oid] != 1 or targets[oid] != 1 or counts[oid] != 1
+                    or next(blockers(old, new), None) is not None):
+                continue
+            candidates[new] = old
+        # Equal bytes can belong to a replacement after a deletion. Require continuity.
+        if commit != base:
+            latest = _last_touches(root, base, set(candidates))
+            candidates = {new: old for new, old in candidates.items() if latest[new][:1] == (commit,)}
+        if candidates:
+            blobs = _map_blobs(root, commit, base, (before, after, current))
+            held = _continuous(root, blobs, candidates, owners)
+            for new, old in candidates.items():
+                for fid in held.get(old, ()):
+                    moved.setdefault(fid, {"kind": "base_move", "from": old, "path": new})
+    return moved
+
+
+def _moves(root: Path, base: str, feats: dict, review: dict, audit: bool, head: dict | None = None,
+           details: dict | None = None) -> list[dict]:
     owners = defaultdict(set)
     deleted = {name for name, reason in review.items() if reason == "missing"}
     for fid, entry in feats.items():
@@ -120,12 +312,29 @@ def _moves(root: Path, base: str, feats: dict, review: dict, audit: bool, head: 
             return []
 
     moves = []
+    find_blockers = None
     for old, (oid, mode, _) in sorted(candidates.items()):
         if counts[oid] != 1 or len(copies[oid]) != 1:
             review[old] = "ambiguous" if counts[oid] > 1 or copies[oid] else "missing_or_edited"
+            if details is not None and counts[oid] == 1 and len(copies[oid]) > 1:
+                paths = sorted(name for name, new_mode in copies[oid] if new_mode == mode and name not in tree)
+                if len(paths) > 1:
+                    details.setdefault("splits", []).append(
+                        {"from": old, "candidates": paths, "features": sorted(owners[old])})
             continue
         new, new_mode = copies[oid][0]
-        if new in tree or mode != new_mode or _conflict(feats, old, new):
+        if new in tree or mode != new_mode:
+            review[old] = "conflict"
+            continue
+        if find_blockers is None:
+            find_blockers = _blocker_index(feats)
+        blockers = find_blockers(old, new)
+        # Selection only needs the first conflict. A manual sync names every blocker.
+        first = next(blockers, None)
+        if first is not None:
+            if details is not None:
+                details.setdefault("conflicts", []).append(
+                    {"from": old, "to": new, "features": sorted({first, *blockers})})
             review[old] = "conflict"
             continue
         if head is not None and (old in head or head.get(new) != tree[old]):
@@ -135,11 +344,16 @@ def _moves(root: Path, base: str, feats: dict, review: dict, audit: bool, head: 
     return moves
 
 
-def _report(ctx: Context, base: str, feats: dict, paths: list[str], *, audit: bool, head: dict | None = None) -> dict:
+def _report(ctx: Context, base: str, feats: dict, paths: list[str], *, audit: bool,
+            head: dict | None = None, explain: bool = False) -> dict:
     review = {name: _inspect(ctx.project, name) for name in sorted(set(paths))}
-    moves = _moves(ctx.project, base, feats, review, audit, head) if audit or "missing" in review.values() else []
-    return {"base": base, "moves": moves, "changed": False, "applied": False,
-            "review": [{"path": name, "reason": review[name]} for name in sorted(review)]}
+    details = {}
+    moves = []
+    if audit or "missing" in review.values():
+        moves = _moves(ctx.project, base, feats, review, audit, head, details if explain else None)
+    report = {"base": base, "moves": moves, "changed": False, "applied": False,
+              "review": [{"path": name, "reason": review[name]} for name in sorted(review)]}
+    return {**report, **details}
 
 
 def projected(ctx: Context, base: str, feats: dict, paths: list[str]) -> tuple[dict, dict]:
@@ -199,7 +413,8 @@ def _sync(ctx: Context, base: str, apply: bool, selected: dict | None) -> dict:
         return {"base": base, "moves": [], "review": [], "changed": False, "applied": apply, "reason": "no_map"}
     sha = run_git(ctx.project, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
     if not apply:
-        return _report(ctx, sha, features.load(ctx) or {}, feature_select.changed_files(ctx.project, sha), audit=True)
+        return _report(ctx, sha, features.load(ctx) or {}, feature_select.changed_files(ctx.project, sha),
+                       audit=True, explain=True)
     if ctx.lane:
         raise FactoryError("invalid_feature", "Apply file moves in the checkout owning the map")
     from factory_cli import intent
@@ -212,7 +427,7 @@ def _sync(ctx: Context, base: str, apply: bool, selected: dict | None) -> dict:
             raise FactoryError("map_changed", "Feature declarations changed during verification")
         original = path.read_bytes()
         paths = feature_select.changed_files(ctx.project, sha)
-        report = _report(ctx, sha, feats, paths, audit=True)
+        report = _report(ctx, sha, feats, paths, audit=True, explain=selected is None)
         if selected is not None and selected["moves"] != report["moves"]:
             raise FactoryError("moves_changed", "File moves changed during verification")
         report["applied"] = True
@@ -231,8 +446,8 @@ def _sync(ctx: Context, base: str, apply: bool, selected: dict | None) -> dict:
             entry["updated"] = now()
         head = None
         if selected is not None:
-            before = feature_select.select(feats, paths)
-            after = feature_select.select(doc["features"], paths)
+            before = feature_select.select_at(ctx, sha, feats, paths)
+            after = feature_select.select_at(ctx, sha, doc["features"], paths)
             if any(selected[k] != before[k] or before[k] != after[k] for k in ("tests", "selected", "skipped")):
                 raise FactoryError("checks_changed", "Feature checks changed during verification")
             if not _opted_in(ctx):

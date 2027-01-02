@@ -21,7 +21,10 @@ MAX_LINES = 120
 USE_WHEN = "Use when"
 
 KEY_RE = re.compile(r"^([A-Za-z_][\w-]*):(?:\s+(.*))?$")
-REF_RE = re.compile(r"(\$\{CLAUDE_PLUGIN_ROOT\}/|(?:\.\./)+)?(references/[A-Za-z0-9_./-]+)")
+REF_RE = re.compile(
+    r"(?<![\w./-])(\$\{CLAUDE_PLUGIN_ROOT\}/|[\w./-]*?/)?"
+    r"(references/[A-Za-z0-9_./-]+)"
+)
 EMOJI_RE = re.compile(
     "[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U00002B00-\U00002BFF"
     "\U0000FE0F\U0000200D\U000020E3]"
@@ -154,7 +157,18 @@ def resolve_reference(skill_dir: Path, plugin_root: Path | None, prefix: str, re
     if prefix.startswith("${"):
         return plugin_root is not None and (plugin_root / ref).is_file()
     if prefix:
-        return (skill_dir / prefix / ref).resolve().is_file()
+        # Resolve the entire relative link. A filename in a different skill cannot satisfy it.
+        parts = Path(prefix).parts
+        if all(part == ".." for part in parts):
+            return (skill_dir / prefix / ref).resolve().is_file()
+        if len(parts) != 2 or parts[0] != ".." or ".." in Path(ref).parts:
+            return False
+        sibling = skill_dir.parent.resolve() / parts[1]
+        try:
+            target = (sibling / ref).resolve(strict=True)
+        except (OSError, RuntimeError):
+            return False
+        return target.is_relative_to(sibling / "references") and target.is_file()
     candidates = [skill_dir / ref] + ([plugin_root / ref] if plugin_root else [])
     return any(path.is_file() for path in candidates)
 
@@ -164,12 +178,13 @@ def check_references(skill_dir: Path, plugin_root: Path | None, name: str, text:
     seen: set[str] = set()
     for match in REF_RE.finditer(text):
         prefix, ref = match.group(1) or "", match.group(2).rstrip(".,;:)")
-        if ref in seen or ref.endswith("/") or text[match.end():match.end() + 1] == "<":
+        link = prefix + ref
+        if link in seen or ref.endswith("/") or text[match.end():match.end() + 1] == "<":
             continue
-        seen.add(ref)
+        seen.add(link)
         if not resolve_reference(skill_dir, plugin_root, prefix, ref):
             found.append(problem(name, "missing_reference",
-                                 f"SKILL.md mentions {prefix}{ref}, which does not exist; create it "
+                                 f"SKILL.md mentions {link}, which does not exist; create it "
                                  "or fix the path"))
     return found
 

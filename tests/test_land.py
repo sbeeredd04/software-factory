@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from conftest import git
 
 TIMEOUT = ("--timeout", "30")
@@ -262,3 +264,150 @@ def test_land_on_another_runs_branch_names_the_step_as_verify_and_seal_do(cli, p
     other = start(cli, project, "t2", "grep -qx 2 a.txt")
     code, data, _ = cli(other, "land", "t1", "--session", "t1", *TIMEOUT)
     assert (code, data["error"]["code"]) == (1, "wrong_branch") and f"cd {lane.resolve()}," in data["error"]["message"], data
+
+
+def test_expect_merge_seal_refuses_a_moved_tip_until_the_pair_is_renewed(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    seal = ("seal", "t1", "--session", "t1", "--expect-merge", "factory/t1", head, "dev")
+    before = record(project, "t1")
+    git(project, "commit", "-q", "--allow-empty", "-m", "advance dev")
+    moved = git(project, "rev-parse", "HEAD")
+    code, data, _ = cli(lane, *seal, tip)
+    assert code == 1 and data["error"]["code"] == "merge_scope_changed", data
+    assert record(project, "t1") == before and settled(project)
+    assert git(project, "rev-parse", "dev", "factory/t1").split() == [moved, head]
+    assert not (project / ".factory/cache/land.json").exists()
+
+    code, data, _ = cli(lane, *seal, moved)
+    assert code == 0 and data["phase"] == "done" and data["integrated"], data
+    assert git(project, "rev-parse", "HEAD^1", "HEAD^2").split() == [moved, head]
+    assert results(data["land"]["evidence"])["regress t1/examples/accept-it.sh"] == "pass"
+
+
+def test_expect_merge_land_requires_both_branch_names_and_full_current_commits(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    old, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    git(lane, "commit", "-q", "--allow-empty", "-m", "same verified patch, new commit")
+    head = git(lane, "rev-parse", "HEAD")
+    before = record(project, "t1")
+    for pair in (("factory/t1", old, "dev", tip), ("factory/other", head, "dev", tip),
+                 ("factory/t1", head, "other", tip), ("factory/t1", head[:12], "dev", tip),
+                 ("factory/t1", head, "dev", tip[:12])):
+        code, data, _ = cli(lane, "land", "t1", "--session", "t1", "--expect-merge", *pair)
+        assert code == 1 and data["error"]["code"] == "merge_scope_changed", (pair, data)
+        assert record(project, "t1") == before and settled(project)
+        assert git(project, "rev-parse", "dev", "factory/t1").split() == [tip, head]
+    code, data = land(cli, lane, "t1")
+    assert code == 0 and data["landed"] and data["phase"] == "done", data
+    assert git(project, "rev-parse", "HEAD^1", "HEAD^2").split() == [tip, head]
+
+
+def test_expect_merge_land_still_checks_the_merged_tree(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "cmp -s a.txt b.txt")
+    finish(cli, lane, "t1", {"b.txt": "1\n"})
+    (project / "a.txt").write_text("2\n", encoding="utf-8")
+    git(project, "commit", "-q", "-m", "change a", "--", "a.txt")
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1", *TIMEOUT, "--expect-merge", "factory/t1", head, "dev", tip)
+    assert code == 0 and (data["landed"], data["phase"]) == (False, "build"), data
+    assert results(data["evidence"])["regress t1/examples/accept-it.sh"] == "fail"
+    assert git(project, "rev-parse", "HEAD") == tip and settled(project)
+    assert "fresh approval" in data["next_step"]
+
+
+def test_expect_merge_cannot_approve_or_request_remote_or_unattended_landing(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    before = record(project, "t1")
+    unattended = {"FACTORY_UNATTENDED": "1", "CLAUDE_CODE_SESSION_ID": "alone"}
+    for command, env in ((("land", "t1", "--approve"), None), (("land", "t1", "--session", "t1", "--remote"), None),
+                         (("land", "t1", "--session", "t1"), unattended), (("seal", "t1", "--session", "t1"), unattended)):
+        code, data, _ = cli(lane, *command, "--expect-merge", "factory/t1", head, "dev", tip, env=env)
+        assert code == 1 and "--expect-merge" in data["error"]["message"], (command, data)
+        assert record(project, "t1") == before and settled(project)
+        assert git(project, "rev-parse", "dev", "factory/t1").split() == [tip, head]
+
+
+@pytest.mark.parametrize("changed", ["extra.txt", "value.txt", "a.txt"])
+def test_merged_example_cannot_commit_an_unreviewed_file(cli, project: Path, changed):
+    integration(cli, project)
+    check = ("grep -qx new value.txt || exit 1\n"
+             "if git rev-parse -q --verify MERGE_HEAD >/dev/null; then "
+             f"echo generated > {changed} && git add {changed}; fi")
+    lane = start(cli, project, "t1", check)
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    tip = git(project, "rev-parse", "HEAD")
+    code, data = land(cli, lane, "t1")
+    assert code == 1 and data["error"]["code"] == "tree_changed", data
+    assert git(project, "rev-parse", "HEAD") == tip and settled(project)
+    assert record(project, "t1")["phase"] == "integrate"
+
+
+@pytest.mark.parametrize("result", [0, 1])
+def test_expect_merge_rechecks_the_pair_after_running_examples(cli, project: Path, result):
+    integration(cli, project)
+    check = ("grep -qx new value.txt || exit 1\n"
+             "if git rev-parse -q --verify MERGE_HEAD >/dev/null; then "
+             f"git -C ../lane-t1 commit -q --allow-empty -m later && exit {result}; fi")
+    lane = start(cli, project, "t1", check)
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1", "--expect-merge", "factory/t1", head, "dev", tip)
+    assert code == 1 and data["error"]["code"] == "merge_scope_changed", data
+    assert git(lane, "rev-parse", "HEAD^") == head
+    assert git(project, "rev-parse", "HEAD") == tip and settled(project)
+    assert record(project, "t1")["phase"] == "integrate"
+
+
+def test_expect_merge_respects_another_marked_session(cli, project: Path):
+    from test_unattended_session import mark
+
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    before = record(project, "t1")
+    mark(cli, project)
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1", "--expect-merge", "factory/t1", head, "dev", tip)
+    assert code == 1 and data["error"]["code"] == "merge_scope_changed", data
+    assert record(project, "t1") == before and settled(project)
+    assert git(project, "rev-parse", "dev", "factory/t1").split() == [tip, head]
+
+
+def test_expect_merge_never_refreshes_a_remote_or_accepts_two_scopes(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    before = record(project, "t1")
+    pair = ("--expect-merge", "factory/t1", head, "dev", tip)
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1", *pair, *pair)
+    assert code == 1 and data["error"]["code"] == "merge_scope_changed", data
+    git(project, "remote", "add", "origin", str(project.parent / "absent"))
+    code, data, _ = cli(lane, "seal", "t1", "--session", "t1", *pair)
+    assert code == 1 and data["error"]["code"] == "merge_scope_changed", data
+    assert record(project, "t1") == before and settled(project)
+    assert not Path(git(lane, "rev-parse", "--absolute-git-dir"), "FETCH_HEAD").exists()
+    assert git(project, "rev-parse", "dev", "factory/t1").split() == [tip, head]
+
+
+def test_expect_merge_conflict_parks_for_a_fresh_pair(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx one a.txt")
+    finish(cli, lane, "t1", {"a.txt": "one\n"})
+    (project / "a.txt").write_text("two\n", encoding="utf-8")
+    git(project, "commit", "-q", "-m", "concurrent work", "--", "a.txt")
+    head, tip = git(lane, "rev-parse", "HEAD"), git(project, "rev-parse", "HEAD")
+    code, data, _ = cli(lane, "land", "t1", "--session", "t1", "--expect-merge", "factory/t1", head, "dev", tip)
+    assert code == 0 and data["phase"] == "parked" and not data["landed"], data
+    assert "fresh approval" in data["question"]
+    assert git(project, "rev-parse", "dev", "factory/t1").split() == [tip, head]
+    assert settled(project)
