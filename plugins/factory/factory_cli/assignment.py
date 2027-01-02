@@ -278,10 +278,10 @@ def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool)
             if local or portable:
                 fields = {item[0] for item in local | portable}
                 where = _locations("local", old, local) + _locations("portable", shared, portable)
-                task = " Keep each task in remaining or completed." if fields & TASKS else ""
-                raise FactoryError("scope_changed", f"Changed assignment fields: {', '.join(sorted(fields))}. "
-                                   f"Check {', '.join(where)} privately with sstack assignment {ticket}.{task} "
-                                   "Restore missing items or check the ruling before --revise.")
+                summary = f"Changed fields {', '.join(sorted(fields))}. " if len(fields) > 1 else ""
+                task = " Keep tasks in remaining or completed." if fields & TASKS else ""
+                raise FactoryError("scope_changed", f"{summary}Restore {', '.join(where)} privately from "
+                                   f"sstack assignment {ticket}.{task} Check intent before --revise.")
         if portable_changes:
             doc["reviewed_portable"] = _portable_digest(shared)
         changed = old != doc
