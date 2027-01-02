@@ -10,6 +10,9 @@ number covers the marketplace and every plugin in it.
 
 ## [1.1.0-rc.7] - 2027-01-02
 
+- Preview, install, check or remove an optional personal sstack entry for local projects. Share a trusted runtime while keeping project decisions and assignments separate.
+- Inspect project readiness without changing the checkout. Find likely sources of principles, missing verification evidence, gaps in feature relationships and competing local commands.
+- Keep the requested change in view during setup. Use the invoked command name in startup guidance. Review a repeated failure on resume when a comparable passing result arrives later.
 - Compare an old portable release, local skills and a proposed update with a read-only preview. Flag local edits and retirements before changing any files.
 - Choose a brief or detailed handoff. An explicit request overrides a private display preference for that read. Both views retain failing checks and unfinished jobs.
 - Keep the requested branch and starting commit when a busy checkout forces a retry. Report a conflicting base before taking the claim.
