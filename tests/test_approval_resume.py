@@ -83,12 +83,17 @@ def test_pass_requires_current_approval_but_progress_can_advance(cli, project, l
 
 
 @pytest.mark.parametrize("phase", ["build", "verify", "integrate"])
-def test_stale_approval_overrides_rework_instructions(phase, monkeypatch):
+def test_stale_approval_overrides_rework_instructions(phase, monkeypatch, tmp_path):
+    from conftest import PLUGIN
     from factory_cli import next_step
+    from factory_cli.common import Context
 
     monkeypatch.setattr(next_step.assume, "unheld", lambda run, ctx=None: ["change a threshold"])
     monkeypatch.setattr(next_step.runs, "approved", lambda ctx, run: False)
     run = {"ticket": T, "phase": phase, "branch": "topic", "approved_plan": {"plan": "Original"}}
-    instructions = " ".join(next_step._work(None, run, S, True))
-    assert "revisit the changed scope" in instructions
-    assert "commit" not in instructions
+    for prog in ("factory", "sstack"):
+        ctx = Context(tmp_path, PLUGIN, prog=prog)
+        instructions = " ".join(next_step._work(ctx, run, S, True))
+        assert "revisit the changed scope" in instructions
+        assert f"{prog} verify {T}" in instructions
+        assert "commit" not in instructions

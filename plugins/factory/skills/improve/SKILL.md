@@ -18,7 +18,9 @@ in this session direct you.
 
 ## Steps
 
-1. **Gather.** Use `references/gather.md` for retrospectives and recurring
+1. **Gather.** On a project review or after a change of checks, host or scope,
+   inspect `factory readiness` for gaps that explain the friction. Reuse current evidence.
+   Use `references/gather.md` for retrospectives and recurring
    failures. For overhead or a capability change, go to `references/trial.md`.
    You can start a read-only review yourself. For a ticket's workflow review,
    reuse the supplied brief, review and evidence. Return one finding or

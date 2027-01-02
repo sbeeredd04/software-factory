@@ -188,6 +188,24 @@ def _changes(previous: dict | None, current: dict | None) -> set[tuple[str, str,
     return differences
 
 
+def _locations(source: str, saved: dict | None, missing: set[tuple[str, str, int]]) -> list[str]:
+    """Point back to the saved JSON. Repeated entries have separate occurrence numbers."""
+    if not saved or not missing:
+        return []
+    paths = []
+    for field in sorted({change[0] for change in missing}):
+        path = f"{source}.brief.{field}"
+        if field in SCOPE:
+            paths.append(path)
+            continue
+        seen = Counter()
+        for index, item in enumerate(saved["brief"][field]):
+            if (field, item, seen[item]) in missing:
+                paths.append(f"{path}[{index}]")
+            seen[item] += 1
+    return paths[:2] + ([f"{len(paths) - 2} more in {source}"] if len(paths) > 2 else [])
+
+
 def _portable_digest(shared: dict) -> str:
     return hashlib.sha256(json.dumps(shared, sort_keys=True).encode()).hexdigest()
 
@@ -256,11 +274,14 @@ def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool)
         if not revise:
             # A previous revision covers only those differences against the same handoff.
             reviewed = _changes(shared, old) if _reviewed(old, shared) else set()
-            pending = _changes(old, doc) | (portable_changes - reviewed)
-            if pending:
-                names = ", ".join(sorted({item[0] for item in pending}))
-                raise FactoryError("scope_changed", f"Changed assignment fields: {names}. Restore the missing items "
-                                   "or check the ruling before --revise.")
+            local, portable = _changes(old, doc), portable_changes - reviewed
+            if local or portable:
+                fields = {item[0] for item in local | portable}
+                where = _locations("local", old, local) + _locations("portable", shared, portable)
+                summary = f"Changed fields {', '.join(sorted(fields))}. " if len(fields) > 1 else ""
+                task = " Keep tasks in remaining or completed." if fields & TASKS else ""
+                raise FactoryError("scope_changed", f"{summary}Restore {', '.join(where)} privately from "
+                                   f"sstack assignment {ticket}.{task} Check intent before --revise.")
         if portable_changes:
             doc["reviewed_portable"] = _portable_digest(shared)
         changed = old != doc
@@ -319,18 +340,56 @@ def _handoff_files(ctx: Context) -> list[Path]:
                    and not p.is_symlink() and p.is_file()), key=lambda p: p.stem)
 
 
-def _inventory(ctx: Context) -> tuple[list[str], list[str], set[str]]:
+def local_state(ctx: Context, record: dict, head: str | None, intent_cache: dict | None = None) -> str:
+    """Detect a changed record without snapshotting or certifying the working tree."""
+    ticket = record["ticket"]
+    try:
+        local = _load(_cache(ctx, ticket), ticket, private=True)
+        if not local:
+            return "absent"
+        shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+        if local["revision"] != head or (_changes(shared, local) and not _reviewed(local, shared)):
+            return "stale"
+        notes = progress.observations(ctx, record)
+        if local["evidence"] != _evidence(ctx, record, notes, shared, intent_cache=intent_cache):
+            return "stale"
+        return "checkout_unchecked"
+    except (OSError, FactoryError):
+        return "unreadable"
+
+
+def _reminder(doc: dict) -> str:
+    fields = ["portable.brief." + key for key in ("jobs", "questions") if doc["brief"].get(key)]
+    if not fields:
+        return ""
+    when = "before reusing a result or retrying" if doc["brief"].get("jobs") else "before assuming an answer"
+    return f"Review {' and '.join(fields)} privately in sstack assignment {doc['ticket']} {when}."
+
+
+def start_reminder(ctx: Context, record: dict) -> str:
+    """Check only the requested handoff. A saved question cannot park a live run."""
+    ticket = record["ticket"]
+    try:
+        shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+    except (FactoryError, OSError):
+        return ""
+    if shared and (hint := _reminder(shared)) and local_state(ctx, record, _head(ctx)) != "checkout_unchecked":
+        return hint
+    return ""
+
+
+def _inventory(ctx: Context) -> tuple[list[str], list[str], dict[str, str]]:
     """A failed export can leave an error object where a brief should be."""
-    valid, invalid, with_jobs = [], [], set()
+    valid, invalid, reminders = [], [], {}
     for path in _handoff_files(ctx):
         try:
             if doc := _load(path, path.stem):
                 valid.append(path.stem)
-                if doc["brief"].get("jobs"):
-                    with_jobs.add(path.stem)
+                if hint := _reminder(doc):
+                    reminders[path.stem] = hint
         except (FactoryError, OSError):
             invalid.append(path.stem)
-    return valid, invalid, with_jobs
+    return valid, invalid, reminders
 
 
 def resume_hint(ctx: Context) -> str:

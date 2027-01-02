@@ -164,20 +164,26 @@ def _confirmed(rule: str, entries: list[dict]) -> bool:
 
 
 def _live(ctx: Context, targets: set[str], entries: list[dict] | None = None, *,
-          ticket: str | None = None) -> dict[str, list[dict]]:
+          tickets: set[str] | None = None) -> dict[str, list[dict]]:
     from factory_cli import intent
 
     def origin(item: dict, *, carried: bool = False) -> bool:
-        if ticket is None:
+        if tickets is None:
             return item.get("type") in intent.RULINGS and item.get("text") in targets
         # A carried target retains its type and text but has no branch-local author or ID.
-        return (item.get("type") == "decision" and item["text"].startswith(f"{ticket}: ")
-                and (carried or item.get("source") in ("developer", "prompt")))
+        if item.get("type") != "decision" or not (carried or item.get("source") in ("developer", "prompt")):
+            return False
+        ticket, separator, _ = item["text"].partition(": ")
+        return bool(separator and ticket in tickets)
 
     # Carry original words down explicit replacements. A proposal leaves its parent in force.
     origins = {}
     if entries is None:
         entries = intent.read_entries(ctx)
+    # A superseded entry cannot be live. Move its words to the last successor
+    # so a long sequence of corrections does not retain every earlier prefix.
+    last = {old: row for row in entries if row.get("status") != "pending"
+            for old in row.get("supersedes") or []} if tickets and len(tickets) > 1 else {}
     for entry in entries:
         if entry.get("status") == "pending":
             continue
@@ -185,7 +191,13 @@ def _live(ctx: Context, targets: set[str], entries: list[dict] | None = None, *,
         words = {t["text"] for t in entry.get("replacement_targets", ())
                  if t["status"] == "active" and origin(t, carried=True)}
         for old in entry.get("supersedes") or []:
-            words.update(origins.get(old, ()))
+            if last.get(old) is entry and old in origins:
+                inherited = origins.pop(old)
+                if len(inherited) > len(words):
+                    words, inherited = inherited, words
+                words.update(inherited)
+            else:
+                words.update(origins.get(old, ()))
         if origin(entry):
             words.add(entry["text"])
         if words:
@@ -197,7 +209,27 @@ def _live(ctx: Context, targets: set[str], entries: list[dict] | None = None, *,
     return found
 
 
-def _ruling_evidence(ctx: Context, record: dict, entries: list[dict] | None = None) -> tuple[dict, dict[str, list[dict]]]:
+class ReviewLog:
+    """One branch in a single goal review. Group successors by the original answer's ticket."""
+
+    @classmethod
+    def prepare(cls, ctx: Context, entries: list[dict], tickets: set[str]) -> ReviewLog | list[dict]:
+        # Keep ambiguous or partial history on the original per-ticket lookup.
+        if len({row["id"] for row in entries}) == len(entries):
+            try:
+                return cls(ctx, entries, tickets)
+            except (TypeError, ValueError, RecursionError):
+                pass
+        return entries
+
+    def __init__(self, ctx: Context, entries: list[dict], tickets: set[str]):
+        self.entries = entries
+        self.answers: dict[str, dict[str, list[dict]]] = {}
+        for word, items in _live(ctx, set(), entries, tickets=tickets).items():
+            self.answers.setdefault(word.partition(": ")[0], {})[word] = items
+
+
+def _ruling_evidence(ctx: Context, record: dict, entries: list[dict] | ReviewLog | None = None) -> tuple[dict, dict[str, list[dict]]]:
     """Bind this run's corrections and direct answers by content, independent of branch IDs."""
     from factory_cli import intent
 
@@ -206,11 +238,14 @@ def _ruling_evidence(ctx: Context, record: dict, entries: list[dict] | None = No
     rules = {str(i): d["instead"] for i, d in last.values() if not d.get("ticket")}
     if entries is None:
         entries = intent.read_entries(ctx)
-    found = _live(ctx, set(rules.values()), entries) if rules else {}
+    source = entries.entries if isinstance(entries, ReviewLog) else entries
+    found = _live(ctx, set(rules.values()), source) if rules else {}
     changed = any(not _confirmed(word, items) for word, items in found.items())
     rows = {i: found[word] for i, word in rules.items()}
-    if record.get("ticket"):
-        for word, items in _live(ctx, set(), entries, ticket=record["ticket"]).items():
+    if ticket := record.get("ticket"):
+        answers = (entries.answers.get(ticket, {}) if isinstance(entries, ReviewLog)
+                   else _live(ctx, set(), source, tickets={ticket}))
+        for word, items in answers.items():
             key = _fingerprint([{"type": "decision", "text": word}])
             rows["answer-" + key] = items
     if not rows:
@@ -291,7 +326,8 @@ def review_hint(record: dict) -> str:
     return ""
 
 
-def _outstanding(record: dict, ctx: Context | None, *, review: bool = False) -> list[tuple[str | None, list[dict], str | None]]:
+def _outstanding(record: dict, ctx: Context | None, *, review: bool = False,
+                 source: list[dict] | ReviewLog | None = None) -> list[tuple[str | None, list[dict], str | None]]:
     """A correction made or replaced since the latest pass began needs another pass on this ticket."""
     history = record.get("history") or []
     began = _began(history)
@@ -299,7 +335,7 @@ def _outstanding(record: dict, ctx: Context | None, *, review: bool = False) -> 
     changed, entries = set(), {}
     if (basis or review) and ctx:
         try:
-            evidence, entries = _ruling_evidence(ctx, record)
+            evidence, entries = _ruling_evidence(ctx, record, source)
             now = evidence.get("ruling_basis", {})
         except (FactoryError, OSError, ValueError, TypeError, RecursionError):
             now = {}
@@ -322,12 +358,12 @@ def unheld(record: dict, ctx: Context | None = None) -> list[str | None]:
     return [rule for rule, _, _ in _outstanding(record, ctx)]
 
 
-def replacement_rulings(ctx: Context, record: dict) -> list[dict]:
+def replacement_rulings(ctx: Context, record: dict, source: list[dict] | ReviewLog | None = None) -> list[dict]:
     """Show every live alternative for changed corrections, without choosing between them."""
     from factory_cli import intent
 
     found = {}
-    for rule, entries, verified in _outstanding(record, ctx, review=True):
+    for rule, entries, verified in _outstanding(record, ctx, review=True, source=source):
         candidates = [entry for entry in entries if entry.get("type") in intent.RULINGS]
         # A note can change the evidence without changing the verified rulings.
         if verified and _fingerprint(candidates) == verified:

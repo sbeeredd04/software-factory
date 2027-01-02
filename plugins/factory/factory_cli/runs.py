@@ -187,14 +187,45 @@ def _save(ctx: Context, record: dict) -> dict:
 IDLE = ("parked", "done", "closed")  # a claim on such a run does no work in its checkout
 
 
-def lane_step(ctx: Context, ticket: str, session: str, given: str = "", after: list[str] | None = None) -> str:
+def resolve_base(ctx: Context, sha: str) -> str | None:
+    """Compare abbreviated commit IDs without treating a branch or tag name as a pin."""
+    from factory_cli import unmerged
+
+    tip = unmerged._tip(ctx, sha.lower()) if unmerged._SHA.fullmatch(sha) else None
+    return tip if tip and tip.startswith(sha.lower()) else None
+
+
+def lane_step(ctx: Context, ticket: str, session: str, given: str = "", after: list[str] | None = None,
+              requested: str | None = None, base_sha: str | None = None) -> str:
     """How ticket gets a checkout of its own: a new lane on the branch begin would pick (unmerged.begins), a sibling of
     the main checkout, never inside one. A branch that a checkout has already is worked there, by one session at a time.
     A new ask has no ticket on disk yet. Use its named prerequisites for both the lane and the retry."""
     from factory_cli import unmerged  # it imports this module
 
     home = above((ctx.home or ctx.project).resolve())[-1]
-    found, start = unmerged.begins(ctx, ticket)
+    if requested is not None or base_sha is not None:
+        existing = load(ctx, ticket)
+        found, start = requested or (existing and existing["branch"]), None
+        if requested is not None:
+            valid = unmerged._git(ctx, "check-ref-format", "--branch", requested)
+            if (valid.returncode or valid.stdout != requested + "\n" or requested in unmerged._names(ctx)
+                    or (existing and existing["branch"] != requested)):
+                return "review the requested --branch before retrying begin"
+            given += " --branch " + shlex.quote(requested)
+        if base_sha is not None:
+            tip = resolve_base(ctx, base_sha)
+            if not tip:
+                return "review the requested --base-sha before retrying begin"
+            if existing:
+                if tip != resolve_base(ctx, existing["base_sha"]):
+                    return "review the recorded base before retrying begin with --base-sha"
+            else:
+                known_tip = unmerged.branch_tip(ctx, found or f"factory/{ticket}")
+                if known_tip and not unmerged.holds(ctx, known_tip, tip):
+                    return "review the branch and --base-sha together before retrying begin"
+            given += " --base-sha " + base_sha
+    else:
+        found, start = unmerged.begins(ctx, ticket)
     branch = found or f"factory/{ticket}"
     begin = unmerged.begin_step(ctx, ticket, session, branch) + given
     if after:
@@ -208,34 +239,40 @@ def lane_step(ctx: Context, ticket: str, session: str, given: str = "", after: l
     if unmerged.elsewhere(ctx, branch):
         return f"run `{begin}`"
     if branch in unmerged._checkouts(ctx):
+        if requested is not None:
+            return f"wait until that session is done, then retry `{begin}`"
         return f"wait until that session is done: '{ticket}' is worked on branch {branch}, which is checked out here"
     place = home.parent / f"{home.name}.lanes" / ticket
     known = unmerged._tip(ctx, f"refs/heads/{branch}")
     # Let begin check the queue and refresh teammate work before it creates any local branch.
-    cut = [str(place), branch] if known else ["--detach", str(place), start or unmerged.lane_start(ctx, ticket, after)]
+    cut = ([str(place), branch] if known and requested is None else
+           ["--detach", str(place), start or unmerged.lane_start(ctx, ticket, after)])
     command = shlex.join(["git", "-C", str(home), "worktree", "add", *cut])
     return (f"work '{ticket}' in its own lane: run `{command} && cd {shlex.quote(str(place / folder(ctx.project)))}`, then "
             f"`{begin}` there")
 
 
-def _require_checkout(ctx: Context, ticket: str, session: str, given: str, after: list[str] | None) -> None:
+def _require_checkout(ctx: Context, ticket: str, session: str, given: str, after: list[str] | None,
+                      requested: str | None, base_sha: str | None) -> None:
     """Refuse a second Claude Code session in a checkout where another one's run is at work: both would
     switch the one HEAD and commit on each other's branches (live test i6)."""
     place = str(ctx.project.resolve())
     for other, lock in claims.occupants(runs_dir(ctx), ticket, place):
         if (load(ctx, other) or {}).get("phase") in IDLE:
             continue
+        step = lane_step(ctx, ticket, session, given, after, requested, base_sha)
         raise FactoryError("checkout_in_use", (
             f"another Claude Code session holds run '{other}' in this checkout until {lock['lease_until']}; two "
-            f"sessions in one checkout switch each other's branches, so {lane_step(ctx, ticket, session, given, after)}"))
+            f"sessions in one checkout switch each other's branches, so {step}"))
 
 
 @contextmanager
-def checkout(ctx: Context, ticket: str, session: str, given: str = "", after: list[str] | None = None) -> Iterator[None]:
+def checkout(ctx: Context, ticket: str, session: str, given: str = "", after: list[str] | None = None,
+             requested: str | None = None, base_sha: str | None = None) -> Iterator[None]:
     """Hold this checkout's claim lock and refuse it while another session's run works here. given: the other options of the
     begin that asks, for the one the refusal names."""
     with claims.checkout_lock(runs_dir(ctx), str(ctx.project.resolve())):
-        _require_checkout(ctx, ticket, session, given, after)
+        _require_checkout(ctx, ticket, session, given, after, requested, base_sha)
         yield
 
 
@@ -604,6 +641,17 @@ def _read_evidence(path: str) -> list:
     if not isinstance(evidence, list) or not all(isinstance(item, dict) for item in evidence):
         raise FactoryError("invalid_evidence", f"evidence file {path} must hold a JSON list of objects")
     return evidence
+
+
+def latest_verification(record: dict) -> dict:
+    """Last historical outcome, including a flaky rerun. Never fall back through an unreadable result."""
+    for entry in reversed(record.get("history") or []):
+        if entry.get("event") in ("verdict", "rerun"):
+            verdict = _detail(entry).get("verdict")
+            if entry["event"] == "rerun" and verdict != "flaky":
+                return {}
+            return entry if verdict in VERDICTS else {}
+    return {}
 
 
 def _apply_verdict(record: dict, outcome: str, detail: dict) -> None:

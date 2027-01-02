@@ -264,3 +264,54 @@ def test_ambiguous_renewal_stays_in_the_handoff_evidence():
         original = {**run, "history": [ambiguous]}
         assert _reviewed_run(original) == original
     assert run["history"] == [event] and claim["lease_until"] == end
+
+
+def test_a_refused_save_points_to_the_omitted_task_without_printing_it(cli, project):
+    start(cli, project)
+    old = {**ORIGINAL, "remaining": ["Review the route", "Private adjustment", "Record transfers"]}
+    assert record(cli, project, old)[0] == 0
+    new = {**old, "remaining": ["Record transfers"], "completed": [*old["completed"], "Review the route"]}
+    code, row, raw = record(cli, project, new)
+    assert code == 1 and row["error"]["code"] == "scope_changed"
+    message = row["error"]["message"]
+    assert "local.brief.remaining[1]" in message and "sstack assignment trip" in message
+    assert "remaining or completed" in message and "Private adjustment" not in raw
+    code, saved, _ = cli(project, "assignment", "trip")
+    assert code == 0 and saved["local"]["brief"] == old
+    new["completed"].append(saved["local"]["brief"]["remaining"][1])
+    assert record(cli, project, new)[0] == 0
+    assert inspect(cli, project)["local"]["brief"] == new
+
+
+def test_refusal_separates_a_local_loss_from_an_unreviewed_portable_change(cli, project):
+    start(cli, project)
+    assert record(cli, project, ORIGINAL)[0] == 0
+    path = share(cli, project)
+    local = {**ORIGINAL, "jobs": ["daily", "Private report", "daily"]}
+    assert record(cli, project, local)[0] == 0
+    shared = json.loads(path.read_text())
+    shared["brief"]["decisions"].insert(0, "Private exception")
+    path.write_text(json.dumps(shared))
+    proposed = {**local, "jobs": ["Private report", "daily"]}
+    before = inspect(cli, project)
+    code, row, raw = record(cli, project, proposed)
+    assert code == 1 and row["error"]["code"] == "scope_changed"
+    message = row["error"]["message"]
+    assert "local.brief.jobs[2]" in message and "portable.brief.decisions[0]" in message
+    assert "Private" not in raw and "daily" not in raw and inspect(cli, project) == before
+    revise(cli, project, local)
+    code, row, _ = record(cli, project, proposed)
+    assert code == 1 and "local.brief.jobs[2]" in row["error"]["message"]
+    assert "portable" not in row["error"]["message"]
+
+
+def test_scope_diagnostics_are_bounded_on_long_lists(cli, project):
+    start(cli, project)
+    original = {**ORIGINAL, "remaining": [f"Sensitive work {index}" for index in range(128)]}
+    assert record(cli, project, original)[0] == 0
+    code, row, raw = record(cli, project, {**original, "remaining": [], "objective": "Other"})
+    assert code == 1 and row["error"]["code"] == "scope_changed"
+    message = row["error"]["message"]
+    assert "local.brief.objective" in message and "local.brief.remaining[0]" in message
+    assert "more" in message and len(message) < 400 and "Sensitive" not in raw
+    assert inspect(cli, project)["local"]["brief"] == original

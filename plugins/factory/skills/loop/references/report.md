@@ -28,7 +28,9 @@ Only an open PR or a parked run needs the numbered steps below.
 
 If the goal is waiting, lead with the cause, who can act and the next check. Use the
 specific `wait` when available. Say whether the director needs to do anything.
-Otherwise lead with the outcome. Keep the report to one short message.
+Otherwise lead with the outcome. Default to one short message. Use the current
+request for detail before a personal default. Keep the checks and decisions below
+in either case.
 
 - What is different now for the people who use it and how to see it, in one to three lines.
 - "Pull request open: <link>" and its CI state (`passing`, `pending`, `failing`) from `gh pr checks <number>`. Say merged

@@ -39,3 +39,11 @@ def test_a_list_opens_with_what_weighs_most():
 def test_the_reader_is_a_fresh_agent_on_the_model_it_was_measured_with():
     head = (PLUGIN / "agents" / "stand-in.md").read_text(encoding="utf-8").split("---")[1]
     assert "\nmodel: opus\n" in head and "\neffort: high\n" in head
+
+
+def test_open_choices_are_reviewed_without_a_blanket_wait():
+    from factory_cli.project import SAY_BACK
+
+    assert "numbered, and wait" not in SAY_BACK
+    assert "reversible details" in SAY_BACK and "delegated choices" in SAY_BACK
+    assert "required approvals" in SAY_BACK and "dependent work" in SAY_BACK

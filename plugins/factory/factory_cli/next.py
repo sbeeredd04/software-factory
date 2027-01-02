@@ -106,8 +106,9 @@ def pick(ctx: Context, session: str | None = None, ticket: str | None = None, *,
     return choice
 
 
-def _inventory(ctx: Context) -> tuple[list[dict], list[str], list[str], list[str], set[str]]:
-    records = runs.list_runs(ctx)
+def _inventory(ctx: Context, records: list[dict] | None = None) -> tuple[list[dict], list[str], list[str], list[str], set[str]]:
+    if records is None:
+        records = runs.list_runs(ctx)
     have_run = {r["ticket"] for r in records}
     fresh, imported = _frozen_without_run(ctx, have_run), _imported_without_run(ctx, have_run)
     landed = sorted(regress.landed(ctx, fresh + imported))
@@ -137,8 +138,8 @@ class _Scan(NamedTuple):
 
 
 def _scan(ctx: Context, target: str | None, selection: tuple[dict[str, str], set[str]] | None = None,
-          *, for_pick: bool = False) -> _Scan:
-    records, fresh, imported, landed, done = _inventory(ctx)
+          *, for_pick: bool = False, records: list[dict] | None = None) -> _Scan:
+    records, fresh, imported, landed, done = _inventory(ctx, records)
     advice = {}
     intake = queue.Intake(ctx)
     holds, unresolved = selection if selection is not None else queue.selection(ctx, intake=intake, advice=advice)
@@ -209,7 +210,7 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
           for_wake: bool = False, scan: _Scan | None = None, hook_host: str | None = None) -> tuple[dict, _Scan | None]:
     unattended = fuel.binds(ctx, host=hook_host)
     if unattended and fuel.day_over(ctx):
-        choice = {"ticket": None, "reason": "no workable ticket: today's fuel cap is spent (factory fuel show); "
+        choice = {"ticket": None, "reason": f"no workable ticket: today's fuel cap is spent ({ctx.prog} fuel show); "
                   "work resumes the next UTC day"}
         return (scan.with_waits(choice) if scan else choice), scan
     scan = scan or _scan(ctx, target, for_pick=True)
@@ -225,10 +226,55 @@ def _pick(ctx: Context, session: str | None, target: str | None, *, preview_only
             if branch and branch != unmerged.checked_out(ctx) and not unmerged.elsewhere(ctx, branch):
                 if review := _checkout_review(ctx, selected, f"refs/heads/{branch}"):
                     choice.update(review)
+        if not preview_only and not choice.get("checkout_blocker"):
+            if cue := goal_review(ctx, target, selected, scan.scope, scan.records):
+                choice["reason"] = cue + " " + choice["reason"]
         choice = scan.with_waits(choice)
         if not selected and (waits := choice.get("queue_waits")):
             choice["reason"] += ". " + next(iter(waits.values()))
     return choice, scan
+
+
+def goal_review(ctx: Context, goal: str | None, selected: str | None, scope: dict, records: list[dict]) -> str:
+    """Check decisions on the path to this prerequisite, excluding unrelated siblings."""
+    if not goal or not selected or selected == goal:
+        return ""
+    try:
+        by_ticket = {r["ticket"]: r for r in records}
+        sources = [(intent.read_entries(ctx), f"before continuing {selected}")]
+        branch = by_ticket.get(selected, {}).get("branch")
+        if branch and branch != unmerged.checked_out(ctx):
+            try:
+                destination = intent.branch_entries(ctx, branch)
+            except (FactoryError, OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
+                destination = None
+            if destination is None:
+                return f"Check sstack intent show privately after restoring {selected} to confirm the decision for {goal}."
+            sources.append((destination, f"after restoring {selected} and before doing more work"))
+        if not any(entries for entries, _ in sources):
+            return ""
+        parents: dict[str, list[str]] = {}
+        for ticket, needs in scope.items():
+            for dep in needs or ():
+                parents.setdefault(dep, []).append(ticket)
+        ancestors = set()
+        pending = [selected]
+        while pending:
+            for ticket in parents.get(pending.pop(), ()):
+                if ticket not in ancestors:
+                    ancestors.add(ticket)
+                    pending.append(ticket)
+        if len(ancestors) > 1:
+            sources = [(assume.ReviewLog.prepare(ctx, entries, ancestors), when) for entries, when in sources]
+        for ticket in scope:
+            if ticket in ancestors:
+                record = by_ticket.get(ticket, {"ticket": ticket})
+                for entries, when in sources:
+                    if assume.replacement_rulings(ctx, record, entries):
+                        return f"A decision for {ticket} changed. Check sstack intent show privately {when}."
+    except (FactoryError, OSError, AttributeError, LookupError, TypeError, ValueError, RecursionError):
+        pass  # Partial historical records cannot establish a correction.
+    return ""
 
 
 def _checkout_review(ctx: Context, ticket: str, destination: str) -> dict | None:
@@ -429,7 +475,7 @@ def _choose(ctx: Context, session: str | None, target: str | None, scan: _Scan, 
 
     def recovery(pending: dict) -> dict:
         ticket = pending["ticket"]
-        reason = runs.retry_reason(pending) if scope else f"Inspect the previous checkout with factory next --ticket {ticket}."
+        reason = runs.retry_reason(pending) if scope else f"Inspect the previous checkout with {ctx.prog} next --ticket {ticket}."
         choice = {"ticket": ticket, "checkout_blocker": "invalid_branch", "reason": reason}
         if note := advice.get(ticket):
             choice.update(verify_existing=True, reason=f"{note} {reason}")
@@ -461,7 +507,7 @@ def _choose(ctx: Context, session: str | None, target: str | None, scan: _Scan, 
             return choice
         if frozen:
             return {"ticket": ticket,
-                    "reason": "frozen ticket with no run; create the run with `factory run create`"}
+                    "reason": f"frozen ticket with no run; create the run with `{ctx.prog} run create`"}
         if preview_only:
             return {"ticket": ticket, "reason": "backlog ticket without frozen examples or a run", "needs_examples": True}
         return {"ticket": ticket,
@@ -471,7 +517,7 @@ def _choose(ctx: Context, session: str | None, target: str | None, scan: _Scan, 
                            "before the change")}
     if pending:
         return recovery(pending)
-    none = {"ticket": None, "reason": _none_reason(skipped)}
+    none = {"ticket": None, "reason": _none_reason(ctx, skipped)}
     return {**none, "offer": OFFER} if not preview_only and target is None and _offers(ctx, session, skipped, records) else none
 
 
@@ -484,17 +530,17 @@ def _offers(ctx: Context, session: str | None, skipped: dict[str, list], records
     return project.says(ctx, "offer") and (not project.unattended(ctx) or any(session in findings.authors(r) for r in records))
 
 
-def _none_reason(skipped: dict[str, list]) -> str:
+def _none_reason(ctx: Context, skipped: dict[str, list]) -> str:
     parts = ["no workable ticket"]
     labels = {
         "parked": "parked run(s) wait on the director",
         "held": "run(s) claimed by other live sessions",
         "blocked": "ticket(s) wait on unfinished tickets",
-        "invalid": "ticket(s) have invalid ticket.md frontmatter; run factory ticket show",
+        "invalid": f"ticket(s) have invalid ticket.md frontmatter; run {ctx.prog} ticket show",
         "merge_ready": "verified run(s) wait at merge-ready for the director's merge authority",
-        "fuel": "run(s) spent their fuel cap (factory fuel show)",
-        "day": "unattended run(s) wait until the next UTC day because today's fuel cap is spent (factory fuel show)",
-        "waiting": "run(s) wait on their pull request's review, checks or merge queue (factory status --work, factory pr sync)",
+        "fuel": f"run(s) spent their fuel cap ({ctx.prog} fuel show)",
+        "day": f"unattended run(s) wait until the next UTC day because today's fuel cap is spent ({ctx.prog} fuel show)",
+        "waiting": f"run(s) wait on their pull request's review, checks or merge queue ({ctx.prog} status --work, {ctx.prog} pr sync)",
         "landed": "ticket(s) with no run here landed already, by the history of this branch",
     }
     for key, label in labels.items():
@@ -506,7 +552,7 @@ def _none_reason(skipped: dict[str, list]) -> str:
 def _cmd_next(args: argparse.Namespace, ctx: Context) -> dict:
     target = focus.read(ctx, claims.host() or args.session)
     if target and args.ticket is not None and target != args.ticket:
-        raise FactoryError("focus_conflict", f"This session is focused on {target}. Use factory focus to change the goal.")
+        raise FactoryError("focus_conflict", f"This session is focused on {target}. Use {ctx.prog} focus to change the goal.")
     return pick(ctx, args.session, target or args.ticket)
 
 

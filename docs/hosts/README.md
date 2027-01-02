@@ -11,6 +11,14 @@ on ticket refunds? Inspect only.” Substitute an existing ticket ID.
 
 [Installation](../../INSTALL.md) · [All 16 skills](#all-16-skills) · [Roles and decisions](#roles-and-decisions) · [Examples](#examples) · [Release watch](../watch/README.md)
 
+## One entry across projects
+
+With the [personal installation](../../INSTALL.md#one-personal-entry-for-local-projects),
+start with `/sstack` in Claude Code or Cursor and `$sstack` in Codex.
+The [entry guide](entry.md) routes to the same canonical files. The table above
+also covers existing project and plugin installations. Review a duplicate
+source before choosing one. A personal route alone supplies no plugin hooks.
+
 ## Before the first change
 
 **Claude Code** loads the core plugin and any enabled modules. Review the scope before

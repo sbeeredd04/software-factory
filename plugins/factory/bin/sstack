@@ -5,4 +5,4 @@ from pathlib import Path
 
 if __name__ == "__main__":
     factory = Path(__file__).resolve().with_name("factory")
-    runpy.run_path(str(factory), run_name="__main__")
+    runpy.run_path(str(factory))["launch"](__file__)

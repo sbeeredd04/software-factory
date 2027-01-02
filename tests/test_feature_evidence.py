@@ -11,6 +11,7 @@ from factory_cli import assume, binding, feature_evidence, feature_select, impro
 from factory_cli.common import Context, FactoryError
 from test_features import _verify_project, add
 from test_improve import _verdict
+from test_sstack_startup import launch
 
 
 def call(cli, project, *args):
@@ -50,6 +51,10 @@ def test_current_pass_survives_read_only_queries_but_not_code_or_check_edits(cli
     assert report["checks"] == {"fare": "pass", "receipt": "skipped", "export": "pass"}
     assert "run show TICKET --check 'feature ID'" in report["inspect"]
     assert "ID marked pass" in report["inspect"]
+    via_sstack = launch(project, *args, CLAUDE_PROJECT_DIR="")
+    assert via_sstack.returncode == 0
+    assert "factory run show" in report["inspect"]
+    assert "sstack run show" in json.loads(via_sstack.stdout)["inspect"]
     latest = call(cli, project, "run", "show", "t2", "--check", "feature fare")["events"][-1]
     assert {(r["command"], r["result"]) for r in latest["results"]} == {
         ("test -s value.txt", "pass"), ("grep -qx new value.txt", "pass"),

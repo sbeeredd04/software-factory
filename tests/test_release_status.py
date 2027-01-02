@@ -34,6 +34,13 @@ def test_pr_observations_survive_handoff_without_granting_authority(cli, project
         assert (info["pr"], info["owner"], info["reason"]) == (7, owner, reason)
         assert info["next"] in data["action"]
         assert row.get("merge_authority_pending", False) == authority_hold
+        code, handoff, raw = cli(project, "status", "--work", "--session", "new", "--ticket", "t1",
+                                "--handoff", "brief", env=env)
+        assert code == 0 and "private access error" not in raw
+        compact, = handoff["runs"]
+        assert compact.get("merge_authority_pending", False) == authority_hold
+        assert compact["attention" if selected else "wait"] == info and handoff["action"] == data["action"]
+        assert (snapshot(project), calls(tmp_path)) == before
         assert row["claim"] == "released"
 
     observe(PENDING, "", "ci_pending", "github", False)

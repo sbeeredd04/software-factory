@@ -25,19 +25,23 @@ import argparse
 import json
 import os
 import subprocess
+from collections.abc import Callable
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 from factory_cli import claims, continuation, focus, intent, next_step, project, queue, runs, secret_paths, unmerged, untracked
 from factory_cli.common import Context, FactoryError, event_text, git_names
 
 
-def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False) -> list[tuple[dict, Path | None]]:
+def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False, *,
+         records: list[dict] | None = None) -> list[tuple[dict, Path | None]]:
     """Open runs this session works on, each with its lane, live claim or not. With adopt (an unattended
     session's notes), also runs whose unattended claim expired: a session the waker relaunched has a new
     host id, and the dead launch's claims are what it resumes."""
     here = Path(cwd).resolve() if cwd else None
-    records = runs.list_runs(ctx)
+    if records is None:
+        records = runs.list_runs(ctx)
     main, by_branch = continuation._checkout_index(ctx)
     found = []
     for record in records:
@@ -56,15 +60,8 @@ def mine(ctx: Context, host: str, cwd: str | None, adopt: bool = False) -> list[
     return found
 
 
-def _last_verdict(record: dict) -> str:
-    for entry in reversed(record.get("history") or []):
-        if entry.get("event") == "verdict":
-            return str((entry.get("detail") or {}).get("verdict", "none"))
-    return "none"
-
-
 def note(ctx: Context, record: dict, host: str | None = None, own: bool = True,
-         holds: dict[str, str] | None = None) -> str:
+         holds: dict[str, str] | None = None, *, review: Callable[[], str] | None = None) -> str:
     """One resume note, for the session host that works in ctx. own: the session is known to work on the run."""
     ticket = record["ticket"]
     try:
@@ -77,25 +74,29 @@ def note(ctx: Context, record: dict, host: str | None = None, own: bool = True,
                 + runs.job_note(record))
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     claim = "released" if lock is None else "expired" if claims.expired(lock) else "live"
-    step = next_step.step(ctx, record, host, host)
+    verdict = runs.latest_verification(record).get("detail", {}).get("verdict", "none")
+    step = next_step.step(ctx, record, host, host, review=review)
     if not own:
         step = f"only if this session is to go on with it, {step}"
     hint = ""
     if (ctx.state / "cache" / "assignments" / f"{ticket}.json").is_file():
         hint = f" Review sstack assignment {ticket} for the remaining work and protected outcomes."
     return (f"{'Resume' if own else 'Open'} run {ticket}: phase {record['phase']}, branch {record.get('branch')}, attempts "
-            f"{record.get('attempts', 0)}/{(record.get('budget') or {}).get('max_attempts')}, last verdict {_last_verdict(record)}, "
+            f"{record.get('attempts', 0)}/{(record.get('budget') or {}).get('max_attempts')}, last verdict {verdict}, "
             f"claim {claim}; next: {step}." + runs.job_note(record) + hint)
 
 
 def notes(ctx: Context, host: str, cwd: str | None) -> str:
     """The notes of the runs the session works on, and of one that stands in the main checkout it was started in: after
     /clear or a later start nothing tells whether that is its own."""
-    found = [record for record, _lane in mine(ctx, host, cwd, bool(host) and project.unattended(ctx, host))]
-    known, here = [record["ticket"] for record in found], None if ctx.lane else unmerged.checked_out(ctx)
+    records = runs.list_runs(ctx)
+    adopt = bool(host) and project.unattended(ctx, host)
+    found = [record for record, _ in mine(ctx, host, cwd, adopt, records=records)]
+    known = {record["ticket"] for record in found}
+    here = None if ctx.lane else unmerged.checked_out(ctx)
     from factory_cli import next as next_mod
 
-    found += [record for record in runs.list_runs(ctx)
+    found += [record for record in records
               if here and record.get("branch") == here and record.get("phase") in continuation.OPEN and record["ticket"] not in known]
     try:
         target = focus.read(ctx, host)
@@ -105,7 +106,8 @@ def notes(ctx: Context, host: str, cwd: str | None) -> str:
         selection = queue.selection(ctx) if target or found else ({}, set())
         allowed, session = None, host
         if target:
-            allowed, _, session = next_mod.focused_route(ctx, host, target, resume_selection=selection)
+            scan = next_mod._scan(ctx, target, selection, records=records)
+            allowed, _, session = next_mod.focused_route(ctx, host, target, scan=scan, resume_selection=selection)
     except (FactoryError, OSError, ValueError):
         return "Session queue is unreadable. Recover the assignment before selecting more work."
     said = []
@@ -118,7 +120,11 @@ def notes(ctx: Context, host: str, cwd: str | None) -> str:
                         + runs.job_note(record))
             continue
         own = record["ticket"] in known
-        said.append(note(continuation.where(ctx, record, cwd) if own else ctx, record, host or None, own=own, holds=selection[0]))
+        place = continuation.where(ctx, record, cwd) if own else ctx
+        review = None
+        if own and target and record["ticket"] != target:
+            review = partial(next_mod.goal_review, place, target, record["ticket"], allowed, records)
+        said.append(note(place, record, host or None, own=own, holds=selection[0], review=review))
     if target:
         said.append(f"Stay on goal {target} and its unfinished prerequisites. Run factory next --ticket {target} "
                     f"{project.session_arg(session)}. If none is ready, report the reason and stop.")

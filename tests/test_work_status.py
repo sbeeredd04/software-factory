@@ -153,6 +153,92 @@ def test_focus_includes_prerequisite_without_choosing_unrelated_work(cli, projec
     assert inspect(cli, project, "--ticket", "unknown")["selection"]["ticket"] is None
 
 
+def test_version_mismatch_keeps_the_focused_run_and_job_without_selecting_work(cli, project):
+    from test_setup import _set_version
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    for ticket in ("detour", "trip"):
+        assert cli(project, "begin", ticket, *SESSION, "--ask", "Private plans", "--lane", "fast")[0] == 0
+        if ticket == "detour":
+            assert cli(project, "run", "release", ticket, *SESSION)[0] == 0
+    assert cli(project, "run", "job", "trip", *SESSION, "--job", "audit", "--state", "started")[0] == 0
+    _imported(project, "summary", "trip")
+    assert cli(project, "focus", *SESSION, "--ticket", "summary")[0] == 0
+    healthy = inspect(cli, project, *SESSION)
+    assert healthy["selection"]["ticket"] == "trip"
+    _set_version(project, "0.1.0")
+    before = snapshot(project)
+    data = inspect(cli, project, *SESSION)
+    assert data["runtime"] == "degraded" and data["faults"] == ["version_mismatch"]
+    assert data["selection"]["ticket"] is None and "sstack doctor" in data["action"]
+    assert data["after"] == healthy["after"] and data["runs"] == healthy["runs"]
+    row, = data["runs"]
+    assert row["ticket"] == "trip" and row["owner"] == "owner" and row["jobs"]["started_without_exit"] == ["audit"]
+    assert all(text not in json.dumps(data) for text in ("Private plans", "detour", "Do summary.", "sstack run list"))
+    assert snapshot(project) == before
+
+
+def test_version_mismatch_warns_only_when_a_queue_hold_limits_the_goal(cli, project):
+    from test_queue import ticket
+    from test_setup import _set_version
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    assert cli(project, "begin", "trip", *SESSION, "--ask", "Private draft", "--lane", "fast")[0] == 0
+    source = ticket(project, "summary", "Print totals", "Private summary", "after: [trip]\n")
+    assert cli(project, "queue", "sync")[0] == 0
+    _set_version(project, "0.1.0")
+    assert inspect(cli, project, "--ticket", "summary")["runs"][0]["ticket"] == "trip"
+    source.write_text(source.read_text().replace("Private summary", "Private revision"))
+    before = snapshot(project)
+    held = inspect(cli, project, "--ticket", "summary")
+    assert held["faults"] == ["version_mismatch"] and held["selection"]["ticket"] is None
+    assert held["after"] == {"summary": []} and held["runs"] == []
+    assert "sstack doctor" in held["action"] and "sstack run list" in held["notice"]
+    assert "Private" not in json.dumps(held)
+    assert "sstack run list" not in inspect(cli, project, "--ticket", "trip")["notice"]
+    assert snapshot(project) == before
+
+
+def test_degraded_scope_warns_when_prerequisites_cannot_be_read(cli, project):
+    from test_setup import _set_version
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    _set_version(project, "0.1.0")
+    _imported(project, "summary", "private invalid text")
+    for mixed in (False, True):
+        if mixed:
+            _imported(project, "summary", "trip")
+            (project / ".factory/overrides.toml").write_text("[broken")
+        before = snapshot(project)
+        data = inspect(cli, project, "--ticket", "summary")
+        assert data["runtime"] == "degraded" and data["selection"]["ticket"] is None
+        assert ("corrupt_config" in data["faults"]) == mixed
+        assert "sstack doctor" in data["action"] and "sstack run list" in data["notice"]
+        assert "private invalid text" not in json.dumps(data) and snapshot(project) == before
+        if mixed:
+            assert data["after"] == {}
+
+
+def test_unreadable_queue_keeps_the_named_run_and_setup_fault(cli, project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import next as scheduler, work_status
+    from factory_cli.common import Context, FactoryError
+    from test_setup import _set_version
+
+    start(cli, project)
+    _set_version(project, "0.1.0")
+
+    def unreadable(*args, **kwargs):
+        raise FactoryError("corrupt_state", "private diagnostic")
+
+    monkeypatch.setattr(scheduler, "_scan", unreadable)
+    before = snapshot(project)
+    view = work_status.inspect(Context(project=project, plugin_root=PLUGIN), "trip", "owner")
+    assert view["faults"] == ["version_mismatch"] and view["selection"]["ticket"] is None
+    assert view["runs"][0]["ticket"] == "trip" and "sstack run list" in view["notice"]
+    assert "private diagnostic" not in json.dumps(view) and snapshot(project) == before
+
+
 def test_no_setup_or_portable_brief_grants_no_action(cli, project):
     folder = project / "sstack-handoffs"
     folder.mkdir()
@@ -160,6 +246,9 @@ def test_no_setup_or_portable_brief_grants_no_action(cli, project):
     before = snapshot(project)
     data = inspect(cli, project, "--ticket", "trip")
     assert data["handoffs"] == ["trip"] and data["runtime"] == "not_configured"
+    compact = inspect(cli, project, "--handoff", "brief")
+    assert compact["handoffs"] == ["trip"] and compact["runs"] == []
+    assert BRIEF["objective"] not in json.dumps(compact)
     assert data["runs"] == [] and data["selection"]["ticket"] is None
     assert "sstack assignment trip" in data["notice"] and "daily" not in json.dumps(data)
     assert BRIEF["objective"] not in json.dumps(data) and snapshot(project) == before
@@ -518,3 +607,92 @@ def test_changed_test_lookup_yields_to_live_obligations():
     for hold in ({"claim": "live"}, {"checkout": "../elsewhere"},
                  {"phase": "build"}, {"last_verdict": {"head": "a", "checks": {"skipped": 1}}}):
         assert "change-test" not in work_status._action({**view, "runs": [{**row, **hold}]})
+
+
+def test_failed_check_lookup_survives_a_successful_job(cli, project):
+    from test_change_runner import begun
+    from test_lean import DISCRIMINATING, example
+
+    command = "grep -qx 5 private-rate.txt"
+    begun(project, {"value.txt": "old\n", "private-rate.txt": "5\n"}, command)
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", "t1")[0] == 0
+    (project / "value.txt").write_text("new\n")
+    (project / "private-rate.txt").write_text("6\n")
+    session = ("--session", "s")
+    assert cli(project, "verify", "t1", *session, "--whole-suite")[1]["verdict"] == "fail"
+    job = ("run", "job", "t1", *session, "--job", "label", "--state")
+    assert cli(project, *job, "started")[0] == 0
+    pending = inspect(cli, project, *session)
+    assert cli(project, *job, "finished", "--exit-code", "0")[0] == 0
+    before = snapshot(project)
+    view = inspect(cli, project, *session)
+    action = view["action"]
+    assert "sstack run show t1 --check test" in action and "private-rate" not in json.dumps(view)
+    assert pending["action"].startswith("Check for a result") and pending["action"].endswith(action)
+    assert view["runs"][0]["jobs"]["latest_exit"]["exit_code"] == 0
+    saved = cli(project, "run", "show", "t1", "--check", "test")[1]["events"][-1]
+    assert saved["results"] == [{"command": command, "result": "fail"}]
+    assert snapshot(project) == before
+
+
+def test_failed_check_lookup_keeps_unknown_and_mixed_labels_private():
+    from factory_cli import work_status
+
+    row = {"ticket": "rate", "phase": "build", "claim": "owned", "checkout": ".", "branch": "local"}
+    view = {"runtime": "configured", "blocker": None, "branch": "local", "revision": "a",
+            "selection": {"ticket": "rate"}, "runs": [row]}
+
+    def saved(*labels, kernel=True):
+        detail = {"kernel_checks": kernel, "verdict": "fail", "binding": {"head": "a"},
+                  "evidence": [{"result": "fail", "check": name} for name in labels]}
+        row["last_verdict"] = work_status._last_verdict({"history": [{"event": "verdict", "detail": detail}]})
+        assert "private check" not in json.dumps(row)
+        return work_status._action(view)
+
+    for action in (saved("test", "lint"), saved("test", "private check"), saved({}), saved("test", kernel=False)):
+        assert "sstack run show rate" in action and "--check" not in action
+    assert "--check lint" in saved("lint", "lint")
+    assert "run show" not in work_status._action(view, correction=True)
+    for hold in ({"branch": "other"}, {"runtime": "degraded"}, {"blocker": "checkout_in_use"}):
+        assert "run show" not in work_status._action({**view, **hold})
+    row["claim"] = "released"
+    assert "run show" not in work_status._action(view)
+
+
+def test_portable_questions_are_private_and_scoped_to_the_returning_work(cli, project):
+    folder = project / "sstack-handoffs"
+    folder.mkdir()
+    question = dict(BRIEF, jobs=[], questions=["Private open question?"])
+    shared = dict(schema=1, ticket="trip", revision="a" * 40, brief=question)
+    path = folder / "trip.json"
+    path.write_text(json.dumps(shared))
+    (folder / "broken.json").write_text(json.dumps(dict(shared, ticket="broken", brief={"jobs": ["secret"]})))
+    before = snapshot(project)
+    fresh = inspect(cli, project, "--handoff", "brief")
+    assert "portable.brief.questions" in fresh["notice"] and "sstack assignment trip" in fresh["notice"]
+    assert "portable.brief.jobs" not in fresh["notice"] and "Private open" not in json.dumps(fresh)
+    assert fresh["invalid_handoffs"] == ["broken"] and fresh["runs"] == [] and snapshot(project) == before
+    assert "portable.brief" not in inspect(cli, project, "--ticket", "other")["notice"]
+
+    start(cli, project)
+    current = inspect(cli, project, *SESSION)
+    assert "portable.brief.questions" in current["notice"] and not current["runs"][0]["question_pending"]
+    assert record(cli, project, dict(question, questions=[]))[0] == 0
+    assert "portable.brief" not in inspect(cli, project, *SESSION)["notice"]
+    path.write_text(json.dumps(dict(shared, brief=dict(question, questions=["Another question?"]))))
+    assert "portable.brief.questions" in inspect(cli, project, *SESSION)["notice"]
+
+
+def test_multiple_portable_questions_do_not_choose_work(cli, project):
+    folder = project / "sstack-handoffs"
+    folder.mkdir()
+    for name in ("one", "two"):
+        handoff = dict(schema=1, ticket=name, revision="a" * 40, brief=BRIEF)
+        (folder / (name + ".json")).write_text(json.dumps(handoff))
+    view = inspect(cli, project)
+    assert view["selection"]["ticket"] is None and view["notice"].count("sstack assignment") == 1
+    assert all("assignment " + name not in view["notice"] for name in ("one", "two"))
+    scoped = inspect(cli, project, "--ticket", "one")
+    assert "portable.brief.jobs" in scoped["notice"] and "portable.brief.questions" in scoped["notice"]
+    assert "assignment one" in scoped["notice"] and "assignment two" not in scoped["notice"]

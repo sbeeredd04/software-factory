@@ -1,5 +1,7 @@
 """A hard handoff should only surface checks the current ticket failed."""
 
+import json
+
 import pytest
 
 from factory_cli import improve
@@ -215,3 +217,24 @@ def test_the_focused_brief_distinguishes_opposite_results_with_identical_totals(
     assert "On desk, this check failed again" in current["investigation"]
     assert "On desk, this check passed on retest" in peer["investigation"]
     assert "no conclusive retest in the latest attempt" in handoff(omitted, fail)["investigation"]
+
+
+def test_resume_uses_a_single_private_snapshot_for_one_bounded_lead(monkeypatch):
+    monkeypatch.setattr(improve.runs, "list_runs", lambda _: pytest.fail("reread run files"))
+    monkeypatch.setattr(improve.intent, "read_entries", lambda _: [])
+    labels = [letter * 256 for letter in "abcdefgh"]
+    fail = _verdict("fail", *((label, "fail") for label in labels))
+    passed = _verdict("pass", *((label, "pass") for label in labels))
+    target, peer, control = ("x" * 128, "y" * 128, "z" * 128)
+    records = [{"ticket": target, "history": [fail]}, {"ticket": peer, "history": [fail]}]
+
+    def lead(evidence):
+        return improve.on_failure(None, target, evidence, records=records)
+
+    assert not lead(fail["detail"]["evidence"])
+    records.append({"ticket": control, "history": [passed]})
+    assert not lead(None) and not lead([None, {}, {"result": "fail", "check": []}])
+    hint = lead(fail["detail"]["evidence"])
+    assert hint["examples"] == [target, peer] and hint["comparison"] == control
+    assert hint["check"] == labels[0] and len(json.dumps(hint).encode()) <= 1200
+    assert "private" not in json.dumps(hint)

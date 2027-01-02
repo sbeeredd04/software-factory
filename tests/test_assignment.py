@@ -539,7 +539,16 @@ def test_direct_answer_reaches_successor_before_first_pass(cli, project):
 
     current = cli(project, *decision, new, *replace)[1]["id"]
     view = cli(project, "assignment", "trip", *owner)[1]
-    assert view["local"] == same["local"] and view["dependencies"] == same["dependencies"]
+    assert view["local"] == same["local"]
+    before = same["dependencies"]
+    selection = view["dependencies"]["selection"]
+    reason = selection["reason"]
+    assert view["dependencies"] == {**before, "selection": {**before["selection"], "reason": reason}}
+    assert selection == cli(project, "next", "--ticket", "trip", *owner)[1]
+    lookup = "sstack assignment trip --session second"
+    assert lookup not in before["selection"]["reason"]
+    assert reason.index(lookup) < reason.index("factory verify trip")
+    assert old not in reason and new not in reason
     assert {row["text"] for row in view["run"]["correction_review"]["rulings"]} == {
         f"trip: {old}", f"trip: {new}"}
     assert new not in cli(project, "assignment", "trip", *SESSION)[2]

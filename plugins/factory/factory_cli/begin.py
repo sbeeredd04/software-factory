@@ -189,7 +189,14 @@ def _left_behind(ctx: Context, was_on: str | None, head: str, branch: str, base_
     return {"branch": was_on, "commits": int(count)}
 
 
-def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | None, *, exact: bool = False) -> None:
+def _require_pin(ctx: Context, branch: str, tip: str, pin: str) -> None:
+    if tip != pin and not unmerged.holds(ctx, tip, pin):
+        raise FactoryError("branch_base_mismatch", f"Branch {branch!r} at {tip[:12]} does not contain {pin[:12]}. "
+                           f"Review its work or use a fresh --branch with --base-sha {pin}.")
+
+
+def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | None, *,
+          exact: bool = False, pinned: bool = False) -> None:
     """Put this checkout on branch, cut from start when it is not here: a new one, or one brought back from the remote.
     Where another checkout has it checked out, say where the command works: git would refuse in words of its own."""
     current = _current_branch(ctx.project) == branch
@@ -197,9 +204,11 @@ def _onto(ctx: Context, ticket: str, session: str, branch: str, start: str | Non
         raise FactoryError("wrong_checkout", f"branch '{branch}', where '{ticket}' is worked, is checked out in another checkout, "
                            f"and git lets no second one have it: run `{unmerged.begin_step(ctx, ticket, session, branch)}`")
     here = current or _branch_exists(ctx.project, branch)
-    if exact and here and start:
+    if here and start and (exact or pinned):
         tip = _git_ok(ctx.project, "rev-parse", f"refs/heads/{branch}")
-        if tip != start:
+        if pinned:
+            _require_pin(ctx, branch, tip, start)
+        elif tip != start:
             raise FactoryError("branch_base_mismatch", f"local branch {branch!r} is at {tip[:12]}, but {ticket} needs "
                                f"{start[:12]}. Leave that branch intact. Use a fresh --branch with --base-sha {start} "
                                "or explicitly choose the existing branch after reviewing its work")
@@ -226,8 +235,8 @@ def _take_up(ctx: Context, run: dict, session: str, ask: str) -> None:
                            "director's ask again with --ask")
 
 
-def _ensure_branch(ctx: Context, ticket: str, session: str, requested: str | None, base_sha: str,
-                   automatic_head: str | None = None) -> str:
+def _destination(ctx: Context, ticket: str, requested: str | None, base_sha: str,
+                 automatic_head: str | None = None) -> tuple[str, bool]:
     """Use the current feature branch, or cut factory/<id> off the base; never reuse another run's branch, nor work on the
     current one while nothing tells whether it is the branch the repository starts from."""
     shared = unmerged._names(ctx)
@@ -244,9 +253,7 @@ def _ensure_branch(ctx: Context, ticket: str, session: str, requested: str | Non
             "invalid_branch",
             f"branch {branch!r} is a protected branch; pass --branch with a feature branch",
         )
-    _onto(ctx, ticket, session, branch, base_sha, exact=automatic_head is not None and
-          (branch != current or base_sha != automatic_head))
-    return branch
+    return branch, automatic_head is not None and (branch != current or base_sha != automatic_head)
 
 
 def _steps(current: str, target: str) -> list[str]:
@@ -313,7 +320,9 @@ def begin(
     if not project.installed_path(ctx).is_file():
         setup.require_healthy(ctx)  # before the lock, which would be the first file of a .factory/
     given = "".join(f" {name} {shlex.quote(value)}" for name, value in (("--ask", ask), ("--lane", lane)) if value)
-    with runs.checkout(ctx, ticket, session, given, after):  # before any branch switch: the checkout may be another session's
+    if context:
+        given += " --context"
+    with runs.checkout(ctx, ticket, session, given, after, branch, base_sha):
         try:
             return _open(ctx, ticket, session, ask, lane, branch, base_sha, after, context, reply)
         except FactoryError as exc:
@@ -386,6 +395,11 @@ def _open(
     elif branch not in (None, existing["branch"]):
         raise FactoryError("invalid_branch", f"run '{ticket}' is on branch '{existing['branch']}'; --branch names the branch of "
                            "a new run")
+    elif base_sha is not None:
+        pin = runs.resolve_base(ctx, base_sha)
+        if not pin or pin != runs.resolve_base(ctx, existing["base_sha"]):
+            raise FactoryError("branch_base_mismatch", f"Review the recorded base of run '{ticket}' before resuming. "
+                               "A resume cannot change its verification range.")
     retry = None if existing else runs.pending_start(ctx, ticket)
     if retry:
         # Only the caller chooses a destination. Never switch on the strength of a saved name.
@@ -416,6 +430,16 @@ def _open(
             raise FactoryError("invalid_reply", f"Use factory run show {ticket} and follow the full decision path.")
         # A competing owner must stop this reply before refresh or project recipe execution.
         runs.claim(ctx, ticket, session, int(config.load(ctx)["run"]["lease_minutes"]), reply_id=reply[0])
+    pinned = existing is None and base_sha is not None
+    if pinned:
+        pin = runs.resolve_base(ctx, base_sha)
+        if not pin:
+            raise FactoryError("invalid_base", "Use a commit ID available in this checkout for --base-sha.")
+        base_sha = pin
+        # A refused start should leave a new --after request replayable. Recheck at checkout after refresh.
+        target, _ = _destination(ctx, ticket, branch, pin)
+        if tip := unmerged._tip(ctx, f"refs/heads/{target}"):
+            _require_pin(ctx, target, tip, pin)
     created_ticket = kind is None and (existing is None or bool(ask.strip()))
     if created_ticket:
         if existing is None:
@@ -437,7 +461,8 @@ def _open(
             base_sha = base_sha.lower()
             if unmerged._tip(ctx, base_sha) != base_sha:
                 raise FactoryError("invalid_base", "Use the full commit ID for --base-sha. " + runs.retry_reason(retry))
-        use_branch = _ensure_branch(ctx, ticket, session, branch or found[0], base_sha, automatic_head)
+        use_branch, exact = _destination(ctx, ticket, branch or found[0], base_sha, automatic_head)
+        _onto(ctx, ticket, session, use_branch, base_sha, exact=exact, pinned=pinned)
         record = runs.create(ctx, ticket, use_branch, base_sha, None, retry=retry)
         created_run = True
     else:
@@ -485,6 +510,13 @@ def _open(
         "created_run": created_run,
         "healthy": True,
     }
+    if context:
+        from factory_cli import assignment
+
+        if reminder := assignment.start_reminder(ctx, record):
+            result["context"]["handoff"] = reminder
+    if context and not created_run and (jobs := runs.job_note(record)):
+        result["context"]["jobs"] = jobs.strip()
     if context and record["phase"] == "integrate" and not approval:
         from factory_cli import next_step
 
@@ -500,6 +532,13 @@ def _open(
     if context and not created_run and not approval and record["phase"] in ("build", "verify"):
         from factory_cli import retire
 
+        if record["phase"] == "build" and record.get("attempts"):
+            last = runs.latest_verification(record).get("detail", {})
+            if last.get("verdict") == "fail":
+                from factory_cli import improve
+
+                if hint := improve.on_failure(ctx, ticket, last.get("evidence"), records=records):
+                    result["improvement"] = hint
         snapshot = result["context"]
         retired = retire.handoff(ticket, records, snapshot.get("intent", {}))
         if retired:
@@ -532,8 +571,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser = sub.add_parser("begin", help="open a run on the lane the ask needs and advance to its first phase")
     parser.add_argument("ticket", help="ticket id")
     parser.add_argument("--session", required=True, help="the claiming session id")
-    parser.add_argument("--ask", help="the director's ask, used to choose the lane; omit for a ticket that "
-                        "has ticket.md, whose text is read from disk and never passed on a command line")
+    parser.add_argument("--ask", help="exact shareable request for the ticket and lane selection. "
+                        "Keep personal instructions out of the ticket. Omit for an existing ticket.md.")
     parser.add_argument("--after", action="append", metavar="ID", help="prerequisite for a new --ask, repeat for each ticket")
     parser.add_argument("--reply", action="append", nargs=2, metavar=("ID", "DECISION"),
                         help="answer a fast build question from run show --question on this branch, attended only")

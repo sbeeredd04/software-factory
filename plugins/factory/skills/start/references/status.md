@@ -1,13 +1,15 @@
 # Answer a status question
 
-Read-only: never claim, advance or create runs. If the director then asks for work, go to
-step 1 of the skill with that ask, verbatim.
+Keep status read-only. If the director then asks for work, return to the start of
+the skill and separate the shareable request before opening a ticket.
 
 Lead with the effect on the requested outcome and who can unblock it. If the director
 needs to act, ask the smallest question that changes the next action. Otherwise say no
 action is needed and name the next check. Separate a queued job, a failed check, a
 permission denial and a decision. If the queue gives no reason, say so. Give one
 evidence link when available. Keep the full inventory for a requested audit.
+Use the current request for detail first, then any personal preference.
+Keep blockers, failed checks and pending approvals in either answer.
 
 Use `factory feature evidence <ticket>` for the latest verification attempt.
 If it passed, the command checks whether that pass still covers the current
@@ -15,6 +17,8 @@ checkout and check definitions without running the tests again.
 Read `state` and `reason` alongside any skipped checks or gaps in coverage.
 
 For “what can I work on now?” start with `factory status --work --session <session>`.
+For a quick handoff, add `--handoff`. Use the full view for ownership and checkout details.
+Follow a failed check's lookup privately before spending another attempt.
 Keep a named goal with `--ticket <goal>`. Explain the goal, selected prerequisite, claim,
 checkout, last recorded check, blockers and next step. For a pull request use the recorded
 `wait` or `attention` on its run. Keep the agent's next check separate from any

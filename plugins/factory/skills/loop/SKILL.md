@@ -82,7 +82,7 @@ It grants no authority. The current request and binding rules still govern the w
 6. **Continue.** For retries, parks, reruns, mismatches, `improvement`, repeated costs even
    on success or a verified replacement for a workaround, follow “Review the workflow” in
    `references/report.md` once before reporting, even after `done`. Use the reported ticket's
-   ID, including a prerequisite. For `done` give the change in 1–3 lines then `report.say`
+   ID, including a prerequisite. For `done` give the change in 1–3 lines by default, then `report.say`
    unchanged. For an open PR or park follow that file's numbered steps.
    On `claimed_by_other` relay any supplied name. After reporting or a claim conflict
    (including `exists`), run `factory next --session <session>`. Always append

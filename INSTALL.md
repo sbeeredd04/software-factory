@@ -3,6 +3,78 @@
 Choose one installation path. The [host catalog](docs/hosts/README.md) lists all skills,
 role requirements and feature limits. Keep host configuration under the developer's control.
 
+## One personal entry for local projects
+
+Use a trusted, pinned checkout outside the projects you develop in. Keep it
+at a stable location with no other installer running. This path requires
+local skill discovery, Git, Python 3.11+ and a filesystem that supports
+directory symlinks. From the trusted release directory inspect the plan.
+
+```sh
+python3 -I -B scripts/entry.py plan
+```
+
+Keep the plan privately so you can distinguish existing entries from new
+ones after an interruption. If the changes match your intent, install
+and check the entries.
+
+```sh
+python3 -I -B scripts/entry.py install
+python3 -I -B scripts/entry.py check
+```
+
+The two copies of [one skill](docs/hosts/personal/SKILL.md) use
+[Claude Code personal skills](https://code.claude.com/docs/en/skills)
+under `~/.claude/skills/sstack` and the personal skills directory shared by
+[Codex](https://learn.chatgpt.com/docs/build-skills) and
+[Cursor](https://cursor.com/docs/context/skills) under `~/.agents/skills/sstack`.
+The link at `~/.local/share/sstack/entry` points to the trusted checkout.
+The adjacent `entry.json` records creation ownership. Host settings, project
+files and permissions stay unchanged. The file check cannot verify what
+an editor loaded. Use a fresh local session and confirm the selected source,
+especially if a project already has a command or skill called sstack.
+
+| Intent | Claude Code and Cursor | Codex |
+| --- | --- | --- |
+| Assess a repository | `/sstack readiness` | `$sstack readiness` |
+| Onboard it | `/sstack setup` | `$sstack setup` |
+| Review existing rules | `/sstack principles` | `$sstack principles` |
+| Review host capabilities | `/sstack harness` | `$sstack harness` |
+| Investigate recurring problems | `/sstack improve` | `$sstack improve` |
+| Deliver a change | `/sstack Build this` with the request | `$sstack Build this` with the request |
+
+These are chat requests. The personal installer leaves your shell PATH
+unchanged. To inspect a project from the terminal, run this from its checkout.
+
+```sh
+python3 -I -B "$HOME/.local/share/sstack/entry/plugins/factory/bin/sstack" readiness
+```
+
+The [routing guide](docs/hosts/entry.md) keeps product decisions, tests,
+assignments and authority in their own project. Each new project still
+needs authorized setup for managed delivery. Skip the project skill
+installer below when using this personal route.
+
+For removal run `python3 -I -B scripts/entry.py remove` from the original
+checkout. Unchanged borrowed entries stay in place. A conflict, modified
+file or missing owned file needs review. Preserve the original checkout
+and resolve differences privately. For an upgrade, keep both releases,
+remove the old entry with its original installer, then review the new
+plan. Reverse those steps to roll back. Never switch a live checkout
+under an active assignment. Personal installation does not upgrade any
+project's kernel record or [tracked skills](docs/hosts/upgrade.md).
+
+### Interrupted personal installation
+
+If installation stops, run `plan` and `check` from the same trusted release
+and compare with the saved plan. A partial receipt or missing owned file
+can prevent both install and removal. Stop other installers. Preserve all
+pre-existing entries and local edits. If you can establish which partial
+files this attempt created, move just those to a private backup outside
+the skill directories, including the partial receipt. If ownership is
+unclear, leave them in place and check your backup or ask the owner.
+Review the fresh plan before retrying. Keep the backup through verification.
+
 ## Codex and Cursor portable installation
 
 Use a trusted copy of this review release outside the consumer Git repository.
@@ -31,8 +103,23 @@ The installer creates 16 Markdown entry points under `.agents/skills/`. It check
 whole set for existing target conflicts before writing and leaves other skills in place.
 Reinstalling identical entries is safe. Check for same-name skills from user, nested,
 plugin or managed sources separately. Check the project diff before committing entries.
-To upgrade or remove them, compare each entry to its original trusted release and
-retain local changes. Only remove reviewed entries owned by that installation.
+Before an upgrade, [preview the old, local and proposed entries](docs/hosts/upgrade.md).
+A new release's `check` alone can miss a retired skill that still exists in the project.
+The `conflicts` list still blocks installation. Its `version_only` subset differs
+from the new files only in the version label. This includes intentional pins.
+The `other_conflicts` list includes edits, extra files and same-name skills.
+Compare against the original trusted release before replacing anything.
+For tracked, unmodified entries, [review one reversible upgrade](docs/hosts/upgrade.md).
+If you already staged part of it, [check what remains](docs/hosts/upgrade.md#stage-or-resume)
+with `preview --staged` before resuming.
+Neither group authorizes an overwrite. The kernel version in
+`.factory/installed.json` does not verify the portable entries.
+
+Treat project preferences in `.factory/intent/log.jsonl` as shared material.
+People in the same checkout can read them. Committing them carries them
+to other clones. Keep personal instructions out of this log unless the team
+wants them as project guidance. Review the setup commit separately from
+feature work so a version change cannot surprise an open ticket.
 
 For a fresh project with an approved local setup commit, use the commands below from
 its root. Register the project's own checks before the commit. The unittest line is an
