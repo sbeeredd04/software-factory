@@ -188,6 +188,24 @@ def _changes(previous: dict | None, current: dict | None) -> set[tuple[str, str,
     return differences
 
 
+def _locations(source: str, saved: dict | None, missing: set[tuple[str, str, int]]) -> list[str]:
+    """Point back to the saved JSON. Repeated entries have separate occurrence numbers."""
+    if not saved or not missing:
+        return []
+    paths = []
+    for field in sorted({change[0] for change in missing}):
+        path = f"{source}.brief.{field}"
+        if field in SCOPE:
+            paths.append(path)
+            continue
+        seen = Counter()
+        for index, item in enumerate(saved["brief"][field]):
+            if (field, item, seen[item]) in missing:
+                paths.append(f"{path}[{index}]")
+            seen[item] += 1
+    return paths[:2] + ([f"{len(paths) - 2} more in {source}"] if len(paths) > 2 else [])
+
+
 def _portable_digest(shared: dict) -> str:
     return hashlib.sha256(json.dumps(shared, sort_keys=True).encode()).hexdigest()
 
@@ -256,11 +274,14 @@ def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool)
         if not revise:
             # A previous revision covers only those differences against the same handoff.
             reviewed = _changes(shared, old) if _reviewed(old, shared) else set()
-            pending = _changes(old, doc) | (portable_changes - reviewed)
-            if pending:
-                names = ", ".join(sorted({item[0] for item in pending}))
-                raise FactoryError("scope_changed", f"Changed assignment fields: {names}. Restore the missing items "
-                                   "or check the ruling before --revise.")
+            local, portable = _changes(old, doc), portable_changes - reviewed
+            if local or portable:
+                fields = {item[0] for item in local | portable}
+                where = _locations("local", old, local) + _locations("portable", shared, portable)
+                task = " Keep each task in remaining or completed." if fields & TASKS else ""
+                raise FactoryError("scope_changed", f"Changed assignment fields: {', '.join(sorted(fields))}. "
+                                   f"Check {', '.join(where)} privately with sstack assignment {ticket}.{task} "
+                                   "Restore missing items or check the ruling before --revise.")
         if portable_changes:
             doc["reviewed_portable"] = _portable_digest(shared)
         changed = old != doc
