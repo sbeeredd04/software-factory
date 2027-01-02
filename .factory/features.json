@@ -976,7 +976,8 @@
         "tests/test_setup_again.py",
         "tests/test_diagnose.py",
         "plugins/factory/factory_cli/readiness.py",
-        "tests/test_readiness.py"
+        "tests/test_readiness.py",
+        "tests/test_setup_safety.py"
       ],
       "history": [],
       "link_checks": [
@@ -995,10 +996,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_portable_profile.py::test_portable_setup_repair_resume_and_fresh_checkout",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup_again.py::test_verify_names_edits_to_an_existing_setup_file tests/test_setup_again.py::test_setup_advice_distinguishes_new_files_and_discarded_edits",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_diagnose.py::test_diagnose_keeps_the_skip_warning_from_the_recipe",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_readiness.py"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_readiness.py",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup_safety.py::test_any_python_error_is_reported_as_internal_and_never_as_a_traceback"
       ],
       "title": "Set up, repair and diagnose project settings",
-      "updated": "2027-01-02T10:34:09Z",
+      "updated": "2027-01-02T10:50:53Z",
       "writes": [
         "installed.json"
       ]
