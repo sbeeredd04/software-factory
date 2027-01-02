@@ -137,7 +137,9 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
     logs = ctx.state / LOG_DIR
     _ignore_profile(ctx)
     commands = []
-    earlier = {(c.get("kind"), c.get("command")): c.get("break") for c in ((load(ctx) or {}).get("commands") or [])}
+    rows = (load(ctx) or {}).get("commands")
+    earlier = {(c["kind"], c["command"]): c.get("break") for c in (rows if isinstance(rows, list) else [])
+               if planted.valid_check(c) and isinstance(c.get("break"), dict)}
     if plant:  # only the explicit prove: the lazy one may run while verify holds its own window
         fair_base.recover(ctx)  # a mutant that a killed prove left in the checkout
     with leftovers.quietly(ctx), tree_for(ctx) as (tree, where):  # in the checkout a test run writes as verify's do
@@ -351,8 +353,7 @@ def _plan(args: argparse.Namespace, ctx: Context) -> dict:
         return unknown
     selected = {(c["kind"], c["command"]) for c in commands}
     for row in rows:
-        if (not isinstance(row, dict) or row.get("kind") not in ("test", "lint")
-                or not isinstance(row.get("command"), str) or not isinstance(row.get("break", {}), dict)):
+        if not planted.valid_check(row) or not isinstance(row.get("break", {}), dict):
             return unknown
         if (row["kind"], row["command"]) not in selected:
             result["omitted"].append({"kind": row["kind"], "command": row["command"],

@@ -321,3 +321,20 @@ def test_shared_recipe_input_is_read_once_per_view_against_every_record(tmp_path
     checks[0]["inputs"][0]["sha256"] = current
     assert not profile.summary(ctx)["stale"]
     assert reads == ["Makefile"] * 6
+
+
+def test_prove_replaces_bad_check_identities_and_retains_only_matching_evidence(tmp_path):
+    root = make_repo(tmp_path / "checks", PYTHON_PYTEST)
+    cmd = "python3 -m pytest -q"
+    path = root / ".factory/profile/recipe.toml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    valid = {"kind": "lint", "command": cmd, "break": {"seen_failing": True, "how": "prior"}}
+    invalid = {"kind": ["test"], "command": cmd, "break": {"seen_failing": True, "how": "unknown"}}
+    path.write_text(profile.render({"commands": [valid, invalid, {**invalid, "kind": "lint", "command": [cmd]}]}))
+    code, plan, raw = run_cli(root, "profile", "plan", "--lint", cmd)
+    assert code == 0 and plan["omitted"] is None, raw
+    code, result, raw = run_cli(root, "profile", "prove", "--lint", cmd)
+    assert code == 0, raw
+    [check] = result["recipe"]["commands"]
+    assert check["kind"] == "lint" and check["break"] == valid["break"]
+    assert tomllib.loads(path.read_text())["commands"] == [{k: v for k, v in check.items() if v is not None}]

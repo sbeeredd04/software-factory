@@ -80,7 +80,9 @@ evidence determine whether the example distinguishes the change.
 
 Before changing a local recipe, `sstack profile plan` shows which results a
 new proof would omit. The [comparison](tests/test_profile.py) uses both the
-command and its role. Saving recurring project checks is separate.
+command and its role. If a saved role is unreadable, preview reports that
+comparison is unavailable. A fresh proof keeps only matching evidence from
+valid entries. Saving recurring project checks is separate.
 
 A [freshness check](tests/test_profile.py) reads a shared file once per view
 and compares the committed contents with every recorded digest. A later

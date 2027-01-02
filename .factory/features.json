@@ -79,11 +79,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_config_set_checks.py::test_effective_config_sees_the_checks tests/test_profile.py::test_prove_writes_a_recipe_with_input_hashes_that_tomllib_reads",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_planted.py::test_explicit_break_reports_this_attempt_without_losing_previous_proof tests/test_planted.py::test_explicit_break_distinguishes_a_draft_test_from_the_committed_suite",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_planted.py::test_default_proof_distinguishes_a_miss_from_a_prior_detection tests/test_profile.py::test_only_skips_are_distinct_from_mixed_and_unknown_results",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_profile.py::test_plan_previews_replacement_without_touching_saved_checks tests/test_profile.py::test_plan_never_runs_a_project_command_or_creates_state",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_profile.py::test_plan_previews_replacement_without_touching_saved_checks tests/test_profile.py::test_plan_never_runs_a_project_command_or_creates_state tests/test_profile.py::test_prove_replaces_bad_check_identities_and_retains_only_matching_evidence",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_profile.py::test_shared_recipe_input_is_read_once_per_view_against_every_record"
       ],
       "title": "Discover commands, configure project checks and prove a recipe",
-      "updated": "2027-01-02T01:51:13Z",
+      "updated": "2027-01-02T06:15:59Z",
       "writes": [
         "checks.config",
         "profile.recipe"

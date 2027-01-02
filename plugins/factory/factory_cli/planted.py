@@ -313,11 +313,16 @@ def _run_mutant(tree: Path, mutant: dict, command: str, timeout: int, env: dict[
                 path.write_bytes(original)
 
 
+def valid_check(row: object) -> bool:
+    """A saved command is evidence only for the same role and command text."""
+    return isinstance(row, dict) and row.get("kind") in ("test", "lint") and isinstance(row.get("command"), str)
+
+
 def unproven(recipe: dict | None, checks: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """Preserve check order and role when comparing against past detections."""
-    seen = {(c["kind"], c["command"]) for c in ((recipe or {}).get("commands") or [])
-            if isinstance(c, dict) and c.get("kind") in ("test", "lint") and isinstance(c.get("command"), str)
-            and isinstance(c.get("break"), dict) and c["break"].get("seen_failing") is True}
+    rows = (recipe or {}).get("commands")
+    seen = {(c["kind"], c["command"]) for c in (rows if isinstance(rows, list) else [])
+            if valid_check(c) and isinstance(c.get("break"), dict) and c["break"].get("seen_failing") is True}
     return [check for check in checks if check not in seen]
 
 
