@@ -15,8 +15,8 @@ allowed-tools: >-
 # Start
 
 Keep the full ask in conversation. Change `.factory/` only through `factory`. Report denied commands.
-For mixed, long or amended requests read `references/alignment.md` before routing.
-For setup, readiness, principles, harness questions or a retro see `references/entry.md`. For status alone use `references/status.md`.
+For mixed, long or amended requests read `references/alignment.md` first. Use `references/entry.md` for setup, readiness, principles or harness questions.
+For status alone use `references/status.md`. For a retrospective alone use `factory:improve`. Keep requested changes open.
 
 **1. Open the run.** Use `${CLAUDE_SESSION_ID}` or mint `factory-<UTC timestamp>` once
 with `date -u +%Y%m%dT%H%M%SZ`. Use the named ID or a slug of up to 40 lowercase letters,

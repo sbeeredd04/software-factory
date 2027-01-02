@@ -14,7 +14,9 @@ directory symlinks. From the trusted release directory inspect the plan.
 python3 -I -B scripts/entry.py plan
 ```
 
-If the planned changes match your intent, install and check the entries.
+Keep the plan privately so you can distinguish existing entries from new
+ones after an interruption. If the changes match your intent, install
+and check the entries.
 
 ```sh
 python3 -I -B scripts/entry.py install
@@ -61,6 +63,17 @@ remove the old entry with its original installer, then review the new
 plan. Reverse those steps to roll back. Never switch a live checkout
 under an active assignment. Personal installation does not upgrade any
 project's kernel record or [tracked skills](docs/hosts/upgrade.md).
+
+### Interrupted personal installation
+
+If installation stops, run `plan` and `check` from the same trusted release
+and compare with the saved plan. A partial receipt or missing owned file
+can prevent both install and removal. Stop other installers. Preserve all
+pre-existing entries and local edits. If you can establish which partial
+files this attempt created, move just those to a private backup outside
+the skill directories, including the partial receipt. If ownership is
+unclear, leave them in place and check your backup or ask the owner.
+Review the fresh plan before retrying. Keep the backup through verification.
 
 ## Codex and Cursor portable installation
 
