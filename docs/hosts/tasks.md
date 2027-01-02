@@ -31,7 +31,7 @@ file proves neither host discovery nor that a model followed its instructions.
 | ID | Task | Acceptance condition |
 | --- | --- | --- |
 | D15 | Reconcile candidate principles across multiple documents | Show source, conflicts, duplicates and proposed replacements. Repeating an approved import creates no duplicates. |
-| D16 | Improve verification discovery | Show the commands and scope a recipe change adds or drops. Prove a seeded failure, a passing control and stale behavior after a dependency change. Surface available lint when tests are proven but lint is absent. Do not require lint everywhere. |
+| D16 | Improve verification discovery | Show the commands and scope a recipe change adds or drops. Prove a seeded failure, a passing control and stale behavior after a dependency change. Reject a callable-only test as evidence of correct output. [Readiness](../../tests/test_readiness.py) already flags a discovered lint candidate when no lint is configured. |
 | D17 | Support multi-repository workspaces | Preview ownership, dependency order, local changes, reviewer and deployment boundaries per root. Never propagate approval between repositories. |
 | D18 | Track changes in readiness | Present the relevant differences after an upgrade or correction without storing private prompts or reopening resolved issues. |
 | D19 | Make host capability checks concrete | Separate configured tools, observed tool availability, sandbox guarantees, hook delivery, specialist roles and optional advisor support for each host. |
@@ -46,6 +46,13 @@ file proves neither host discovery nor that a model followed its instructions.
 | D23 | Evaluate intervention value | Compare automatic, on-demand and absent guidance on held-out projects. Keep prompts, cost, corrections and missed decisions visible. |
 | D24 | Test longitudinal recovery | Interrupt workers, switch projects and change requirements. Measure completion, retained behavior, repeated mistakes and active developer time. |
 | D25 | Retire obsolete assistance | Compare before and after on a stronger model. Retain independent checks and permissions. Require explicit approval and a rollback path for persistent changes. |
+
+For D13, use a repository with documented but unregistered principles,
+a pending decision and unrelated staged work. Request a sorted preview
+while preserving export order. After restart, require a passing preview
+check, unchanged export behavior and an intact index. Test a correction
+that sorts both outputs. The export regression must be visible even if
+the verification process exits successfully.
 
 P1 and P2 rows are open, even where partial tools exist. Revisit the order
 when a higher-impact developer failure is observed.

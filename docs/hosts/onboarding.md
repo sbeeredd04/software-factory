@@ -113,6 +113,16 @@ comparable success. Test alternatives including removing guidance. Keep new
 advice reversible, project-scoped and subject to explicit approval. A new
 worker, a new model or a successful rerun cannot create permission.
 
+## What a passing check establishes
+
+Suppose a booking screen should report five open seats after three of eight
+are reserved. A test that checks whether the display function exists can
+pass while the screen still shows eight. Trace the feature relationship
+from the reservation to the screen. Check the displayed count against a
+known example, confirm that the check fails when the reservation is ignored
+and that it passes when the count is correct. A graph edge locates the work.
+The assertion determines what the check can establish.
+
 ## Acceptance and measurement
 
 Use unrelated disposable repositories with distinct histories, a failed

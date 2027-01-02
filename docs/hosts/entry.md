@@ -48,6 +48,11 @@ and continue independent work. Never launch another host CLI.
 | Status or resume | Read the current assignment, ownership, branch and pending results. For status alone, stop there. |
 | Build, fix or continue | Use [start](../../plugins/factory/skills/start/SKILL.md) with the full request and corrections. Select specialist workflows from the catalog as needed. |
 
+Read the returned `verdict` from `verify`. A completed command can report
+a failed check. For a high-impact feature, check that the assertion covers
+the protected outcome. On resume, consult `status --work` for the prior
+verdict and any open jobs alongside the current assignment.
+
 ## Onboard without losing the original request
 
 1. Inspect the relevant instruction files, principle sources, architecture,

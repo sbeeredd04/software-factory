@@ -143,7 +143,8 @@ def report(ctx: Context, ticket: str) -> dict:
             checks[fid] = "unknown"
     if "pass" in checks.values():
         result["inspect"] = ("For the exact commands, read the latest event privately with "
-                             "factory run show TICKET --check 'feature ID'. Use an ID marked pass in checks.")
+                             f"{ctx.prog} run show TICKET --check 'feature ID'. Use an ID marked pass in checks. "
+                             "A pass covers only what those checks assert.")
     return {**result, "state": "current", "reason": None, "checks": checks,
             "link_checks": _links(chosen, detail.get("evidence") or []),
             "reasons": chosen["reasons"], "unmatched": chosen["unmatched"],

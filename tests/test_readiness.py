@@ -221,3 +221,23 @@ def test_isolated_launch_stays_isolated_when_selecting_python(tmp_path):
                                  "FACTORY_PYTHON": str(interpreter), "PYTHONPATH": str(tmp_path)},
                             cwd=tmp_path, capture_output=True)
     assert result.returncode == 0 and not (tmp_path / "foreign-site").exists()
+
+
+def test_only_suggest_lint_when_discovered_and_not_configured(cli, tmp_path):
+    root = make_repo(tmp_path / "existing", PYTHON_PYTEST)
+    cmd = "python3 -m pytest -q"
+    assert cli(root, "config", "set-checks", "--test", cmd)[0] == 0
+    assert cli(root, "profile", "prove", "--test", cmd)[0] == 0
+
+    def lint_advice():
+        report = inspect(root)
+        assert report["verification"]["recipe"] == "proven" and not report["verification"]["stale"]
+        return [s for s in report["recommendations"] if "lint" in s.lower()]
+
+    assert not lint_advice()
+    (root / "Makefile").write_text("lint:\n\ttouch " + PRIVATE + "\n")
+    commit(root)
+    assert len(lint_advice()) == 1
+    assert cli(root, "config", "set-checks", "--test", cmd, "--lint", "make lint")[0] == 0
+    assert not lint_advice()
+    assert not (root / PRIVATE).exists()

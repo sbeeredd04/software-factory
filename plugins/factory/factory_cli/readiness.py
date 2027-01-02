@@ -28,6 +28,7 @@ def _inventory(ctx):
     def sources(*terms):
         return sorted((p for p in names if any(t in Path(p).stem.lower() for t in terms)),
                       key=lambda p: (p.count("/"), p))[:5]
+    checks = facts.candidates(ctx.project, files)
     return {"languages": list(facts.languages(files))[:6],
             "managers": sorted({p["manager"] for p in facts.package_managers(files)}),
             "guides": sources("agents", "claude", "contributing"),
@@ -35,7 +36,7 @@ def _inventory(ctx):
             "architecture": sources("architecture", "design", "adr"),
             "feature_sources": sources("feature"),
             "submodules": ".gitmodules" in files,
-            "check_candidates": len(facts.candidates(ctx.project, files))}
+            "check_candidates": len(checks), "lint_candidates": sum(c["kind"] == "lint" for c in checks)}
 
 
 def _principles(ctx):
@@ -116,6 +117,8 @@ def _recommend(report):
     checks = report["verification"]
     if checks.get("tests") == 0 or checks.get("recipe") in ("missing", "unproven", "broken") or checks.get("stale"):
         yield "Inspect sstack diagnose and plan project checks. Obtain approval before proving or recording a recipe."
+    if checks.get("lint") == 0 and report["project"].get("lint_candidates"):
+        yield "Compare the discovered lint checks with the project workflow before adding any to the configuration."
     graph = report["features"]
     if graph.get("mapped") == 0:
         yield "Start the map with the requested behavior, its dependencies and a regression check."
