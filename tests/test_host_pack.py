@@ -433,3 +433,38 @@ def test_staged_preview_requires_the_reviewed_starting_release(target):
     old, _ = interrupted_upgrade(target)
     git(target, "commit", "-qm", "Unexpected partial commit")
     assert staged_preview(target, old, success=False)["base_conflicts"] == ["sstack-loop"]
+
+
+@pytest.mark.parametrize("layer", ["index", "base"])
+@pytest.mark.parametrize("host", [".Cursor/skills", ".cursor/Skills", ".Agents/skills"])
+def test_staged_preview_detects_competing_host_spellings_even_off_disk(target, host, layer):
+    old, _ = interrupted_upgrade(target)
+    git(target, "config", "core.ignorecase", "false")
+    note = target / "memo"
+    note.write_text("private note")
+    blob = git(target, "hash-object", "-w", "--", "memo")
+    note.unlink()
+    alias = f"{host}/sstack-design/memo"
+    git(target, "update-index", "--add", "--cacheinfo", f"100644,{blob},{alias}")
+    if layer == "base":
+        pending = ".agents/skills/sstack-loop/SKILL.md"
+        git(target, "restore", "--staged", "--", pending)
+        git(target, "commit", "-qm", "Existing host alias")
+        git(target, "add", pending)
+        git(target, "update-index", "--force-remove", "--", alias)
+    result = staged_preview(target, old, success=False)
+    assert result[f"{layer}_conflicts"] == ["sstack-design"]
+
+
+@pytest.mark.parametrize("alias", [".Cursor", ".cursor/Skills", ".cursor/notes"])
+def test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling(target, alias):
+    old, _ = interrupted_upgrade(target)
+    note = target / "memo"
+    note.write_text("private note")
+    blob = git(target, "hash-object", "-w", "--", "memo")
+    note.unlink()
+    git(target, "update-index", "--add", "--cacheinfo", f"100644,{blob},{alias}")
+    sibling = alias == ".cursor/notes"
+    result = staged_preview(target, old, success=sibling)
+    if not sibling:
+        assert "directory" in result["error"] and not result["staged"]

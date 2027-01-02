@@ -223,33 +223,46 @@ def _staged(project, previous, before):
             raise ValueError("Cannot read tracked entries.")
         return result.stdout
 
-    def inventory_at(*args):
+    def inventory_at(output):
         rows = {name: [] for name in before}
-        for row in git(*args, "--", ".agents/skills", ".cursor/skills").split(b"\0"):
+        for row in output.split(b"\0"):
             if not row:
                 continue
             parts = row.split(b"\t", 1)[1].split(b"/")
-            if len(parts) >= 3 and (name := os.fsdecode(parts[2]).casefold()) in rows:
+            if len(parts) > 1 and parts[1].lower() != b"skills":
+                continue
+            if len(parts) < 3:
+                return None  # A file or link would replace the host root or its skills directory.
+            name = os.fsdecode(parts[2]).casefold()
+            if name in rows:
                 rows[name].append(row)
         return rows
 
-    head = inventory_at("ls-tree", "-rz", "HEAD")
-    index = inventory_at("ls-files", "-v", "--stage", "-z")
+    # ls-tree lacks case-insensitive pathspecs. Descend only into actual host roots.
+    hosts = (b".agents", b".cursor")
+    roots = [p for p in git("ls-tree", "-z", "--name-only", "HEAD").split(b"\0") if p.lower() in hosts]
+    head = inventory_at(git("ls-tree", "-rz", "HEAD", "--", *roots) if roots else b"")
+    index = inventory_at(git("ls-files", "-v", "--stage", "-z", "--", ":(icase,literal).agents", ":(icase,literal).cursor"))
+    if head is None or index is None:
+        layer = "HEAD" if head is None else "the index"
+        return {"ok": False, "staged": [], "error": f"Check .agents and .cursor in {layer}. A host directory is blocked."}
+
     paths = {name: f".agents/skills/{name}/SKILL.md" for name in sorted(before)}
     prior = [previous.resolve() / path for path in paths.values()]
     hashes = git("hash-object", "--no-filters", "--", *prior, *paths.values()).splitlines()
     size = len(paths)
-    base_conflicts, index_conflicts = [], []
+    base_conflicts, index_conflicts, staged = [], [], []
     for name, old, current in zip(paths, hashes[:size], hashes[size:], strict=True):
         path = paths[name].encode()
+        if old != current:
+            staged.append(name)
         if head[name] != [b"100644 blob " + old + b"\t" + path]:
             base_conflicts.append(name)
         if (index[name] != [b"H 100644 " + current + b" 0\t" + path]
                 or (project / paths[name]).stat().st_mode & 0o111):
             index_conflicts.append(name)
     ok = not (index_conflicts or base_conflicts)
-    staged = [name for name, old, current in zip(paths, hashes[:size], hashes[size:]) if old != current] if ok else []
-    return {"ok": ok, "staged": staged, "base_conflicts": base_conflicts, "index_conflicts": index_conflicts}
+    return {"ok": ok, "staged": staged if ok else [], "base_conflicts": base_conflicts, "index_conflicts": index_conflicts}
 
 
 def preview(project, previous, entries, *, staged=False):
@@ -309,6 +322,8 @@ def main():
             out = project_pack(args.project, entries, args.action == "install")
     except (FactoryError, KeyError, TypeError, ValueError, OSError, RuntimeError) as exc:
         detail = "Check the project root and complete trusted prior snapshot." if args.action == "preview" else str(exc)
+        if args.staged:
+            detail += " Use the project's own index and a checkout with a readable HEAD."
         out = {"schema": 1, "ok": False, "error": detail}
     print(json.dumps(out, indent=2, sort_keys=True))
     return 0 if out["ok"] else 1
