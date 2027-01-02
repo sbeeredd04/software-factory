@@ -13,7 +13,8 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 ## Steps
 
-For diagnosis alone, run `factory doctor`, report the findings and stop. For an existing
+For readiness use `factory readiness` and [the entry guide](../start/references/entry.md).
+For installation health alone, run `factory doctor`, report the findings and stop. For an existing
 installation, check doctor before changing it. Resolve a version mismatch against the
 intended release first. Setup and repair both record the loaded version.
 
@@ -28,7 +29,8 @@ intended release first. Setup and repair both record the loaded version.
    branch, never pushed. Without it no run can start. `not_setups`: `references/install.md`.
 5. **Explain permissions.** Tell the director what the profile allows and denies, and the
    doctor `recommendations` (`references/permissions.md`).
-6. **Report.** Briefly: created and merged; faults repaired and remaining; test and lint
+6. **Report.** Recheck `factory readiness`. Prioritize relevant gaps over optional setup.
+   Briefly: created and merged; faults repaired and remaining; test and lint
    commands allowed; the commit and its branch, not pushed; user-level recommendations, if
    not yet seen; that "set up principles" records what the product values. Then run `factory status` and do what its `line` asks in this session too: the
    hook gives that line only from the next session on.

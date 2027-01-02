@@ -21,11 +21,10 @@ from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError,
 
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
-# In a session with a person, ticket or not. H55: 22 of 24 vague asks got this list before the first edit, 5 of 24 without it;
-# of 20 asks with nothing open one did.
-SAY_BACK = ("Before the first edit for a request, list the choices it leaves open that the user would notice and your pick for "
-            "each, numbered, and wait: the user strikes what is wrong. No such choice: build at once. Told to go on alone: "
-            "build, and end with that list.")
+# H55 tested the earlier wording that paused on every visible choice.
+SAY_BACK = ("Before editing, privately number open product choices and picks. Respect explicit stops and required approvals. "
+            "Decide reversible details and delegated choices within scope. Ask only when unresolved intent changes "
+            "the result. Hold only dependent work.")
 # Behind it, once the record holds anything to decide from. H97: 36 of 36 sessions without a command had the second agent read the list
 # first, 0 of 36 without this sentence, and of 70 wishes nobody had said the list then had 45 as the person wants them against 31.
 SECOND_LOOK = ("Before you show that list or build on it, give it and the request, with `(guess)` behind every pick, to one "
@@ -156,7 +155,7 @@ def says(ctx: Context, what: str) -> bool:
     """Whether a session gets the text that the setting `[session] <what>` stands for (say_back, the list of open choices; offer, what
     could come next): not when the project turned it off, nor in a `claude -p` run, where nobody answers. Claude Code
     documents no sign of such a run; CLAUDE_CODE_ENTRYPOINT is what it sets today, so a run it does not mark gets the text,
-    and the last part of SAY_BACK covers a prompt that says to go on alone."""
+    and a request to proceed alone delegates choices within scope."""
     if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli":
         return False
     try:
@@ -165,24 +164,27 @@ def says(ctx: Context, what: str) -> bool:
         return True  # broken settings are doctor's to name; the text stays
 
 
-def state_line(ctx: Context) -> str:
+def _not_set_up(ctx: Context) -> str:
+    return "sstack: not set up in this project. Run sstack help to get started." if ctx.prog == "sstack" else NOT_SET_UP
+
+
+def _state_line(ctx: Context, intent_version: int) -> str:
     """Where the project stands, for a person who asks. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
     if installed is None:
-        return NOT_SET_UP + elsewhere(ctx)
+        return _not_set_up(ctx) + elsewhere(ctx)
     version = installed.get("core_version", "unknown")
     counts, questions, unreadable = _run_counts(ctx)
     line = (
-        f"Factory {version}: set up; intent v{_intent_version(ctx)}; "
+        f"{'Factory' if ctx.prog == 'factory' else ctx.prog} {version}: set up; intent v{intent_version}; "
         f"runs: {_format_counts(counts)}; parked questions: {questions}."
     )
-    return line + (f" {unreadable} unreadable run records; run factory doctor." if unreadable else "")
+    return line + (f" {unreadable} unreadable run records; run {ctx.prog} doctor." if unreadable else "")
 
 
-def status_line(ctx: Context, unattended_mode: bool = False) -> str:
+def _status_line(ctx: Context, line: str, intent_version: int, unattended_mode: bool) -> str:
     """One line for SessionStart: where the project stands, and what the session is to do about a request."""
-    line, intent_version = state_line(ctx), _intent_version(ctx)
-    if line.startswith(NOT_SET_UP):
+    if line.startswith(_not_set_up(ctx)):
         return line
     if unattended_mode:
         line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
@@ -191,7 +193,7 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
         line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "") + f" {RULINGS}"
     if intent_version > 0:
         # A shared lane's tracked page can still contain withdrawn decisions.
-        source = "`factory intent show`" if ctx.lane else ".factory/intent/INTENT.md"
+        source = f"`{ctx.prog} intent show`" if ctx.lane else ".factory/intent/INTENT.md"
         line += f" Read {source} before changing behaviour."
     return line
 
@@ -201,11 +203,16 @@ def status(ctx: Context, host: str | None = None) -> dict:
     installed state yields the not-set-up line."""
     mode = unattended(ctx, host)
     try:
-        line, state = status_line(ctx, mode), state_line(ctx)
+        version = _intent_version(ctx)
+        state = _state_line(ctx, version)
+        line = _status_line(ctx, state, version, mode)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
-        line = state = NOT_SET_UP
-    if mode and line.startswith(NOT_SET_UP):
+        line = state = _not_set_up(ctx)
+    if mode and line.startswith(_not_set_up(ctx)):
         line += f" {UNATTENDED}"
+    if ctx.prog != "factory":
+        # Only translate our own instructions. Paths, versions and session labels are data.
+        line = state + line[len(state):].replace("factory ", ctx.prog + " ")
     return {"line": line, "state": state, "unattended": mode}
 
 
@@ -228,7 +235,16 @@ def _hook_event() -> dict:
 def _status(args: argparse.Namespace, ctx: Context) -> dict:
     if args.work:
         from factory_cli import work_status
-        return work_status.inspect(ctx, args.ticket, args.session)
+        view = work_status.inspect(ctx, args.ticket, args.session)
+        detail = args.handoff
+        if detail == "auto":
+            if "SSTACK_HANDOFF" in os.environ:
+                detail = "detailed" if os.environ["SSTACK_HANDOFF"] == "detailed" else "brief"
+            else:
+                detail = work_status.saved_detail(ctx) or "brief"
+        return work_status.brief(view) if detail == "brief" else view
+    if args.handoff is not None:
+        raise FactoryError("usage", "--handoff requires status --work")
     if args.ticket is not None:
         raise FactoryError("usage", "--ticket requires status --work")
     if args.files:
@@ -273,7 +289,7 @@ def with_session(ctx: Context, text: str, host: str | None) -> str:
     other = "".join(f", but {session_arg(name)} for run {ticket}" for ticket, name in
                     claims.labels(ctx.state / "runs", host).items() if name != host)
     return (f"{text} This session's id is {host}: "
-            f"pass {session_arg(host)} to every factory command{other}.")
+            f"pass {session_arg(host)} to every {ctx.prog} command{other}.")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -282,6 +298,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     view = parser.add_mutually_exclusive_group()
     parser.add_argument("--ticket", metavar="ID", help="scope --work to this ticket and unfinished prerequisites")
     parser.add_argument("--session", metavar="S", help="check focus and claims for this session with --work")
+    parser.add_argument("--handoff", metavar="MODE", nargs="?", choices=("auto", "brief", "detailed"), const="auto",
+                        help="with --work, choose brief, detailed or auto (process setting, private detail, then brief)")
     view.add_argument("--work", action="store_true", help="inspect local ownership, recorded evidence and eligible work")
     view.add_argument("--files", action="store_true", help="inspect live project records and Git visibility by folder")
     view.add_argument("--hook", action="store_true", help="print the SessionStart hook JSON shape")

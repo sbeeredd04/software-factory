@@ -1,50 +1,35 @@
 """Local work at a glance. No ticket text, job output, patch capture or grant of authority."""
 from __future__ import annotations
 
-from collections import Counter
+from contextlib import ExitStack
+import json
 import os
+from pathlib import Path
+import stat
 
-from factory_cli import assignment, assume, claims, focus, next as scheduler, next_step, pr_tend, progress, project, runs, setup, setup_commit, tickets, unmerged
+from factory_cli import assignment, assume, claims, focus, next as scheduler, next_step, pr_tend, project, runs, setup, setup_commit, tickets, unmerged
 from factory_cli.common import Context, FactoryError, read_json
 
 
 def _last_verdict(record: dict) -> dict | None:
-    for entry in reversed(record.get("history") or []):
-        detail = entry.get("detail") or {}
-        if entry.get("event") in ("verdict", "rerun") and isinstance(detail, dict) and detail.get("verdict"):
-            binding = detail.get("binding") or {}
-            evidence = detail.get("evidence") or []
-            values = (item.get("result") for item in evidence)
-            results = Counter(value if value in ("pass", "fail", "error", "skipped", "inconclusive") else "unknown"
-                              for value in values)
-            last = {"result": detail["verdict"], "at": entry.get("at"), "head": binding.get("head"),
-                    "diff_sha256": binding.get("diff_sha256"), "checks": dict(results)}
-            if detail["verdict"] == "pass" and detail.get("kernel_checks") is True:
-                last.update(runs.example_skips(record.get("ticket", ""), evidence))
-            if detail["verdict"] == "pass" and (missing := runs.unconfirmed_examples(record.get("ticket", ""), detail)):
-                last["unconfirmed_examples"] = len(missing)
-            if paths := runs.unconfirmed_change_tests(detail):
-                last["unconfirmed_change_tests"] = len(paths)
-            return last
-    return None
-
-
-def _brief(ctx: Context, record: dict, head: str | None, intent_cache: dict) -> str:
-    """Detect a changed record without snapshotting or certifying the working tree."""
-    ticket = record["ticket"]
-    try:
-        local = assignment._load(assignment._cache(ctx, ticket), ticket, private=True)
-        if not local:
-            return "absent"
-        shared = assignment._load(ctx.project / assignment.PORTABLE / (ticket + ".json"), ticket)
-        if local["revision"] != head or (assignment._changes(shared, local) and not assignment._reviewed(local, shared)):
-            return "stale"
-        notes = progress.observations(ctx, record)
-        if local["evidence"] != assignment._evidence(ctx, record, notes, shared, intent_cache=intent_cache):
-            return "stale"
-        return "checkout_unchecked"
-    except (OSError, FactoryError):
-        return "unreadable"
+    entry = runs.latest_verification(record)
+    if not entry:
+        return None
+    detail = entry["detail"]
+    binding = detail.get("binding") or {}
+    evidence = detail.get("evidence") or []
+    results, label = next_step.check_summary(detail)
+    last = {"result": detail["verdict"], "at": entry.get("at"), "head": binding.get("head"),
+            "diff_sha256": binding.get("diff_sha256"), "checks": dict(results)}
+    if label:
+        last["failed_check"] = label
+    if detail["verdict"] == "pass" and detail.get("kernel_checks") is True:
+        last.update(runs.example_skips(record.get("ticket", ""), evidence))
+    if detail["verdict"] == "pass" and (missing := runs.unconfirmed_examples(record.get("ticket", ""), detail)):
+        last["unconfirmed_examples"] = len(missing)
+    if paths := runs.unconfirmed_change_tests(detail):
+        last["unconfirmed_change_tests"] = len(paths)
+    return last
 
 
 def _row(ctx: Context, record: dict, session: str | None, head: str | None, intent_cache: dict) -> dict:
@@ -65,7 +50,7 @@ def _row(ctx: Context, record: dict, session: str | None, head: str | None, inte
     return {"ticket": ticket, "phase": record["phase"], "branch": record.get("branch"),
             "checkout": os.path.relpath(path, ctx.project) if path else None,
             "claim": state, "owner": owner, "lease_until": (lock or {}).get("lease_until"),
-            "local_brief": _brief(ctx, record, head, intent_cache),
+            "local_brief": assignment.local_state(ctx, record, head, intent_cache),
             "last_verdict": _last_verdict(record), "question_pending": bool(record.get("question")),
             "jobs": jobs}
 
@@ -151,8 +136,27 @@ def _action(view: dict, correction: bool = False, session: str | None = None) ->
         if correction:
             return (f"Check the changed decision privately with sstack assignment {ticket} {project.session_arg(session)}. "
                     "Verify a case where the answers differ.")
+        last = row.get("last_verdict") or {}
+        if last.get("result") == "fail":
+            lookup = next_step.failure_lookup(ticket, last.get("failed_check"))
+            return f"The last verification failed. Inspect privately with {lookup} before retrying."
         return "Review the change against the named ticket and verify it before integration."
     return "Inspect the named run and continue its recorded phase only within scope."
+
+
+def _unselected(ctx: Context, goal: str | None, faults: list[str]) -> tuple[dict, dict, list[dict], bool]:
+    selection = {"ticket": None, "reason": "Check project setup."}
+    if goal and faults == ["version_mismatch"]:
+        # Keep the read-only dependency inventory separate from picking work or routing a host.
+        try:
+            inventory = scheduler._scan(ctx, goal)
+            scope = inventory.scope or {}
+            # The scan stops at a held ticket even when it has unfinished prerequisites.
+            limited = not scope or not scope.keys().isdisjoint(inventory.holds)
+            return scope, inventory.with_waits(selection), inventory.records, limited
+        except (FactoryError, OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
+            pass  # Incompatible queue data must not hide a named run or the setup fault.
+    return {}, selection, runs.list_runs(ctx), True
 
 
 def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
@@ -174,9 +178,7 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
             scan = scheduler._scan(ctx, tickets.validate_id(target))
         scope, selection, records = scheduler.focused_choice(ctx, session, goal, preview_only=True, scan=scan)
     else:
-        scope = {}
-        selection = {"ticket": None, "reason": "Check project setup."}
-        records = runs.list_runs(ctx)
+        scope, selection, records, limited = _unselected(ctx, goal, faults)
     head = assignment._head(ctx)
     identity = None if not host and project.unattended(ctx) else session
     active, snapshot = [], None
@@ -213,7 +215,7 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
             except (FactoryError, OSError, AttributeError, TypeError):
                 row["wait"] = pr_tend.wait_info(pr_tend.pr_of(record), "unknown")
         active.append(row)
-    valid, invalid, with_jobs = assignment._inventory(ctx)
+    valid, invalid, reminders = assignment._inventory(ctx)
     view = {"goal": goal, "focus": target, "runtime": runtime, "faults": faults,
             "branch": unmerged.checked_out(ctx) or None, "revision": head,
             "state_root": os.path.relpath(ctx.state, ctx.project),
@@ -223,10 +225,17 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
             "invalid": sorted(name for name, deps in scope.items() if deps is None),
             "notice": "Local snapshot only. Past verdicts are historical. Selection grants no authority. "
                       "Read tickets/ID/ticket.md under state_root privately for the original request."}
-    for name in sorted(with_jobs.intersection((goal, selection["ticket"]))):
-        if any(row["ticket"] == name and row["local_brief"] == "checkout_unchecked" for row in active):
-            continue
-        view["notice"] += f" Review portable.brief.jobs in sstack assignment {name} before reusing a result or retrying."
+    if runtime != "configured" and goal and (limited or view["invalid"] or view["missing"]):
+        view["notice"] += " Prerequisites may be incomplete. Check sstack run list privately for other runs."
+    targets = reminders.keys() & {goal, selection["ticket"]}
+    if reminders and not (goal or selection["ticket"] or records):
+        if len(valid) == 1:
+            targets = reminders.keys()
+        else:
+            view["notice"] += " Some handoffs list questions or jobs. Check sstack assignment privately before resuming."
+    for name in sorted(targets):
+        if not any(row["ticket"] == name and row["local_brief"] == "checkout_unchecked" for row in active):
+            view["notice"] += " " + reminders[name]
     view["blocker"] = _blocker(ctx, selection["ticket"], active) or selection.get("checkout_blocker")
     if draft and not view["blocker"] and view["branch"] and draft.get("branch") == view["branch"]:
         try:
@@ -234,6 +243,8 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
         except (AttributeError, LookupError, TypeError):
             correction = False  # Incomplete historical entries must not hide the work summary.
     view["action"] = _action(view, correction, identity)
+    if not view["blocker"] and (cue := scheduler.goal_review(ctx, goal, selection["ticket"], scope, records)):
+        view["action"] = cue + " " + view["action"]
     for row in active:
         if row["ticket"] == selection["ticket"] and not view["blocker"]:
             if row["jobs"]["started_without_exit"]:
@@ -250,3 +261,64 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
                 view["action"] += (" This host holds the focused run on this branch under another label."
                                    f" Check ownership with sstack assignment {chosen} {project.session_arg(worker)}")
     return view
+
+
+def saved_detail(ctx: Context) -> str | None:
+    """An optional display choice belongs to the user's home, outside either checkout."""
+    from factory_cli.intent import _unique_fields
+
+    home = Path(os.environ.get("HOME", ""))
+    if not home.is_absolute():
+        return None
+    try:
+        with ExitStack() as stack:
+            parent = None
+            for part in (home, ".config", "sstack"):
+                parent = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+                stack.callback(os.close, parent)
+                info = os.fstat(parent)
+                if info.st_uid != os.geteuid() or info.st_mode & 0o022:
+                    return None
+            if stat.S_IMODE(info.st_mode) != 0o700:
+                return None
+            folder = home.resolve(strict=True) / ".config" / "sstack"
+            for root in {ctx.project, ctx.state.parent}:
+                if any(path.samefile(root) for path in (folder, *folder.parents)):
+                    return None
+            name = "handoff.json"
+            if not stat.S_ISREG(os.stat(name, dir_fd=parent, follow_symlinks=False).st_mode):
+                return None
+            fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=parent)
+            stack.callback(os.close, fd)
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_nlink != 1
+                    or stat.S_IMODE(info.st_mode) != 0o600 or info.st_size > 1024):
+                return None
+            raw = os.read(fd, 1025)
+            if len(raw) != info.st_size:
+                return None
+        doc = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields)
+        if (isinstance(doc, dict) and set(doc) == {"schema", "detail"}
+                and type(doc["schema"]) is int and doc["schema"] == 1 and doc["detail"] in ("brief", "detailed")):
+            return doc["detail"]
+    except (OSError, ValueError, RuntimeError):
+        pass
+    return None
+
+
+def brief(view: dict) -> dict:
+    """Condense a single work snapshot without deciding which risks a reader should ignore."""
+    result = {k: v for k, v in view.items() if k not in ("runs", "branch", "revision") and v not in ([], {})}
+    result["runs"] = []
+    for run in view["runs"]:
+        row = {k: v for k, v in run.items() if k not in ("branch", "checkout", "owner", "lease_until")}
+        if not row["question_pending"]:
+            del row["question_pending"]
+        if row["local_brief"] == "absent":
+            del row["local_brief"]
+        if not any(row["jobs"].values()):
+            del row["jobs"]
+        if verdict := row["last_verdict"]:
+            row["last_verdict"] = {k: v for k, v in verdict.items() if k not in ("head", "diff_sha256")}
+        result["runs"].append(row)
+    return result

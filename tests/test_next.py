@@ -481,3 +481,189 @@ def test_selection_stops_reading_metadata_at_the_first_ready_ticket(project, mon
     monkeypatch.setattr(scheduler, "_imported_without_run", lambda *_: ["a", "b", "c"])
     assert scheduler.preview(Context(project, PLUGIN), None, None)["ticket"] == "b"
     assert reads == ["a", "b"]
+
+
+def test_changed_goal_reaches_selected_prerequisite_privately(cli, project):
+    from test_first_run import set_up
+
+    set_up(cli, project)
+    _imported(project, "trip", "route")
+    _imported(project, "route")
+    session = ("--session", "owner")
+
+    def run(*args):
+        code, data, out = cli(project, *args)
+        assert code == 0, out
+        return data
+
+    def decide(text, *args):
+        return run("intent", "append", "--type", "decision", "--ticket", "trip", "--text", text, *args)["id"]
+
+    run("focus", *session, "--ticket", "trip")
+    run("begin", "route", *session, "--lane", "fast")
+    first = decide("Include the private address.")
+    before = run("next", *session)
+    assert before["ticket"] == "route" and "intent show" not in before["reason"]
+    same = decide("Include the private address.", "--supersedes", first)
+    assert run("next", *session) == before
+    decide("Omit the private address.", "--supersedes", same)
+    picked = run("next", *session)
+    status = run("status", "--work", *session)
+    named = run("assignment", "trip", *session)["dependencies"]["selection"]
+    assert picked["ticket"] == status["selection"]["ticket"] == named["ticket"] == "route"
+    assert json.dumps(status).count("intent show") == 1
+    for cue in (picked["reason"], status["action"], named["reason"]):
+        assert "trip" in cue and "intent show" in cue
+    assert "private address" not in json.dumps([picked, status, named])
+    assert "intent show" not in run("next", "--ticket", "route")["reason"]
+
+
+def test_goal_review_follows_only_the_selected_dependency_path_once(project, monkeypatch):
+    from factory_cli import intent, next as scheduler
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    scope = {"tour": ["map", "food"], "map": ["roads"], "roads": [], "food": []}
+    log = [
+        {"id": "I1", "type": "decision", "source": "developer", "text": "food: Old."},
+        {"id": "I2", "type": "decision", "source": "developer", "text": "food: New.", "supersedes": ["I1"]},
+    ]
+    reads = []
+
+    def read(ctx):
+        reads.append(ctx)
+        return log
+
+    monkeypatch.setattr(intent, "read_entries", read)
+    assert not scheduler.goal_review(ctx, "tour", "roads", scope, [])
+    log.extend([
+        {"id": "I3", "type": "decision", "source": "developer", "text": "map: Old."},
+        {"id": "I4", "type": "decision", "source": "developer", "text": "map: New.", "supersedes": ["I3"]},
+    ])
+    cue = scheduler.goal_review(ctx, "tour", "roads", scope, [])
+    assert "map" in cue and "roads" in cue and "food" not in cue
+    assert len(reads) == 2
+
+
+def test_goal_review_includes_the_branch_begin_will_restore(cli, project):
+    from test_first_run import set_up
+
+    set_up(cli, project)
+    _imported(project, "trip", "route")
+    _imported(project, "route")
+
+    def run(*args):
+        code, data, out = cli(project, *args)
+        assert code == 0, out
+        return data
+
+    decision = ("intent", "append", "--type", "decision", "--ticket", "trip", "--text")
+    original = run(*decision, "Use the full address.")["id"]
+    commit_all(project)
+    run("begin", "route", "--session", "owner", "--lane", "fast")
+    run(*decision, "Use only the postcode.", "--supersedes", original)
+    commit_all(project)
+    run("run", "release", "route", "--session", "owner")
+    git(project, "switch", "-q", "main")
+    args = ("--ticket", "trip", "--session", "relief")
+    for cue in (run("next", *args)["reason"], run("status", "--work", *args)["action"],
+                run("assignment", "trip", "--session", "relief")["dependencies"]["selection"]["reason"]):
+        assert "trip" in cue and "after restoring route" in cue and "intent show" in cue
+        assert "postcode" not in cue
+    assert git(project, "branch", "--show-current").strip() == "main"
+    run(*decision, "Check the district.")
+    uncertain = run("next", *args)["reason"]
+    assert "after restoring route" in uncertain and "changed" not in uncertain and "district" not in uncertain
+
+
+def test_review_walks_shared_decision_history_once_per_source_and_refreshes(project, monkeypatch):
+    from factory_cli import intent, next as scheduler
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    names = [f"job-{i}" for i in range(32)]
+    scope = {name: names[i+1:i+2] for i, name in enumerate(names)}
+    log = [{"id": f"I{i}", "type": "decision", "source": "developer", "text": f"{name}: old"}
+           for i, name in enumerate(names)]
+    original = intent.current
+    visits = []
+
+    def observe(entries):
+        visits.append(len(entries))
+        return original(entries)
+
+    monkeypatch.setattr(intent, "read_entries", lambda _: log)
+    monkeypatch.setattr(intent, "current", observe)
+    args = (ctx, names[0], names[-1], scope, [])
+    assert scheduler.goal_review(*args) == ""
+    assert visits == [len(log)]
+    log.append({"id": "I32", "type": "decision", "source": "developer", "text": "job-30: private change",
+                "supersedes": ["I30"]})
+    result = scheduler.goal_review(*args)
+    assert "job-30" in result and "private change" not in result
+    assert visits == [32, 33]
+
+
+def test_path_review_preserves_priority_across_branches_and_carried_answers(project, monkeypatch):
+    from factory_cli import intent, next as scheduler
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    scope = {"orders": ["build"], "build": ["leaf"], "leaf": []}
+    local = [{"id": "I1", "type": "decision", "source": "prompt", "text": "build: old"},
+             {"id": "I2", "type": "decision", "source": "developer", "text": "build: new", "supersedes": ["I1"]}]
+    incoming = [{"id": "I2", "type": "decision", "source": "developer", "text": "private replacement",
+                 "replacement_targets": [{"status": "active", "type": "decision", "text": "orders: old"}]}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: local)
+    monkeypatch.setattr(intent, "branch_entries", lambda *_: incoming)
+    args = (ctx, "orders", "leaf", scope, [{"ticket": "leaf", "branch": "factory/leaf"}])
+    result = scheduler.goal_review(*args)
+    assert "orders" in result and "after restoring leaf" in result and "private replacement" not in result
+    incoming[0]["status"] = "pending"
+    result = scheduler.goal_review(*args)
+    assert "build" in result and "before continuing leaf" in result
+
+
+def test_path_review_keeps_independent_lookups_for_partial_history(project, monkeypatch):
+    from factory_cli import intent, next as scheduler
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    scope = {"orders": ["build"], "build": ["leaf"], "leaf": []}
+    local = [{"id": "I1", "type": "decision", "source": "prompt", "text": "orders: old"},
+             {"id": "I1", "type": "decision", "source": "prompt", "text": "build: old"},
+             {"id": "I2", "type": "decision", "source": "developer", "text": "new", "supersedes": ["I1"]}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: local)
+    args = (ctx, "orders", "leaf", scope)
+    assert "orders" in scheduler.goal_review(*args, [])
+    incoming = [local[1], local[2].copy()]
+    monkeypatch.setattr(intent, "branch_entries", lambda *_: incoming)
+    local.pop(0)
+    for broken in (1, [{}]):
+        local[1]["supersedes"] = broken
+        result = scheduler.goal_review(*args, [{"ticket": "leaf", "branch": "factory/leaf"}])
+        assert "build" in result and "after restoring leaf" in result
+
+
+def test_path_review_keeps_both_successors_until_they_rejoin(project):
+    from factory_cli import assume
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    log = [{"id": "I1", "type": "decision", "source": "prompt", "text": "orders: first"},
+           {"id": "I2", "type": "decision", "source": "developer", "text": "build: second", "supersedes": ["I1"]},
+           {"id": "I3", "type": "decision", "source": "developer", "text": "alternative", "supersedes": ["I1"]}]
+
+    def check(expected):
+        indexed = assume.ReviewLog.prepare(ctx, log, {"build", "orders"})
+        for ticket in ("orders", "build"):
+            record = {"ticket": ticket}
+            actual = assume.replacement_rulings(ctx, record, indexed)
+            assert actual == assume.replacement_rulings(ctx, record, log)
+            if ticket == "orders":
+                assert [row["id"] for row in actual] == expected
+
+    check(["I2", "I3"])
+    log.append({"id": "I4", "type": "decision", "source": "developer", "text": "agreed",
+                "supersedes": ["I2", "I3"]})
+    check(["I4"])

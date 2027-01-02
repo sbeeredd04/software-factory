@@ -402,3 +402,76 @@ def test_expired_owner_can_record_the_result_before_sealing(cli, project: Path):
     later = {**HOST, "FACTORY_NOW": "2026-01-01T04:00:00Z"}
     ordinary = cli(project, "next", "--session", "h1", env=later)[1]["reason"]
     assert "factory seal t1" in ordinary and "factory run claim" not in ordinary
+
+
+def test_owner_can_find_the_failed_check_before_retry_after_a_job(cli, project):
+    from test_change_runner import begun
+    from test_lean import DISCRIMINATING, example
+
+    command = "grep -qx yes private-flag"
+    begun(project, {"value.txt": "old\n", "private-flag": "yes\n"}, command)
+    example(project, DISCRIMINATING)
+    assert cli(project, "freeze", "t1")[0] == 0
+    (project / "value.txt").write_text("new\n")
+    (project / "private-flag").write_text("no\n")
+    owner = ("--session", "s")
+    assert cli(project, "verify", "t1", *owner, "--whole-suite")[1]["verdict"] == "fail"
+    job = ("run", "job", "t1", *owner, "--job", "labels", "--state")
+    assert cli(project, *job, "started")[0] == 0
+    pending = cli(project, "next", *owner)[1]["reason"]
+    assert cli(project, *job, "finished", "--exit-code", "0")[0] == 0
+    lookup = "sstack run show t1 --check test"
+    before = cli(project, "run", "show", "t1")[1]
+    returned = cli(project, "next", "--ticket", "t1", *owner)[1]["reason"]
+    assert "Check for a result" in pending and "labels finished" in returned
+    for text in (returned, pending, note(cli, project, "s")):
+        assert lookup in text and text.index(lookup) < text.index("factory verify t1")
+        assert "private-flag" not in text
+    for args in ((), ("--session", "other")):
+        assert lookup not in json.dumps(cli(project, "next", *args)[1])
+    assert cli(project, "run", "show", "t1")[1] == before
+    assert cli(project, "run", "release", "t1", *owner)[0] == 0
+    recovery = cli(project, "next", *owner)[1]["reason"]
+    assert "claim" in recovery and lookup not in recovery
+
+
+def test_replacement_before_first_pass_precedes_a_saved_failure(cli, project, tmp_path):
+    from test_assignment import SESSION, start
+
+    start(cli, project)
+    decision = ("intent", "append", "--type", "decision", "--ticket", "trip", "--text")
+    source = cli(project, *decision, "private original")[1]["id"]
+    revised = (*decision, "private replacement", "--supersedes", source)
+    path = tmp_path / "receipt.json"
+    path.write_text("[]")
+    lookup = "sstack assignment trip --session owner"
+
+    def advise():
+        return (cli(project, "next", *SESSION)[1]["reason"], note(cli, project, "owner"))
+
+    assert cli(project, *revised, "--pending")[0] == 0
+    assert all(lookup not in text for text in advise())
+    assert cli(project, "run", "advance", "trip", "verify", *SESSION)[0] == 0
+    assert cli(project, "run", "verdict", "trip", *SESSION, "--verdict", "fail", "--evidence-file", str(path))[0] == 0
+    assert all("sstack run show trip" in text for text in advise())
+    assert cli(project, *revised)[0] == 0
+    for text in advise():
+        assert lookup in text and text.index(lookup) < text.index("factory verify trip")
+        assert "private replacement" not in text and "private original" not in text
+        assert "sstack run show" not in text
+    assert "private replacement" in json.dumps(cli(project, "assignment", "trip", *SESSION)[1]["run"]["correction_review"])
+
+
+def test_partial_historical_strike_cannot_break_private_recovery(project):
+    from conftest import PLUGIN
+    from factory_cli import next_step
+    from factory_cli.common import Context
+
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    history = [{"event": "struck", "detail": {}}, {"event": "advanced", "phase": "verify"},
+               {"event": "verdict", "detail": {"verdict": "pass"}},
+               {"event": "verdict", "detail": {"verdict": "fail"}}]
+    record = dict(ticket="test", phase="build", branch="main", history=history)
+    steps = next_step._work(ctx, record, "owner", True, owner_here=True)
+    assert "sstack run show test" in steps[0] and "--check" not in steps[0]
+    assert steps[-1].startswith("factory verify test")

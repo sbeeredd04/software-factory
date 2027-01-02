@@ -230,7 +230,12 @@ def _append_locked(ctx: Context, kind: str, text: str, olds: list[str], source: 
                     raise FactoryError("invalid_proposal", "Choose the digest of the active approval to withdraw.")
             elif protected and not pending:
                 digest = next(iter(protected.values()))
-                raise FactoryError("protected_adaptation", f"Withdraw this lesson with sstack improve --revoke {digest}.")
+                raise FactoryError(
+                    "protected_adaptation",
+                    f"Run sstack improve --review and find approval {digest}. "
+                    "Get explicit consent for the withdrawal effect in an attended session before using "
+                    "that row's guarded_rollback with --session <session>.",
+                )
         entry: dict[str, Any] = {
             "id": _next_id(entries), "at": now(), "type": kind, "text": text,
             "source": source, "supersedes": olds,
@@ -737,7 +742,12 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add `intent append|render|show`."""
     parser = sub.add_parser("intent", help="append to, render or show the intent record")
     verbs = parser.add_subparsers(dest="intent_command", required=True, parser_class=type(parser))
-    add = verbs.add_parser("append", help="append an intent entry; from standard input, one for each line that starts with a dash")
+    add = verbs.add_parser(
+        "append", help="append project intent from text or a list on standard input",
+        description="Write to the project record. Other people in this checkout can read preferences, "
+                    "notes and pending entries. Keep personal instructions in the conversation. "
+                    "On standard input, start each list entry with a dash.",
+    )
     add.add_argument("--type", required=True, help=f"one of {', '.join(TYPES)}")
     add.add_argument("--text", help="the entry, when it is not on standard input; in double quotes a shell runs what stands between backticks")
     add.add_argument("--ticket", metavar="ID", action="append",

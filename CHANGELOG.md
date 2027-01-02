@@ -8,6 +8,18 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.7] - 2027-01-02
+
+- Preview, install, check or remove an optional personal sstack entry for local projects. Share a trusted runtime while keeping project decisions and assignments separate.
+- Inspect project readiness without changing the checkout. Find likely sources of principles, missing verification evidence, gaps in feature relationships and competing local commands.
+- Keep the requested change in view during setup. Use the invoked command name in startup guidance. Review a repeated failure on resume when a comparable passing result arrives later.
+- Compare an old portable release, local skills and a proposed update with a read-only preview. Flag local edits and retirements before changing any files.
+- Choose a brief or detailed handoff. An explicit request overrides a private display preference for that read. Both views retain failing checks and unfinished jobs.
+- Keep the requested branch and starting commit when a busy checkout forces a retry. Report a conflicting base before taking the claim.
+- Remind a returning worker when a decision changed on the path to the original goal. Preserve the worker label and point to the private decision before more work.
+- Show where to find a saved failure and report a later flaky rerun. Keep outstanding handoff questions visible without printing their contents.
+- Check for withdrawn advice during workflow review. Keep project requirements separate from personal reply preferences.
+
 ## [1.1.0-rc.6] - 2027-01-02
 
 - Start with `sstack help` before setup. See how to inspect the project and which command to use in chat.

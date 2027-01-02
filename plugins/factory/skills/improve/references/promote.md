@@ -116,9 +116,13 @@ A `notice` flags a withdrawal on the local target. The working branch can
 still require the check. The notice grants no permission to change advice.
 Show the exact text, evidence, effect on future work and any need to renew
 high-risk approvals. Ask for one decision on that change.
-Recheck the preview before acting. If its effect changed, renew consent.
+Use the digest and effect from the same preview's `guarded_rollback`.
+The older `rollback` command alone cannot detect a change in which lesson
+returns. Branch changes can renumber lesson IDs.
 
 Only with explicit, attended approval, run `factory improve --revoke <digest>
---session <session>`. Use the approval digest because branch changes can renumber
-lesson IDs. Confirm the effect with `factory improve --review`. The history stays
-in the intent log. Installed code requires a separately reviewed software change.
+--if-effect <effect> --session <session>`. If the preview is stale, run
+`factory improve --review` again. Show the changed effect and renew consent
+before retrying. Keep the guard on the retry. Confirm the result with
+`factory improve --review`. The history stays in the intent log.
+Installed code requires a separately reviewed software change.

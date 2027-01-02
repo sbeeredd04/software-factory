@@ -362,3 +362,54 @@ def test_an_incomplete_context_leaves_the_original_lookups_available(monkeypatch
     assert begin._guidance(ctx, {"checks": {"test": ["run"]}})["context"] == {"tests": ["run"]}
     monkeypatch.setattr(begin.config, "unknown_keys", unavailable)
     assert begin._guidance(ctx, {"checks": {"test": ["run"]}})["context"] == {}
+
+
+def test_resume_context_keeps_job_results_and_outstanding_work(cli, project):
+    from test_first_run import set_up
+
+    set_up(cli, project)
+
+    def run(*args):
+        code, data, out = cli(project, *args, "--session", "owner")
+        assert code == 0, out
+        return data
+
+    first = run("begin", "totals", "--ask", "Compute totals.", "--lane", "fast", "--context")
+    assert "jobs" not in first["context"]
+    for name, exit_code in (("collect", 7), ("validate", 0), ("export", None)):
+        args = ("run", "job", "totals", "--job", name, "--state")
+        run(*args, "started")
+        if exit_code is not None:
+            run(*args, "failed" if exit_code else "finished", "--exit-code", str(exit_code))
+    run("run", "release", "totals")
+    assert "context" not in run("begin", "totals")
+    resumed = run("begin", "totals", "--context")
+    assert resumed["phase"] == first["phase"]
+    note = resumed["context"]["jobs"]
+    assert "export" in note and "unknown" in note
+    assert "collect (exit 7)" in note and "validate finished (exit 0)" in note
+
+
+def test_begin_context_points_to_unreviewed_handoff_privately(cli, project):
+    import json
+    from test_assignment import BRIEF, SESSION, record
+    from test_first_run import set_up
+
+    set_up(cli, project)
+    folder = project / "sstack-handoffs"
+    folder.mkdir()
+    path = folder / "trip.json"
+    shared = dict(schema=1, ticket="trip", revision="a" * 40, brief=BRIEF)
+    path.write_text(json.dumps(shared))
+    args = ("begin", "trip", *SESSION)
+    code, result, _ = cli(project, *args, "--context", "--lane", "fast", "--ask", "Check a booking")
+    assert code == 0 and result["created_run"] and not result["approval_required"], result
+    notice = result["context"]["handoff"]
+    assert "portable.brief.questions" in notice and "portable.brief.jobs" in notice and "sstack assignment trip" in notice
+    assert "daily" not in json.dumps(result) and "Publish monthly?" not in json.dumps(result)
+    assert "context" not in cli(project, *args)[1]
+    assert cli(project, *args, "--context")[1]["context"]["handoff"] == notice
+    assert record(cli, project)[0] == 0
+    assert "handoff" not in cli(project, *args, "--context")[1]["context"]
+    path.write_text(json.dumps(dict(shared, brief=dict(BRIEF, questions=["New question?"]))))
+    assert cli(project, *args, "--context")[1]["context"]["handoff"] == notice

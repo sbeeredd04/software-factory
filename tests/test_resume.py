@@ -286,3 +286,38 @@ def test_checkpoint_skips_a_checkout_that_switched_after_discovery(project, monk
     assert not outcome["committed"] and "branch" in outcome["error"]
     assert git(project, "rev-parse", "HEAD") == head
     assert git(project, "diff", "--cached", "--name-only") == "draft.txt"
+
+
+def test_resume_observes_the_latest_rerun_without_repeating_a_failure(cli, project, tmp_path):
+    from test_next_step import note
+    from test_stop_continue import HOST, OWNER, SESSION, TICKET, own, setup_committed
+
+    setup_committed(cli, project)
+    own(cli, project, "--lane", "fast")
+    path = tmp_path / "checks.json"
+    path.write_text(json.dumps([{"check": "private-command", "result": "fail"}]))
+    session = ("--session", SESSION)
+    verify = ("run", "advance", TICKET, "verify", *session)
+    verdict = ("run", "verdict", TICKET, *session, "--evidence-file", str(path), "--verdict")
+    assert cli(project, *verify, env=OWNER)[0] == 0
+    assert cli(project, *verdict, "fail", env=OWNER)[0] == 0
+    first = note(cli, project, HOST)
+    assert cli(project, *verify, env=OWNER)[0] == 0
+    assert cli(project, *verdict, "flaky", env=OWNER)[0] == 0
+    later = note(cli, project, HOST)
+    assert "last verdict flaky" in later and "last verdict fail" not in later
+    assert "last verdict fail" in first and f"sstack run show {TICKET}" in first
+    assert "--check" not in first and "private-command" not in first + later
+    assert "sstack run show" not in later and f"factory verify {TICKET}" in later
+    row, = cli(project, "status", "--work", *session, env=OWNER)[1]["runs"]
+    assert row["last_verdict"]["result"] == "flaky" and row["phase"] == "verify"
+
+
+def test_invalid_newer_outcome_never_restores_an_older_failure():
+    from factory_cli import runs, work_status
+
+    first = {"event": "verdict", "detail": {"verdict": "fail"}}
+    for detail in (None, {}, {"verdict": "private note"}, {"verdict": []}):
+        history = [first, {"event": "rerun", "detail": detail}]
+        assert runs.latest_verification({"history": history}) == {}
+        assert work_status._last_verdict({"history": history}) is None

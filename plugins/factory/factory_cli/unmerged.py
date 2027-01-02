@@ -398,7 +398,7 @@ def begin_step(ctx: Context, ticket: str, session: str | None, branch: str | Non
     """The command that begins ticket, or takes its run up again. begin finds the branch itself (begins), unless the
     caller knows it; where another checkout has that one checked out, the command is run there."""
     there = elsewhere(ctx, branch or begins(ctx, ticket)[0])
-    return (f"cd {shlex.quote(there)} && " if there else "") + f"factory begin {ticket} {project.session_arg(session)}"
+    return (f"cd {shlex.quote(there)} && " if there else "") + f"{ctx.prog} begin {ticket} {project.session_arg(session)}"
 
 
 def _within(ctx: Context, commit: str, shas: set[str]) -> set[str]:

@@ -113,3 +113,31 @@ def test_failed_change_does_not_turn_a_skipped_base_into_a_passing_control():
     assert project["result"] == outcome == "fail"
     for text in (project["detail"], detail):
         assert "1 skipped" in text and "passes on the base" not in text
+
+
+def test_resume_notices_a_comparison_that_arrived_after_the_failure(project):
+    command = "grep -q accepted README.md"
+    (project / "README.md").write_text("accepted\n")
+    prepare(project, command)
+    for ticket, text in (("first", "bad"), ("peer", "wrong"), ("control", "accepted too")):
+        started = call(project, "begin", ticket, "--session", "one", "--ask", "Update the example", "--context")
+        assert "improvement" not in started
+        (project / "README.md").write_text(text + "\n")
+        checked = call(project, "verify", ticket, "--session", "one")
+        assert checked["verdict"] == ("pass" if ticket == "control" else "fail")
+        assert "improvement" not in checked
+        call(project, "run", "release", ticket, "--session", "one")
+        git(project, "commit", "-qm", "draft", "README.md")
+        git(project, "switch", "-q", "main")
+
+    resume = ("begin", "first", "--session", "two")
+    assert "improvement" not in call(project, *resume)
+    resumed = call(project, *resume, "--context")
+    assert resumed["phase"] == "build"
+    assert resumed.get("improvement") == {
+        "check": "test", "examples": ["first", "peer"], "comparison": "control",
+        "action": "sstack improve --brief --ticket first --check test",
+    }
+    (project / "README.md").write_text("accepted again\n")
+    assert call(project, "verify", "first", "--session", "two")["verdict"] == "pass"
+    assert "improvement" not in call(project, *resume, "--context")

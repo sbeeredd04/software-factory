@@ -294,7 +294,7 @@ def test_module_check_passes_with_core(tmp_path: Path):
 
 def test_plugin_json_declares_core_dependency():
     doc = json.loads((SHIP / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.1.0-rc.6", ["factory"])
+    assert (doc["name"], doc["version"], doc["dependencies"]) == ("factory-ship", "1.1.0-rc.7", ["factory"])
 
 
 def test_skill_lint_passes():

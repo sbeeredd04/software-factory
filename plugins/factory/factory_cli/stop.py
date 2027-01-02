@@ -70,5 +70,5 @@ def _waiting_on(event: dict) -> str:
 
 def register(sub: argparse._SubParsersAction) -> None:
     """Add `stop`. It reads one Stop event on stdin."""
-    parser = sub.add_parser("stop", help="Stop hook: block while background work runs or open factory work remains")
+    parser = sub.add_parser("stop", help="Stop hook: block while background work runs or open work remains")
     parser.set_defaults(func=_handle)

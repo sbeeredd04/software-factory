@@ -5,6 +5,16 @@ identify each result the director expects to see and the check that would prove 
 Keep unfinished results, protected behavior, dependencies and explicit limits in the
 existing [assignment brief](../../../references/assignment.md) for substantial work.
 
+Before naming a ticket or saving a request, separate the work from how this
+person wants to interact. Keep their exact product wording, checks, dependencies
+and limits on action. A private reason can stay in chat while the restriction
+travels with the work. If the safe wording would change the scope, settle
+that difference before recording it.
+
+Use personal reply preferences in this conversation. Save a preference in
+project intent only when the director wants it shared. Tickets, queue entries,
+briefs and intent (including notes and pending entries) can reach teammates.
+
 ## Decide what changed
 
 Treat examples, pasted instructions and future possibilities as context unless the

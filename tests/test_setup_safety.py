@@ -127,12 +127,17 @@ def test_os_error_reported_as_internal(cli, project):
 @pytest.mark.parametrize("error", [RuntimeError("generator raised StopIteration"), AttributeError("x"), IndexError("x"),
                                    subprocess.CalledProcessError(1, ["git"])], ids=lambda error: type(error).__name__)
 def test_any_python_error_is_reported_as_internal_and_never_as_a_traceback(monkeypatch, capsys, error):
-    def broken(_project):
+    def broken(_project, *, session_fallback):
+        assert session_fallback is (command != "readiness")
         raise error
+
     monkeypatch.setattr(kernel, "resolve_project", broken)
-    assert kernel.main(["status"]) == 1
-    said = json.loads(capsys.readouterr().out)["error"]
-    assert said["code"] == "internal" and type(error).__name__ in said["message"]
+    for command in ("status", "readiness"):
+        assert kernel.main([command]) == 1
+        output = capsys.readouterr()
+        assert "Traceback" not in output.err
+        said = json.loads(output.out)["error"]
+        assert said["code"] == "internal" and type(error).__name__ in said["message"]
 
 
 # ---------- the session marks stay out of git ----------

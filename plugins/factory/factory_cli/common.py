@@ -57,6 +57,7 @@ class Context:
     project: Path
     plugin_root: Path
     home: Path | None = None
+    prog: str = "factory"  # Executable name for displayed commands only.
 
     @property
     def state(self) -> Path:
@@ -234,14 +235,14 @@ def _set_up_above(start: Path) -> Path | None:
     return found(start) or next((found(main / start.relative_to(top)) for main, _branch in worktrees(top)[:1]), None)
 
 
-def resolve_project(explicit: str | None) -> Path:
+def resolve_project(explicit: str | None, *, session_fallback: bool = True) -> Path:
     """--project, else the set-up project the current folder lies in, else the git top level, else the current folder. A hook
     runs in the folder the session works in, as its commands do, so both find the same one. CLAUDE_PROJECT_DIR, which only a
     hook has, counts where the session has left every project: its runs stay protected."""
     if explicit:
         return Path(explicit).resolve()
     here, began = Path.cwd().resolve(), os.environ.get("CLAUDE_PROJECT_DIR")
-    return _set_up_above(here) or (_set_up_above(Path(began).resolve()) if began else None) or above(here)[-1]
+    return _set_up_above(here) or (_set_up_above(Path(began).resolve()) if session_fallback and began else None) or above(here)[-1]
 
 
 def now() -> str:

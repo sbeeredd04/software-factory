@@ -52,7 +52,7 @@ def step(ctx: Context, record: dict) -> str:
 
 def command(ctx: Context, record: dict, session: str | None) -> str:
     verb, _, flag = step(ctx, record).partition(" ")
-    return f"factory {verb} {record['ticket']} {project.session_arg(session)}" + (f" {flag}" if flag else "")
+    return f"{ctx.prog} {verb} {record['ticket']} {project.session_arg(session)}" + (f" {flag}" if flag else "")
 
 
 def advice(ctx: Context, record: dict, session: str) -> str:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import errno
 import importlib
+import os
 import sys
 
 from factory_cli.common import (
@@ -25,7 +26,7 @@ COMMAND_AREAS = {
     "guard": "guard", "context-size": "context", "begin": "begin", "verify": "verify_run",
     "regress": "regress", "seal": "seal", "land": "land", "stop": "stop", "fuel": "fuel",
     "checkpoint": "resume", "remote": "remote", "pr": "pr_tend", "feature": "features",
-    "help": "diagnose", "diagnose": "diagnose", "profile": "profile", "audit": "audit", "principle": "principle_checks",
+    "help": "diagnose", "diagnose": "diagnose", "readiness": "readiness", "profile": "profile", "audit": "audit", "principle": "principle_checks",
     "finding": "findings", "review": "review", "ask": "ask", "authority": "authority",
     "queue": "queue", "preflight": "preflight", "assume": "assume", "assumed": "assume",
     "strike": "strike", "retire": "retire", "autopilot": "autopilot", "improve": "improve",
@@ -55,8 +56,9 @@ class _Parser(argparse.ArgumentParser):
         raise SystemExit(2)
 
 
-def build_parser(areas: tuple[str, ...] = AREA_NAMES) -> argparse.ArgumentParser:
-    parser = _Parser(prog="factory", description="Software Factory kernel CLI")
+def build_parser(areas: tuple[str, ...] = AREA_NAMES, *, prog: str = "factory") -> argparse.ArgumentParser:
+    title = "sstack" if prog == "sstack" else "Software Factory"
+    parser = _Parser(prog=prog, description=f"{title} kernel CLI")
     parser.add_argument("--project", help="project root (default: the set-up project the current folder lies in, else the git top level)")
     sub = parser.add_subparsers(dest="command", parser_class=_Parser)
     for name in areas:
@@ -89,7 +91,7 @@ def _command(argv: list[str]) -> str | None:
     return None
 
 
-def python_gate(argv: list[str]) -> tuple[int, dict | None] | None:
+def python_gate(argv: list[str], *, prog: str = "factory") -> tuple[int, dict | None] | None:
     """(exit code, JSON or None) when Python is older than MIN_PYTHON, else None.
 
     doctor reports a python_version fault; status says so in its line; guard stays
@@ -99,24 +101,24 @@ def python_gate(argv: list[str]) -> tuple[int, dict | None] | None:
     if (major, minor) >= MIN_PYTHON:
         return None
     need = ".".join(str(part) for part in MIN_PYTHON)
-    message = f"Python {major}.{minor} is older than {need}; run the factory CLI with python3 {need} or later"
+    message = f"Python {major}.{minor} is older than {need}; run the {prog} CLI with python3 {need} or later"
     command = _command(argv)
     if command == "doctor":
         fault = {"code": "python_version", "path": sys.executable, "message": message, "repair": False}
         return 0, {"healthy": False, "faults": [fault], "recommendations": []}
     if command == "status":
-        line = f"Factory: {message}."
+        line = f"{'Factory' if prog == 'factory' else prog}: {message}."
         if "--hook" in argv:
             return 0, {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": line}}
         return 0, {"line": line}
     if command == "guard":
-        sys.stderr.write(f"factory guard: {message}; staying silent\n")
+        sys.stderr.write(f"{prog} guard: {message}; staying silent\n")
         return 0, None
     return 1, {"error": {"code": "python_version", "message": message}}
 
 
-def main(argv: list[str]) -> int:
-    gated = python_gate(argv)
+def main(argv: list[str], *, prog: str = "factory") -> int:
+    gated = python_gate(argv, prog=prog)
     if gated is not None:
         if gated[1] is not None:
             sys.stdout.write(dumps(gated[1]))
@@ -125,14 +127,16 @@ def main(argv: list[str]) -> int:
     if place is not None:  # before any command runs, so nothing is half written
         sys.stdout.write(dumps({"error": {"code": "invalid_text", "message": f"argument {place} must be UTF-8 text"}}))
         return 1
-    parser = build_parser(_areas(argv))
+    parser = build_parser(_areas(argv), prog=prog)
     args = parser.parse_args(argv)
     handler = getattr(args, "func", None)
     if handler is None:
         parser.error("a command is required")
     try:
-        project = resolve_project(args.project)
-        ctx = Context(project=project, plugin_root=plugin_root(), home=state_home(project))
+        if args.command == "readiness" and any(key in os.environ for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")):
+            raise FactoryError("project_scope", "Check readiness in the target checkout without Git path overrides.")
+        project = resolve_project(args.project, session_fallback=args.command != "readiness")
+        ctx = Context(project=project, plugin_root=plugin_root(), home=state_home(project), prog=prog)
         result = handler(args, ctx)
         answer = "" if result is None else dumps(result)
     except FactoryError as exc:
