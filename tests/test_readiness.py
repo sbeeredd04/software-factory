@@ -10,7 +10,8 @@ PRIVATE = "private-readiness-canary"
 
 
 def snapshot(root):
-    return {path.relative_to(root): (path.stat().st_mtime_ns, path.read_bytes() if path.is_file() else None)
+    return {path.relative_to(root): (path.lstat().st_mtime_ns,
+                                    path.readlink() if path.is_symlink() else path.read_bytes() if path.is_file() else None)
             for path in root.rglob("*")}
 
 
