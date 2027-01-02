@@ -41,7 +41,13 @@ especially if a project already has a command or skill called sstack.
 | Investigate recurring problems | `/sstack improve` | `$sstack improve` |
 | Deliver a change | `/sstack Build this` with the request | `$sstack Build this` with the request |
 
-These are chat requests. The terminal inspection is `sstack readiness`.
+These are chat requests. The personal installer leaves your shell PATH
+unchanged. To inspect a project from the terminal, run this from its checkout.
+
+```sh
+python3 -I -B "$HOME/.local/share/sstack/entry/plugins/factory/bin/sstack" readiness
+```
+
 The [routing guide](docs/hosts/entry.md) keeps product decisions, tests,
 assignments and authority in their own project. Each new project still
 needs authorized setup for managed delivery. Skip the project skill
