@@ -16,7 +16,8 @@ keep the `software-factory` marketplace and `factory` plugin identifiers.
 repositories. In Claude Code or Cursor try `/sstack Build the invoice preview and preserve CSV order`.
 In Codex start with `$sstack`. Existing plugin and project skill names still work.
 
-To inspect first, ask for **readiness** or run `sstack readiness` in the terminal.
+To inspect first, ask for **readiness**. The [personal install guide](INSTALL.md#one-personal-entry-for-local-projects)
+shows the full terminal command. Short commands such as `sstack readiness` assume the trusted release is on your PATH.
 A healthy installation can still lack project principles or verified regression checks.
 Review the [onboarding requirements](docs/hosts/onboarding.md) and [remaining work](docs/hosts/tasks.md).
 Live editor discovery and enforcement remain unverified.

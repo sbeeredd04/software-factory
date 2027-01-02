@@ -31,7 +31,7 @@ file proves neither host discovery nor that a model followed its instructions.
 | ID | Task | Acceptance condition |
 | --- | --- | --- |
 | D15 | Reconcile candidate principles across multiple documents | Show source, conflicts, duplicates and proposed replacements. Repeating an approved import creates no duplicates. |
-| D16 | Improve verification discovery | Show the commands and scope a recipe change adds or drops. Prove a seeded failure, a passing control and stale behavior after a dependency change. |
+| D16 | Improve verification discovery | Show the commands and scope a recipe change adds or drops. Prove a seeded failure, a passing control and stale behavior after a dependency change. Surface available lint when tests are proven but lint is absent. Do not require lint everywhere. |
 | D17 | Support multi-repository workspaces | Preview ownership, dependency order, local changes, reviewer and deployment boundaries per root. Never propagate approval between repositories. |
 | D18 | Track changes in readiness | Present the relevant differences after an upgrade or correction without storing private prompts or reopening resolved issues. |
 | D19 | Make host capability checks concrete | Separate configured tools, observed tool availability, sandbox guarantees, hook delivery, specialist roles and optional advisor support for each host. |

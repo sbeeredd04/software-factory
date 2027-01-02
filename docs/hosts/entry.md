@@ -21,7 +21,15 @@ commands in the selected workflow. Substitute the actual command for `status`.
 python3 -I -B "$HOME/.local/share/sstack/entry/plugins/factory/bin/sstack" --project "$PROJECT" status
 ```
 
-Use the same executable where a guide says `factory`. Apply the [session,
+Use the same executable where a guide says `factory`. For the shipping
+report, run the helper from the same trusted release with the reviewed
+bundle. Keep the report separate from any decision to deploy.
+
+```sh
+python3 -I -B "$HOME/.local/share/sstack/entry/plugins/factory-ship/bin/factory-ship-report" --input "$BUNDLE"
+```
+
+Apply the [session,
 review and permission rules](runtime.md#preserve-direction) below the
 project-entry resolution step. Use the host's authorized tools and one
 unique session label per worker. Keep unattended mode in effect. If a
