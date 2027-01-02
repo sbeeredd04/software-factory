@@ -379,7 +379,7 @@ def _base_revert_faults(ctx: Context) -> list[dict]:
                    f"a verify base run left {count} changed files reverted; repair restores them", True)]
 
 
-def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
+def diagnose(ctx: Context, modules_root: Path | None = None, *, local_only: bool = False) -> dict:
     """Every fault at once, plus static user-level recommendations."""
     mismatch = []
     try:
@@ -389,7 +389,8 @@ def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
         if exc.code == "profile_conflict" or _readable_installed(ctx) is not None:
             mismatch.append(_fault("profile_conflict", _rel(ctx, project.installed_path(ctx)), exc.message, False))
     drift = [] if portable else _settings_drift(ctx)
-    faults = [*_missing_files(ctx, portable), *_config_faults(ctx), *_trunk_faults(ctx), *_director_faults(ctx),
+    faults = [*_missing_files(ctx, portable), *_config_faults(ctx), *([] if local_only else _trunk_faults(ctx)),
+              *_director_faults(ctx),
               *_override_faults(ctx), *_installed_faults(ctx, portable), *drift, *_pending_faults(ctx),
               *_render_faults(ctx), *_base_revert_faults(ctx), *mismatch]
     faults.extend(_dependency_faults(modules_root or ctx.plugin_root.parent.parent))
@@ -399,7 +400,7 @@ def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
         faults.append(_fault("python_version", sys.executable, message, False))
     if portable:
         return {"healthy": not faults, "faults": faults, "profile": "portable",
-                "recommendations": ["Kernel checks only. Host hooks, permissions and independent review are unverified."]}
+                "recommendations": ["Kernel checks only. Use sstack readiness to review principles, features and verification gaps. Host hooks, permissions and independent review are unverified."]}
     return {"healthy": not faults, "faults": faults, "recommendations": list(RECOMMENDATIONS)}
 
 

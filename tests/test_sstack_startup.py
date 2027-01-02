@@ -39,7 +39,8 @@ def test_sstack_help_gives_a_first_step_before_setup(tmp_path):
     result = launch(tmp_path, "help", CLAUDE_PROJECT_DIR="")
     assert result.returncode == 0 and not result.stderr
     guide = json.loads(result.stdout)
-    assert "sstack diagnose" in guide["first"]
+    assert "sstack readiness" in guide["first"] and "sstack diagnose" in guide["first"]
+    assert guide["personal"] == {"Claude Code": "/sstack", "Codex": "$sstack", "Cursor": "/sstack"}
     assert guide["in_chat"] == {"Claude Code": "/factory:help", "Codex": "$sstack-help", "Cursor": "/sstack-help"}
     assert guide["reference"] == "sstack --help"
     assert not list(tmp_path.iterdir())

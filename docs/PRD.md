@@ -2,9 +2,15 @@
 
 **An adaptive operating system for autonomous software development**
 
-Local review · 1 January 2027 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
+Local review · 2 January 2027 · [Research paper](paper/README.md) · [Architecture](ARCHITECTURE.md) · [Operator guide](../plugins/factory/references/assignment.md)
 
 ## 1. What we are building
+
+**P0 · First use and daily development.** [Requirements](hosts/onboarding.md) ·
+[Delivery tasks and acceptance checks](hosts/tasks.md). One trusted personal entry
+should serve many independent repositories. The first useful answer identifies
+the intended project, the evidence available and what still requires a decision.
+A successful installation alone cannot demonstrate readiness to deliver.
 
 You describe what you want. The agent finds the relevant code and decisions, keeps track of what remains, verifies the change and learns from recurring problems. It interrupts you when your judgment or authorization can change the outcome.
 

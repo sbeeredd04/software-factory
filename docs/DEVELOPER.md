@@ -7,7 +7,15 @@ or resume work in another session. A direct edit with the project's usual tests 
 
 ## Start in chat
 
-Use `$sstack` in Codex, `/sstack` in Cursor or `/factory:start` in Claude Code. After setup, try a read first.
+With the [personal entry](../INSTALL.md#one-personal-entry-for-local-projects), use
+`$sstack` in Codex and `/sstack` in Cursor or Claude Code. The Claude plugin also
+supports `/factory:start`. Try a read before setup.
+
+> $sstack readiness. What already works here and which decisions do you need from me?
+
+Check the selected project, the evidence behind each recommendation and any
+unverified host capability. A setup offer should identify what will change.
+For an existing project, try a status request.
 
 > $sstack What's open in this project? Show any blocked tickets and what they need. Inspect only.
 

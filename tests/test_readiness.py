@@ -41,6 +41,8 @@ def test_healthy_portable_project_still_needs_principles_and_proof(cli, tmp_path
     root = make_repo(tmp_path / "guided", {**PYTHON_PYTEST, "AGENTS.md": PRIVATE, "docs/PRINCIPLES.md": PRIVATE,
                                          "docs/ARCHITECTURE.md": PRIVATE, "FEATURES.md": PRIVATE})
     assert cli(root, "setup", "--portable", "--commit")[0] == 0
+    doctor = cli(root, "doctor")[1]
+    assert doctor["healthy"] and "sstack readiness" in " ".join(doctor["recommendations"])
     report = inspect(root)
     assert report["unreadable"] == []
     assert report["installation"]["healthy"] and report["installation"]["profile"] == "portable"
@@ -74,6 +76,7 @@ def test_counts_keep_private_checks_and_decisions_out_of_the_report(cli, project
     assert report["memory"] == {"active": 2, "decisions": 1, "lessons": 0, "pending": 1}
     assert report["principles"]["registered"] == report["principles"]["advisory"] == 1
     assert report["principles"]["enforced"] == 0
+    assert any("advisory principles" in step for step in report["recommendations"])
     graph = report["features"]
     assert graph["mapped"] == 2 and graph["declared_link_checks"] == 1 and graph["invalid_link_checks"] == 0
     assert graph["behavior"] == "unverified" and graph["reads_without_writer"] == 0
@@ -152,3 +155,68 @@ def test_link_gaps_distinguish_no_edges_from_missing_and_stale_checks(project, c
     counts(2, 1, declared=1)
     change("update", "read", "--test", "touch replaced")
     counts(2, 2, declared=1, invalid=1)
+
+
+def test_project_command_can_hide_personal_routing(project):
+    legacy = project / ".claude/commands/sstack.md"
+    legacy.parent.mkdir(parents=True)
+    legacy.write_text(PRIVATE)
+    report = inspect(project)
+    assert report["harness"]["project_command"]
+    assert any("source" in step for step in report["recommendations"])
+
+
+def test_personal_inspection_never_probes_a_remote(project, cli, tmp_path, monkeypatch):
+    import os
+    import shutil
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    (project / ".factory/overrides.toml").write_text('[run]\ndefault_branch = "gone"\n')
+    git(project, "remote", "add", "origin", str(tmp_path / "never-contact"))
+    guard = tmp_path / "git"
+    guard.write_text(f'#!/bin/sh\ncase " $* " in *" ls-remote "*) touch "{tmp_path}/attempt"; exit 99;; esac\n'
+                     f'exec "{shutil.which("git")}" "$@"\n')
+    guard.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    report = inspect(project)
+    assert not (tmp_path / "attempt").exists()
+    assert report["installation"]["remote_branch"] == "unverified"
+
+
+def test_refuse_redirected_state_before_reading_it(project, tmp_path, cli):
+    other = make_repo(tmp_path / "other", PYTHON_PYTEST)
+    assert cli(other, "setup", "--portable", "--commit")[0] == 0
+    state = project / ".factory"
+    for name in ("", "installed.json", "intent/log.jsonl", "autopilot/sessions.json", "cache/base-revert/manifest.json"):
+        link = state / name
+        link.parent.mkdir(exist_ok=True, parents=True)
+        link.symlink_to(other / ".factory" / name, target_is_directory=not name)
+        before = snapshot(tmp_path)
+        result = launch(project, "readiness", CLAUDE_PROJECT_DIR="")
+        assert result.returncode == 1 and json.loads(result.stdout)["error"]["code"] == "project_scope"
+        assert before == snapshot(tmp_path)
+        link.unlink()
+
+
+def test_readiness_does_not_follow_foreign_git_context(project, tmp_path):
+    for variable in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        result = launch(project, "readiness", **{variable: str(tmp_path / PRIVATE)})
+        assert result.returncode == 1 and json.loads(result.stdout)["error"]["code"] == "project_scope"
+        assert PRIVATE.encode() not in result.stdout
+
+
+def test_isolated_launch_stays_isolated_when_selecting_python(tmp_path):
+    import os
+    import subprocess
+    import sys
+    from conftest import CLI
+
+    interpreter = tmp_path / "selector"
+    interpreter.write_text(f'#!/bin/sh\nunset FACTORY_FAKE_PYTHON\nexec "{sys.executable}" "$@"\n')
+    interpreter.chmod(0o755)
+    (tmp_path / "sitecustomize.py").write_text('open("foreign-site", "w").close()')
+    result = subprocess.run([sys.executable, "-I", "-B", str(CLI.with_name("sstack")), "readiness"],
+                            env={**os.environ, "FACTORY_FAKE_PYTHON": "3.9", "FACTORY_REEXECUTED": "",
+                                 "FACTORY_PYTHON": str(interpreter), "PYTHONPATH": str(tmp_path)},
+                            cwd=tmp_path, capture_output=True)
+    assert result.returncode == 0 and not (tmp_path / "foreign-site").exists()

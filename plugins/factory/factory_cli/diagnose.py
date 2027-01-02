@@ -69,10 +69,12 @@ def register(sub: argparse._SubParsersAction) -> None:
     """Add first-use guidance and project inspection."""
     guide = sub.add_parser("help", help="show where to start in the terminal or in chat")
     guide.set_defaults(func=lambda args, ctx: {
-        "first": "Run sstack diagnose in your project to see setup and suggested checks without running them.",
+        "first": "Run sstack readiness to find gaps, then sstack diagnose for candidate checks. Neither runs project tests.",
         "in_chat": {"Claude Code": "/factory:help", "Codex": "$sstack-help", "Cursor": "/sstack-help"},
+        "personal": {"Claude Code": "/sstack", "Codex": "$sstack", "Cursor": "/sstack"},
+        "readiness": "Use sstack readiness to see project gaps separately from installation health.",
         "reference": "sstack --help",
     })
 
-    parser = sub.add_parser("diagnose", help="read-only JSON of repo facts and factory state; runs nothing")
+    parser = sub.add_parser("diagnose", help="read-only JSON of repo facts and project state. Runs nothing")
     parser.set_defaults(func=lambda args, ctx: diagnose(ctx))

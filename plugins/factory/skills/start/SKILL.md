@@ -16,7 +16,7 @@ allowed-tools: >-
 
 Keep the full ask in conversation. Change `.factory/` only through `factory`. Report denied commands.
 For mixed, long or amended requests read `references/alignment.md` before routing.
-For status alone follow `references/status.md`. For a retro or assessment alone use `factory:improve` with the ask and session ID. Stop after either.
+For setup, readiness, principles, harness questions or a retro see `references/entry.md`. For status alone use `references/status.md`.
 
 **1. Open the run.** Use `${CLAUDE_SESSION_ID}` or mint `factory-<UTC timestamp>` once
 with `date -u +%Y%m%dT%H%M%SZ`. Use the named ID or a slug of up to 40 lowercase letters,

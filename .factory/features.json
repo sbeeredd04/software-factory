@@ -299,12 +299,14 @@
         "plugins/factory/factory-module.json",
         "plugins/factory/factory_cli/modules.py",
         "scripts/host_pack.py",
-        "tests/test_host_pack.py"
+        "tests/test_host_pack.py",
+        "scripts/entry.py",
+        "tests/test_entry.py"
       ],
       "history": [],
       "link_checks": [
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision tests/test_host_pack.py::test_preview_identifies_the_staged_subset_and_remaining_entries tests/test_host_pack.py::test_staged_preview_checks_every_copy_before_resuming tests/test_host_pack.py::test_staged_preview_requires_the_reviewed_starting_release tests/test_host_pack.py::test_staged_preview_detects_competing_host_spellings_even_off_disk tests/test_host_pack.py::test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling tests/test_host_pack.py::test_staged_preview_refuses_changed_inventory_even_after_clean_retirement tests/test_host_pack.py::test_staged_preview_does_not_certify_an_alternate_index tests/test_host_pack.py::test_staged_preview_needs_a_committed_baseline tests/test_host_pack.py::test_staged_preview_protects_local_permissions_on_changed_entries",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision tests/test_host_pack.py::test_preview_identifies_the_staged_subset_and_remaining_entries tests/test_host_pack.py::test_staged_preview_checks_every_copy_before_resuming tests/test_host_pack.py::test_staged_preview_requires_the_reviewed_starting_release tests/test_host_pack.py::test_staged_preview_detects_competing_host_spellings_even_off_disk tests/test_host_pack.py::test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling tests/test_host_pack.py::test_staged_preview_refuses_changed_inventory_even_after_clean_retirement tests/test_host_pack.py::test_staged_preview_does_not_certify_an_alternate_index tests/test_host_pack.py::test_staged_preview_needs_a_committed_baseline tests/test_host_pack.py::test_staged_preview_protects_local_permissions_on_changed_entries tests/test_entry.py",
           "data": "host.skills",
           "writer": "hosts"
         }
@@ -315,10 +317,10 @@
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_list_matches_canonical_skills_and_check_only_reports_missing tests/test_host_pack.py::test_install_only_adds_portable_skills_and_repeat_is_read_only tests/test_host_pack.py::test_upgrade_distinguishes_version_only_changes_without_replacing_local_skills tests/test_host_pack.py::test_local_version_pin_blocks_otherwise_missing_installation",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision tests/test_host_pack.py::test_preview_identifies_the_staged_subset_and_remaining_entries tests/test_host_pack.py::test_staged_preview_checks_every_copy_before_resuming tests/test_host_pack.py::test_staged_preview_requires_the_reviewed_starting_release tests/test_host_pack.py::test_staged_preview_detects_competing_host_spellings_even_off_disk tests/test_host_pack.py::test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling tests/test_host_pack.py::test_staged_preview_refuses_changed_inventory_even_after_clean_retirement tests/test_host_pack.py::test_staged_preview_does_not_certify_an_alternate_index tests/test_host_pack.py::test_staged_preview_needs_a_committed_baseline tests/test_host_pack.py::test_staged_preview_protects_local_permissions_on_changed_entries"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_host_pack.py::test_preview_compares_the_two_releases_and_preserves_local_edits tests/test_host_pack.py::test_preview_tracks_retirements_and_new_collisions_by_previous_inventory tests/test_host_pack.py::test_preview_rejects_ambiguous_baselines_without_disclosing_paths tests/test_host_pack.py::test_preview_rejects_an_alias_of_the_edited_project tests/test_host_pack.py::test_preview_treats_a_second_host_or_extra_file_as_a_collision tests/test_host_pack.py::test_preview_identifies_the_staged_subset_and_remaining_entries tests/test_host_pack.py::test_staged_preview_checks_every_copy_before_resuming tests/test_host_pack.py::test_staged_preview_requires_the_reviewed_starting_release tests/test_host_pack.py::test_staged_preview_detects_competing_host_spellings_even_off_disk tests/test_host_pack.py::test_staged_preview_distinguishes_a_blocked_parent_from_a_sibling tests/test_host_pack.py::test_staged_preview_refuses_changed_inventory_even_after_clean_retirement tests/test_host_pack.py::test_staged_preview_does_not_certify_an_alternate_index tests/test_host_pack.py::test_staged_preview_needs_a_committed_baseline tests/test_host_pack.py::test_staged_preview_protects_local_permissions_on_changed_entries tests/test_entry.py"
       ],
       "title": "Check plugin manifests and install portable skill entries",
-      "updated": "2027-01-02T10:12:56Z",
+      "updated": "2027-01-02T10:34:09Z",
       "writes": [
         "host.skills"
       ]
@@ -354,7 +356,7 @@
           "writer": "intent"
         },
         {
-          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_improvement_proposal.py::test_investigation_priority_matches_the_focused_commands",
+          "command": "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_improvement_proposal.py::test_investigation_priority_matches_the_focused_commands tests/test_improve_skips.py::test_resume_notices_a_comparison_that_arrived_after_the_failure",
           "data": "run.verdict",
           "writer": "verify"
         }
@@ -367,12 +369,12 @@
       "status": "verified",
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve.py::test_followup_uses_evidence_in_the_latest_attempt tests/test_improvement_trial.py::test_named_retention_grid tests/test_priority_comparison.py tests/test_improvement_trial.py::test_equal_gains_can_cover_different_numbers_of_new_requests tests/test_improvement_trial.py::test_metric_direction_is_separate_from_lost_protection",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_improvement_proposal.py::test_investigation_priority_matches_the_focused_commands",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_matching.py tests/test_improve_focus.py tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_improvement_proposal.py::test_investigation_priority_matches_the_focused_commands tests/test_improve_skips.py::test_resume_notices_a_comparison_that_arrived_after_the_failure",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_improvement_proposal.py",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_echo_study.py tests/test_latch_study.py tests/test_warrant_study.py"
       ],
       "title": "Compare failed checks and measure a paired trial",
-      "updated": "2027-01-01T21:35:16Z",
+      "updated": "2027-01-02T10:34:09Z",
       "writes": [
         "intent.log"
       ]
@@ -972,7 +974,9 @@
         "plugins/factory/skills/setup",
         "tests/test_portable_profile.py",
         "tests/test_setup_again.py",
-        "tests/test_diagnose.py"
+        "tests/test_diagnose.py",
+        "plugins/factory/factory_cli/readiness.py",
+        "tests/test_readiness.py"
       ],
       "history": [],
       "link_checks": [
@@ -990,10 +994,11 @@
       "tests": [
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_portable_profile.py::test_portable_setup_repair_resume_and_fresh_checkout",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_setup_again.py::test_verify_names_edits_to_an_existing_setup_file tests/test_setup_again.py::test_setup_advice_distinguishes_new_files_and_discarded_edits",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_diagnose.py::test_diagnose_keeps_the_skip_warning_from_the_recipe"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_diagnose.py::test_diagnose_keeps_the_skip_warning_from_the_recipe",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_readiness.py"
       ],
       "title": "Set up, repair and diagnose project settings",
-      "updated": "2027-01-02T00:54:24Z",
+      "updated": "2027-01-02T10:34:09Z",
       "writes": [
         "installed.json"
       ]
@@ -1189,7 +1194,9 @@
         "tests/test_run_earns.py",
         "tests/test_work_handoff.py",
         "plugins/factory/factory_cli/begin.py",
-        "tests/test_status.py"
+        "tests/test_status.py",
+        "tests/test_second_reader.py",
+        "tests/test_sstack_startup.py"
       ],
       "history": [],
       "link_checks": [
@@ -1277,10 +1284,11 @@
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_focused_views_scan_once_and_recheck_the_next_call tests/test_queue_decisions.py::test_focus_reaches_a_decision_beyond_the_inbox_without_exposing_other_requests tests/test_queue_decisions.py::test_check_the_existing_change_before_rebuilding tests/test_queue_waits.py tests/test_queue_branch.py::test_named_goal_prefers_a_ready_sibling_only_after_a_mixed_assignment tests/test_queue_branch.py::test_named_goal_keeps_queue_and_grants_on_its_branch tests/test_queue_branch.py::test_released_run_cannot_restore_an_older_grant_on_resume tests/test_begin_recovery.py::test_new_worker_cannot_drop_an_existing_branch_and_high_review tests/test_begin_recovery.py::test_pending_checkout_yields_to_ready_work_within_scope tests/test_begin_recovery.py::test_retry_instruction_reflects_the_tickets_required_review tests/test_begin_recovery.py::test_direct_checkout_tracks_the_request_and_allows_acceptance_notes tests/test_work_status.py::test_inventory_uses_one_scan_for_the_selection_and_rows tests/test_work_status.py::test_work_summary_keeps_the_selected_phase_until_the_next_read tests/test_work_status.py::test_session_inventory_points_to_live_work_without_inheriting_it tests/test_work_handoff.py::test_short_handoff_preserves_the_goal_and_unresolved_prerequisites",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_queue_branch.py::test_sibling_selection_shares_one_inventory_but_sees_a_new_claim tests/test_work_status.py::test_inventory_separates_claim_from_scheduling tests/test_claims_host.py::test_the_label_tells_the_workers_of_one_session_apart_and_the_note_names_the_claims_own tests/test_claims_host.py::test_session_start_names_the_id_to_pass_as_session tests/test_worker_discovery.py::test_only_the_focused_host_gets_a_hint_for_eligible_live_work tests/test_work_handoff.py::test_saved_detail_is_per_home_and_current_requests_win tests/test_work_handoff.py::test_profile_requires_an_explicit_compatible_choice tests/test_work_handoff.py::test_profile_rejects_project_files_and_shared_or_redirected_inputs tests/test_work_handoff.py::test_profile_is_never_opened_for_an_override_or_ordinary_status",
         "python3 -B -m pytest -q -p no:cacheprovider tests/test_work_status.py::test_setup_review_is_separate_from_selection tests/test_work_status.py::test_first_start_only_checks_committed_code_for_code_edits tests/test_work_status.py::test_version_mismatch_keeps_the_focused_run_and_job_without_selecting_work tests/test_work_status.py::test_version_mismatch_warns_only_when_a_queue_hold_limits_the_goal tests/test_work_status.py::test_degraded_scope_warns_when_prerequisites_cannot_be_read tests/test_work_status.py::test_unreadable_queue_keeps_the_named_run_and_setup_fault tests/test_work_handoff.py::test_short_handoff_preserves_pending_work_and_setup_faults tests/test_work_handoff.py::test_handoff_does_not_route_to_hook_or_change_ordinary_status",
-        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_work_status.py::test_pass_is_historical_even_when_the_head_still_matches tests/test_plan_draft.py::test_frozen_refactor_reports_the_missing_comparison_through_seal tests/test_work_status.py::test_only_the_latest_kernel_pass_can_prompt_a_comparison_review tests/test_work_status.py::test_return_to_a_pass_recovers_private_test_names_without_verifying_again tests/test_work_status.py::test_changed_test_lookup_yields_to_live_obligations tests/test_run_earns.py::test_a_frozen_command_can_pass_with_the_requested_calculation_unchecked tests/test_work_status.py::test_failed_check_lookup_survives_a_successful_job tests/test_work_status.py::test_failed_check_lookup_keeps_unknown_and_mixed_labels_private"
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_improve_skips.py::test_skipped_retest_and_skipped_control_do_not_establish_recovery tests/test_work_status.py::test_pass_is_historical_even_when_the_head_still_matches tests/test_plan_draft.py::test_frozen_refactor_reports_the_missing_comparison_through_seal tests/test_work_status.py::test_only_the_latest_kernel_pass_can_prompt_a_comparison_review tests/test_work_status.py::test_return_to_a_pass_recovers_private_test_names_without_verifying_again tests/test_work_status.py::test_changed_test_lookup_yields_to_live_obligations tests/test_run_earns.py::test_a_frozen_command_can_pass_with_the_requested_calculation_unchecked tests/test_work_status.py::test_failed_check_lookup_survives_a_successful_job tests/test_work_status.py::test_failed_check_lookup_keeps_unknown_and_mixed_labels_private",
+        "python3 -B -m pytest -q -p no:cacheprovider tests/test_second_reader.py::test_open_choices_are_reviewed_without_a_blanket_wait tests/test_sstack_startup.py::test_sstack_identifies_itself_before_and_after_setup tests/test_status.py::test_the_list_goes_to_the_second_agent_once_the_record_holds_anything tests/test_status.py::test_nobody_answers_in_an_unattended_or_a_print_run"
       ],
       "title": "Inspect ownership, ticket selection and Git visibility",
-      "updated": "2027-01-02T09:15:51Z",
+      "updated": "2027-01-02T10:34:09Z",
       "writes": []
     },
     "unattended": {

@@ -14,10 +14,12 @@ from factory_cli.common import Context, FactoryError, run_git
 def _installation(ctx):
     if project.read_installed(ctx) is None:
         return {"installed": False, "healthy": False, "profile": None, "faults": []}
-    result = setup.diagnose(ctx)
+    result = setup.diagnose(ctx, local_only=True)
     return {"installed": True, "healthy": result["healthy"], "profile": result.get("profile", "claude"),
             "faults": sorted({f["code"] for f in result["faults"]}),
-            "pending_setup_files": len(setup_commit.waiting(ctx))}
+            "remote_branch": "unverified",
+            "setup_record_committed": bool(run_git(ctx.project, "ls-tree", "HEAD", "--", setup_commit.INSTALLED))
+            if setup_commit.has_commit(ctx) else False}
 
 
 def _inventory(ctx):
@@ -81,6 +83,7 @@ def _harness(ctx):
     return {"claude_project_settings": info["settings"]["present"],
             "settings_problem": bool(info["settings"]["problem"]),
             "claude_checks_without_allow_rule": len(permissions["check_commands_not_allowed"]),
+            "project_command": (ctx.project / ".claude/commands/sstack.md").is_file(),
             "project_skills": {d: (ctx.project / d / "skills/sstack/SKILL.md").is_file()
                                for d in (".agents", ".claude", ".cursor")},
             "reviewer": "unverified", "hooks": "unverified", "permissions": "unverified"}
@@ -94,8 +97,11 @@ def _recommend(report):
         yield "Offer project setup. Explain the files and local commit before any change."
     elif install.get("healthy") is False:
         yield "Inspect sstack doctor and resolve the installation faults before delivery."
-    elif install.get("pending_setup_files"):
+    elif install.get("setup_record_committed") is False:
         yield "Review pending setup files separately from the product change."
+    harness = report["harness"]
+    if harness.get("project_command") or any(harness.get("project_skills", {}).values()):
+        yield "Check which sstack source the host selected. Preserve existing project entries."
     if report["unreadable"]:
         yield "Inspect the unreadable sections before relying on their evidence."
     if report["principles"].get("registered") == 0:
@@ -105,6 +111,8 @@ def _recommend(report):
             yield "Identify any unstated behavior the change must preserve before recording principles."
     elif report["principles"].get("unproven") or report["principles"].get("coverage_gaps"):
         yield "Review principle checks with missing evidence before depending on enforcement."
+    elif report["principles"].get("advisory"):
+        yield "Identify advisory principles with testable conditions. Keep judgment calls advisory."
     checks = report["verification"]
     if checks.get("tests") == 0 or checks.get("recipe") in ("missing", "unproven", "broken") or checks.get("stale"):
         yield "Inspect sstack diagnose and plan project checks. Obtain approval before proving or recording a recipe."
@@ -131,6 +139,12 @@ def inspect(ctx: Context) -> dict:
     if not inside:
         return {"schema": 1, "repository": "outside", "recommendations": [
             "Select the intended Git checkout before setup. Keep the request available."]}
+    paths = ("installed.json", "features.json", "overrides.toml", "authority.toml", "intent", "intent/log.jsonl",
+             "intent/INTENT.md", "profile", profile.RECIPE, principle_checks.CHECKS, "cache", "cache/base-revert",
+             "cache/base-revert/manifest.json", "autopilot", "autopilot/sessions.json")
+    for root in {ctx.state, ctx.local_state}:
+        if root.is_symlink() or any((root / name).is_symlink() for name in paths):
+            raise FactoryError("project_scope", "Resolve linked project state before assessing this checkout.")
     report = {"schema": 1, "repository": "committed" if setup_commit.has_commit(ctx) else "unborn",
               "linked": ctx.lane, "unreadable": []}
     for key, reader in (("installation", _installation), ("project", _inventory), ("principles", _principles),
@@ -148,7 +162,11 @@ def inspect(ctx: Context) -> dict:
 
 
 def _command(args, ctx):
-    # Suppress optional Git index refreshes during inspection.
+    # No remote, lazy object fetch, or filesystem monitor during local inspection.
+    os.environ["GIT_ALLOW_PROTOCOL"] = ""
+    count = int(os.environ.get("GIT_CONFIG_COUNT", 0))
+    os.environ.update({"GIT_CONFIG_COUNT": str(count + 1), f"GIT_CONFIG_KEY_{count}": "core.fsmonitor",
+                       f"GIT_CONFIG_VALUE_{count}": "false"})
     os.environ["GIT_OPTIONAL_LOCKS"] = "0"
     os.environ["GIT_NO_LAZY_FETCH"] = "1"
     return inspect(ctx)

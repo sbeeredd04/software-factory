@@ -170,3 +170,22 @@ def test_personal_remove_never_rewrites_a_locally_edited_receipt(home):
     before = snapshot(home)
     assert "receipt" in invoke(home, "remove", ok=False)["conflicts"]
     assert snapshot(home) == before
+
+
+def test_one_runtime_inspects_separate_projects_without_project_entries(home, monkeypatch):
+    import os
+
+    invoke(home, "install")
+    monkeypatch.setenv("PATH", os.environ["PATH"] + os.pathsep + os.defpath)
+    runtime = home / LINK / "plugins/factory/bin/sstack"
+    assert runtime.resolve() == (REPO / "plugins/factory/bin/sstack").resolve()
+    for name in ("alpha", "beta"):
+        root = home.parent / name
+        root.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        if name == "alpha":
+            (root / "PRINCIPLES.md").write_text("Local notes")
+        before = snapshot(root)
+        data = json.loads(subprocess.check_output([sys.executable, "-I", "-B", runtime, "readiness"], cwd=root))
+        assert data["project"]["principle_sources"] == (["PRINCIPLES.md"] if name == "alpha" else [])
+        assert snapshot(root) == before

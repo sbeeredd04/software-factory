@@ -40,7 +40,8 @@ def launch(entry):
         target = newer_python()
         if target:
             os.environ[REEXEC_FLAG] = "1"
-            os.execv(target, [target, os.path.abspath(entry)] + sys.argv[1:])
+            flags = (["-I"] if sys.flags.isolated else []) + (["-B"] if sys.dont_write_bytecode else [])
+            os.execv(target, [target, *flags, os.path.abspath(entry), *sys.argv[1:]])
 
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
     from factory_cli.cli import main

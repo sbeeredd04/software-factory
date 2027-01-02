@@ -30,6 +30,15 @@ After a pass, a map change can also invalidate the result. The
 A stale response from `feature evidence TICKET` keeps `checks` empty.
 Only a current result can support a coverage claim.
 
+## Open a project from a personal entry
+
+Follow `hosts` from [the installer](scripts/entry.py) to the
+[one personal skill](docs/hosts/personal/SKILL.md). The [installer checks](tests/test_entry.py)
+cover collisions, equivalent entries, interrupted writes and removal.
+Follow `setup` to [readiness](plugins/factory/factory_cli/readiness.py)
+and [project inspection checks](tests/test_readiness.py). The graph distinguishes
+declared relationships from valid check assignments and observed behavior.
+
 ## Upgrade portable skills
 
 Follow `hosts` through the [portable installer](scripts/host_pack.py).

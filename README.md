@@ -12,14 +12,14 @@ keep the `software-factory` marketplace and `factory` plugin identifiers.
 
 [Make your first change](docs/DEVELOPER.md) · [Find affected features](FEATURES.md) · [Choose a host](docs/hosts/README.md) · [Install locally](INSTALL.md) · [Compare all 16 skills](docs/hosts/README.md#all-16-skills)
 
-New to a project? Run `sstack help` for a short guide or `sstack --help` for the command list.
-To inspect setup and find test commands without running them, use `sstack diagnose`.
-In chat, start with `/factory:help` in Claude Code, `$sstack-help` in Codex or `/sstack-help` in Cursor.
+[Install one personal entry](INSTALL.md#one-personal-entry-for-local-projects) for local
+repositories. In Claude Code or Cursor try `/sstack Build the invoice preview and preserve CSV order`.
+In Codex start with `$sstack`. Existing plugin and project skill names still work.
 
-Use `/factory:start` in Claude Code. For local Codex and Cursor trials, the portable
-adapter exposes `$sstack` or `/sstack` respectively. It shares the kernel and leaves
-host settings alone. Native discovery, hook enforcement and unattended operation
-remain unverified for those hosts.
+To inspect first, ask for **readiness** or run `sstack readiness` in the terminal.
+A healthy installation can still lack project principles or verified regression checks.
+Review the [onboarding requirements](docs/hosts/onboarding.md) and [remaining work](docs/hosts/tasks.md).
+Live editor discovery and enforcement remain unverified.
 
 The [first review edition](docs/paper/README.md) asks when a developer's decision prevents rework and how to keep it effective in later releases. A [small experiment](docs/paper/research/composition.py) shows how two
 changes can pass their own checks and together cancel a confirmed booking.
@@ -77,10 +77,10 @@ changed.
 
 ## What it does
 
-- **It says your request back.** In a project you have set up, every session with a person starts with one instruction:
-  before the first edit, list the choices the request leaves open, each with the agent's pick, and wait. With nothing open
-  it builds at once. You need no command for this.
-- **It tries to decide as you would.** Before it writes that list it reads everything you have settled in the project. Once
+- **It asks about consequential choices.** The agent reviews open choices against earlier
+  decisions. It can settle reversible details within scope. When an answer matters, it
+  pauses the dependent change and continues work the answer cannot affect.
+- **It tries to decide as you would.** Before choosing, it reads the project record. Once
   that is anything at all, a second agent, which has made none of the picks, writes the other way beside each one and decides
   it again from your record. It runs on Claude Opus, whatever your session runs on, and took 41 seconds in the median of 82
   looks, 83 for the longer lists of larger requests. With `/factory:start` each line also says what it rests on, entries of your

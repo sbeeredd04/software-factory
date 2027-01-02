@@ -3,6 +3,59 @@
 Choose one installation path. The [host catalog](docs/hosts/README.md) lists all skills,
 role requirements and feature limits. Keep host configuration under the developer's control.
 
+## One personal entry for local projects
+
+Use a trusted, pinned checkout outside the projects you develop in. Keep it
+at a stable location with no other installer running. This path requires
+local skill discovery, Git, Python 3.11+ and a filesystem that supports
+directory symlinks. From the trusted release directory inspect the plan.
+
+```sh
+python3 -I -B scripts/entry.py plan
+```
+
+If the planned changes match your intent, install and check the entries.
+
+```sh
+python3 -I -B scripts/entry.py install
+python3 -I -B scripts/entry.py check
+```
+
+The two copies of [one skill](docs/hosts/personal/SKILL.md) use
+[Claude Code personal skills](https://code.claude.com/docs/en/skills)
+under `~/.claude/skills/sstack` and the personal skills directory shared by
+[Codex](https://learn.chatgpt.com/docs/build-skills) and
+[Cursor](https://cursor.com/docs/context/skills) under `~/.agents/skills/sstack`.
+The link at `~/.local/share/sstack/entry` points to the trusted checkout.
+The adjacent `entry.json` records creation ownership. Host settings, project
+files and permissions stay unchanged. The file check cannot verify what
+an editor loaded. Use a fresh local session and confirm the selected source,
+especially if a project already has a command or skill called sstack.
+
+| Intent | Claude Code and Cursor | Codex |
+| --- | --- | --- |
+| Assess a repository | `/sstack readiness` | `$sstack readiness` |
+| Onboard it | `/sstack setup` | `$sstack setup` |
+| Review existing rules | `/sstack principles` | `$sstack principles` |
+| Review host capabilities | `/sstack harness` | `$sstack harness` |
+| Investigate recurring problems | `/sstack improve` | `$sstack improve` |
+| Deliver a change | `/sstack Build this` with the request | `$sstack Build this` with the request |
+
+These are chat requests. The terminal inspection is `sstack readiness`.
+The [routing guide](docs/hosts/entry.md) keeps product decisions, tests,
+assignments and authority in their own project. Each new project still
+needs authorized setup for managed delivery. Skip the project skill
+installer below when using this personal route.
+
+For removal run `python3 -I -B scripts/entry.py remove` from the original
+checkout. Unchanged borrowed entries stay in place. A conflict, modified
+file or missing owned file needs review. Preserve the original checkout
+and resolve differences privately. For an upgrade, keep both releases,
+remove the old entry with its original installer, then review the new
+plan. Reverse those steps to roll back. Never switch a live checkout
+under an active assignment. Personal installation does not upgrade any
+project's kernel record or [tracked skills](docs/hosts/upgrade.md).
+
 ## Codex and Cursor portable installation
 
 Use a trusted copy of this review release outside the consumer Git repository.
