@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import errno
 import importlib
+import os
 import sys
 
 from factory_cli.common import (
@@ -25,7 +26,7 @@ COMMAND_AREAS = {
     "guard": "guard", "context-size": "context", "begin": "begin", "verify": "verify_run",
     "regress": "regress", "seal": "seal", "land": "land", "stop": "stop", "fuel": "fuel",
     "checkpoint": "resume", "remote": "remote", "pr": "pr_tend", "feature": "features",
-    "help": "diagnose", "diagnose": "diagnose", "profile": "profile", "audit": "audit", "principle": "principle_checks",
+    "help": "diagnose", "diagnose": "diagnose", "readiness": "readiness", "profile": "profile", "audit": "audit", "principle": "principle_checks",
     "finding": "findings", "review": "review", "ask": "ask", "authority": "authority",
     "queue": "queue", "preflight": "preflight", "assume": "assume", "assumed": "assume",
     "strike": "strike", "retire": "retire", "autopilot": "autopilot", "improve": "improve",
@@ -131,7 +132,9 @@ def main(argv: list[str]) -> int:
     if handler is None:
         parser.error("a command is required")
     try:
-        project = resolve_project(args.project)
+        if args.command == "readiness" and any(key in os.environ for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")):
+            raise FactoryError("project_scope", "Check readiness in the target checkout without Git path overrides.")
+        project = resolve_project(args.project, session_fallback=args.command != "readiness")
         ctx = Context(project=project, plugin_root=plugin_root(), home=state_home(project))
         result = handler(args, ctx)
         answer = "" if result is None else dumps(result)
