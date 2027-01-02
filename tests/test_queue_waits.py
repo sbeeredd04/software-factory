@@ -14,7 +14,7 @@ from test_queue_revision import ok
 
 def test_follow_a_queued_prerequisite_without_repeating_a_private_question(project, cli):
     for i in range(5):
-        ticket(project, f"aa{i}", f"Other {i}", "Private alternatives.", "labels: [decision]\n")
+        ticket(project, f"aa-private-{i}", f"Other {i}", "Private alternatives.", "labels: [decision]\n")
     source = ticket(project, "policy", "Tax category", "Pick weekend treatment.", "id: tax\nlabels: [product-call]\n")
     ticket(project, "receipt", "Receipts", "Print a receipt.", "after: [tax]\n")
     ticket(project, "free", "Hours", "Show opening hours.")
@@ -34,7 +34,7 @@ def test_follow_a_queued_prerequisite_without_repeating_a_private_question(proje
         assert hint in work["action"] and hint in choice["reason"] and hint in result["error"]["message"]
         assert "begin receipt --session editor --lane high" in result["error"]["message"]
         text = str([work, choice, result])
-        assert all(secret not in text for secret in ("weekend", "Tax category", "aa0", "Other", "Yes or no"))
+        assert all(secret not in text for secret in ("weekend", "Tax category", "aa-private-", "Other", "Yes or no"))
         assert ("queue show --ticket tax" in text) == (hint == "queue show --ticket tax")
 
     check("queue show --ticket tax")
