@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 from factory_cli import (
-    audit_harness, authority, config, facts, feature_link, feature_select, features, intent,
+    audit_harness, authority, config, facts, feature_index, feature_select, features, intent,
     principle_checks, profile, project, setup, setup_commit,
 )
 from factory_cli.common import Context, FactoryError, run_git
@@ -45,9 +45,10 @@ def _principles(ctx):
 def _graph(ctx):
     data = features.load(ctx) or {}
     gaps = feature_select.coverage_gaps(data, data)
-    links = feature_link.declarations(data)
-    return {"mapped": len(data), "declared_link_checks": len(links),
-            "invalid_link_checks": sum(not row["valid"] for row in links),
+    links = feature_index._graph(data, detail=False)
+    return {"mapped": len(data), "declared_links": links["declared_links"], "unassigned_links": links["unassigned"],
+            "declared_link_checks": links["assigned_checks"] + links["stale_checks"],
+            "invalid_link_checks": links["stale_checks"],
             **{k: len(gaps[k]) for k in ("unmapped", "without_tests", "reads_without_writer")},
             "behavior": "unverified"}
 
@@ -110,7 +111,7 @@ def _recommend(report):
     graph = report["features"]
     if graph.get("mapped") == 0:
         yield "Start the map with the requested behavior, its dependencies and a regression check."
-    elif any(graph.get(k) for k in ("unmapped", "without_tests", "invalid_link_checks", "reads_without_writer")):
+    elif any(graph.get(k) for k in ("unmapped", "without_tests", "unassigned_links", "invalid_link_checks", "reads_without_writer")):
         yield "Inspect affected feature gaps before relying on the map."
     if report["memory"].get("pending"):
         yield "Review pending decisions relevant to the request. Only settled decisions are binding."

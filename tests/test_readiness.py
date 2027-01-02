@@ -126,3 +126,29 @@ def test_corrupt_map_does_not_hide_other_evidence(project, cli):
     report = inspect(project)
     assert report["features"] == {"status": "unknown"} and report["unreadable"] == ["features"]
     assert report["installation"]["healthy"] and report["verification"]["recipe"] == "missing"
+
+
+def test_link_gaps_distinguish_no_edges_from_missing_and_stale_checks(project, cli):
+    def change(*args):
+        code, report, _ = cli(project, "feature", *args)
+        assert code == 0, report
+
+    def counts(total, unassigned, declared=0, invalid=0):
+        report = inspect(project)
+        graph = report["features"]
+        assert (graph["declared_links"], graph["unassigned_links"]) == (total, unassigned)
+        assert (graph["declared_link_checks"], graph["invalid_link_checks"]) == (declared, invalid)
+        assert graph["behavior"] == "unverified"
+        assert any("feature gaps" in step for step in report["recommendations"]) == bool(unassigned or invalid)
+
+    command = "touch " + PRIVATE
+    change("add", "send", "--title", "Send", "--writes", "orders/item", "--test", command)
+    counts(0, 0)
+    change("add", "read", "--title", "Read", "--reads", "orders/*", "--reads", "orders/item", "--test", command)
+    counts(1, 1)
+    change("link", "send", "read", "--data", "orders/item", "--test", command)
+    counts(1, 0, declared=1)
+    change("add", "retry", "--title", "Retry", "--writes", "orders/item", "--test", command)
+    counts(2, 1, declared=1)
+    change("update", "read", "--test", "touch replaced")
+    counts(2, 2, declared=1, invalid=1)
