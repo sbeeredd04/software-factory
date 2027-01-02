@@ -1,4 +1,4 @@
-"""A high-lane claimant can stage examples before asking for a plan decision."""
+"""Claimants can stage first examples while planning, before build or approval."""
 
 import pytest
 
@@ -93,3 +93,118 @@ def test_plan_request_needs_the_actual_frozen_draft(cli, planning, tmp_path):
     saved.rename(lock)
     ok(cli(planning, "freeze", TICKET, "--undo"))
     assert propose(cli, planning)[1]["error"]["code"] == "unfrozen_examples"
+
+
+def test_imported_feature_can_freeze_its_first_examples_on_the_full_plan(cli, project, tmp_path):
+    from conftest import git
+    from test_queue import ticket
+
+    ticket(project, TICKET, "Greeting", "Add a hello greeting.", "kind: feature\n")
+    git(project, "add", "backlog")
+    git(project, "commit", "-qm", "Share a feature")
+    ok(cli(project, "setup", "--portable", "--commit"))
+    ok(cli(project, "queue", "sync"))
+    original = (project / FOLDER / "ticket.md").read_bytes()
+    opened = ok(cli(project, "begin", TICKET, "--session", SESSION))
+    assert (opened["phase"], opened["lane"], opened["approval_required"]) == ("plan", "full", False)
+    refused(cli, project, session="other")
+    code, data = draft(cli, project)
+    assert code == 0 and not data["frozen"], data
+    assert (project / FOLDER / "ticket.md").read_bytes() == original
+    assert not (tmp_path / "ran").exists()
+    assert ok(cli(project, "run", "show", TICKET))["phase"] == "plan"
+    refused(cli, project)
+    locked = ok(cli(project, "freeze", TICKET, "--before-build"))
+    assert locked["baseline"]["base_sha"] == opened["base_sha"]
+    assert locked["fails_today"]["examples/accept-hello.py"]
+    assert ok(cli(project, "verify-lock", TICKET))["ok"]
+    ok(advance(cli, project, "build", "--detail", "Write the requested greeting."))
+    (project / "greeting.txt").write_text("hello")
+    verdict = ok(cli(project, "verify", TICKET, "--session", SESSION))
+    assert verdict["verdict"] == "pass"
+    assert any(e["check"].endswith("/accept-hello.py") and e["result"] == "pass" for e in verdict["evidence"])
+
+
+@pytest.mark.parametrize("prior", ["build", "budget", "clarification"])
+def test_resuming_a_full_plan_preserves_only_the_first_draft_window(cli, project, prior):
+    ok(cli(project, "setup", "--portable", "--commit"))
+    assert ok(begin(cli, project, ask="Add a greeting."))["lane"] == "full"
+    if prior == "build":
+        ok(advance(cli, project, "build"))
+    ok(advance(cli, project, "parked", "--question", "Which greeting?"))
+    extra = ("--max-attempts", "5") if prior == "budget" else ()
+    ok(advance(cli, project, "ground", "--answer", "Hello", *extra))
+    ok(advance(cli, project, "plan"))
+    if prior != "clarification":
+        refused(cli, project)
+        return
+    assert draft(cli, project)[0] == 0
+    ok(advance(cli, project, "build"))
+    before = state(project)
+    assert cli(project, "verify", TICKET, "--session", SESSION)[1]["error"]["code"] == "unfrozen_examples"
+    assert state(project) == before
+
+
+def test_raising_a_full_plan_preserves_the_draft_window_and_requires_approval(cli, project):
+    ok(cli(project, "setup", "--portable", "--commit"))
+    assert ok(begin(cli, project, ask="Add a greeting."))["lane"] == "full"
+    ok(cli(project, "run", "raise-tier", TICKET, "high", "--session", SESSION))
+    assert draft(cli, project)[0] == 0
+    assert propose(cli, project)[1]["error"]["code"] == "unfrozen_examples"
+    ok(cli(project, "freeze", TICKET, "--before-build"))
+    assert advance(cli, project, "build", "--detail", PLAN)[1]["error"]["code"] == "approval_required"
+
+
+@pytest.mark.parametrize("rate", [3, 4])
+def test_frozen_refactor_reports_the_missing_comparison_through_seal(cli, project, rate):
+    import json
+
+    from conftest import git
+    from test_queue import ticket
+
+    ticket(project, TICKET, "Rate", "Name the constant and preserve both invoices.", "kind: refactor\n")
+    source = project / "invoice.py"
+    source.write_text("def total(n):\n    return n * 3\n")
+    git(project, "add", "backlog", "invoice.py")
+    git(project, "commit", "-qm", "Set invoice rate")
+    ok(cli(project, "setup", "--portable", "--commit"))
+    ok(cli(project, "queue", "sync"))
+    ok(cli(project, "begin", TICKET, "--session", SESSION))
+    case = """# run: python3 -m unittest check_pair
+# at: check_pair.py
+import unittest
+import invoice
+
+class Quantity(unittest.TestCase):
+    @unittest.skipIf(hasattr(invoice, 'RATE'), 'optional table unavailable')
+    def test_pair(self):
+        self.assertEqual(invoice.total(2), 6)
+"""
+    files = {"NO_REJECT.md": "No refused input.", "accept-pair.py": case,
+             "accept-zero.py": "# run: python3 -c 'import invoice; assert invoice.total(0) == 0'\n"}
+    assert draft(cli, project, json.dumps(files))[0] == 0
+    ok(cli(project, "freeze", TICKET, "--before-build"))
+    ok(advance(cli, project, "build", "--detail", "Name the rate."))
+    source.write_text(f"RATE = {rate}\n\ndef total(n):\n    return n * RATE\n")
+    git(project, "add", "invoice.py")
+    git(project, "commit", "-qm", "Name the rate")
+    verdict = ok(cli(project, "verify", TICKET, "--session", SESSION))
+    assert verdict["verdict"] == "pass" and verdict["phase"] == "integrate"
+    assert "1 frozen example" in verdict["brief"]
+    assert verdict["unconfirmed_examples"] == [f"{FOLDER}/examples/accept-pair.py"]
+    assert "check_pair" not in verdict["brief"]
+    status = ("status", "--work", "--ticket", TICKET, "--session")
+    before = state(project)
+    view = ok(cli(project, *status, SESSION))
+    assert view["runs"][0]["last_verdict"]["unconfirmed_examples"] == 1
+    assert "1 frozen example" in view["action"] and "Recheck the patch" in view["action"]
+    lookup = f"sstack run show {TICKET} --check same-behaviour"
+    assert lookup in view["action"] and lookup not in ok(cli(project, *status, "other"))["action"]
+    assert all(text not in json.dumps(view) for text in ("check_pair", "accept-pair.py", "invoice.total(0)"))
+    scoped = ok(cli(project, "run", "show", TICKET, "--check", "same-behaviour"))
+    assert scoped["events"][-1]["unconfirmed_examples"] == verdict["unconfirmed_examples"]
+    assert "check_pair" not in json.dumps(scoped)
+    assert state(project) == before
+    summary = ok(cli(project, "seal", TICKET, "--session", SESSION))["report"]["summary"]
+    assert "1 frozen example" in summary and "nobody notices a difference" not in summary
+    assert "check_pair" not in summary and "invoice.total(0)" not in summary

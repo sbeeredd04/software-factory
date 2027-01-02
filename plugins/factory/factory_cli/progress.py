@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -65,12 +66,14 @@ def _path(ctx: Context, ticket: str) -> Path:
 
 
 def observations(ctx: Context, record: dict) -> list[dict]:
-    """The most recent worker reports for one ticket. Data only, including proposed next actions."""
+    """The retained worker reports for one ticket, in order. Proposed next actions are data only."""
     path = _path(ctx, record["ticket"])
-    if not path.exists():
+    try:
+        info = path.stat()
+    except FileNotFoundError:
         return []
     try:
-        if not path.is_file() or path.stat().st_size > LIMIT * 8192:
+        if not stat.S_ISREG(info.st_mode) or info.st_size > LIMIT * 8192:
             raise ValueError
         data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
         if (not isinstance(data, dict) or set(data) != {"schema", "ticket", "notes"}
@@ -101,8 +104,15 @@ def _failures(history: list) -> bool:
         items = detail.get("evidence")
         if not isinstance(items, list):
             return False
-        failed = {item["check"] for item in items if isinstance(item, dict)
-                  and item.get("result") in ("fail", "error") and isinstance(item.get("check"), str) and item["check"]}
+        failed = set()
+        for item in items:
+            if not isinstance(item, dict) or item.get("result") not in ("fail", "error"):
+                continue
+            # A feature can have several commands under the same check name.
+            label, command = item.get("check"), item.get("command", "")
+            if not isinstance(label, str) or not label or not isinstance(command, str):
+                return False
+            failed.add((label, command))
         if not failed:
             return False
         if previous is not None:
@@ -174,7 +184,11 @@ def record(ctx: Context, ticket: str, session: str, data: dict) -> dict:
         notes = observations(ctx, run)
         if notes and all(notes[-1][k] == value for k, value in note.items()):
             return {**_summary(run, notes), "recorded": False}
-        notes = [*notes, {**note, "at": now()}][-LIMIT:]
+        notes.append({**note, "at": now()})
+        if len(notes) > LIMIT:
+            # Deferrals must not displace the on-task pair used by the stall check.
+            pair = [i for i, n in enumerate(notes) if n["outcome"] != "deferred"][-2:]
+            del notes[next(i for i in range(len(notes)) if i not in pair)]
         write_json(_path(ctx, ticket), {"schema": 1, "ticket": ticket, "notes": notes})
         return {**_summary(run, notes), "recorded": True}
 
@@ -187,12 +201,17 @@ def _command(args: argparse.Namespace, ctx: Context) -> dict:
     run = runs._require(ctx, tickets.validate_id(args.ticket))
     if run.get("ticket") != args.ticket:
         raise FactoryError("corrupt_state", "The run record names a different ticket.")
-    return summary(run, ctx)
+    advice, notes = snapshot(run, ctx)
+    if args.history:
+        advice["history"] = notes
+    return advice
 
 
 def register(sub: argparse._SubParsersAction) -> None:
     parser = sub.add_parser("progress", help="inspect advisory signals or record a worker observation")
     parser.add_argument("ticket", metavar="ID")
-    parser.add_argument("--record", action="store_true", help="read one observation from standard input as JSON")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--record", action="store_true", help="read one observation from standard input as JSON")
+    mode.add_argument("--history", action="store_true", help="include retained local observations, oldest first")
     parser.add_argument("--session", metavar="S", help="live claim owner, required to record")
     parser.set_defaults(func=_command)

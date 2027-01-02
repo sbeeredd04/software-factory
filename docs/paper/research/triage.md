@@ -43,9 +43,9 @@ These measurements describe seven overlapping snapshots of one synthetic project
 
 Run the [driver](triage.py) from the repository root with Python and Git. It creates a temporary repository, submits synthetic check results through the actual run lifecycle and verifies each opened record against the full list. The [tests](../../../tests/test_triage_study.py) replay the driver, compare its output byte for byte with the [recorded results](triage.json) and check the predictions independently of the [report implementation](../../../plugins/factory/factory_cli/improve.py).
 
-The table preserves the original measurements. Passing verdicts now include `binding.checks`. For the default replay, the driver checks that its JSON encoding reproduces the emitted run bytes exactly. It then removes only that field from a copy of each passing verdict and counts the re-encoded bytes for `run list` and `run show`. Record comparisons still use the complete output. Both improvement reports use the emitted bytes directly. Use `--current` to measure all four costs with today's record format.
+The table preserves the original measurements. The default replay checks the complete JSON encoding against the emitted bytes. On a copy it verifies and removes two additions to the record format before counting bytes. The first is `binding.checks` on passing verdicts. The second is `numbered_from`, which must point to the first verdict in these histories. The driver compares the complete records and uses both improvement reports as emitted. Use `--current` to measure all four costs with today's record format.
 
-In a separate replay with check bindings, the seven-ticket list used **23,045 bytes** and the brief plus cited records used **16,042 bytes**. Both report sizes and every classification matched the original study at all seven checkpoints.
+With check bindings alone, the seven-ticket list used **23,045 bytes** and the brief plus cited records used **16,042 bytes**. Adding stable decision numbers raised these to **23,227 bytes** and **16,152 bytes**, respectively. Both report sizes and every classification matched the original study at all seven checkpoints.
 
 ```sh
 python3 -B docs/paper/research/triage.py | diff -u docs/paper/research/triage.json -

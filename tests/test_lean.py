@@ -465,6 +465,26 @@ def results(data: dict, check: str) -> list[str]:
     return [item["result"] for item in data["evidence"] if item["check"] == check]
 
 
+def test_verify_keeps_recipe_proof_with_its_command(cli, tmp_path):
+    from dynrepos import PYTHON_PYTEST, make_repo
+
+    project = make_repo(tmp_path / "checks", {**PYTHON_PYTEST, "app.py": "VALUE = 1\n"})
+    command = "python3 -m pytest -q"
+    added = command + " -x"
+    code, proof, _ = cli(project, "profile", "prove", "--test", command)
+    assert code == 0 and proof["recipe"]["commands"][0]["break"]["seen_failing"], proof
+    assert cli(project, "setup")[0] == 0
+    assert cli(project, "config", "set-checks", "--test", command, "--test", added)[0] == 0
+    assert cli(project, "setup", "--commit")[0] == 0
+    assert begin(cli, project)[0] == 0
+
+    missing = verify_change(cli, project, "VALUE = 2\n", add_test=False)
+    assert missing["verdict"] == "fail" and results(missing, "discriminate") == ["fail"]
+    fixed = verify_change(cli, project, "VALUE = 2\n")
+    assert fixed["verdict"] == "pass" and fixed["unproven_checks"] == [added], fixed
+    assert "Advisory" in fixed["brief"] and added in fixed["brief"]
+
+
 def test_configured_suite_red_on_the_base_is_inconclusive(cli, project):
     checked_project(cli, project, RUNNER, {"tests/test_legacy.py": RED_TEST})
     data = verify_change(cli, project, "VALUE = 2\nOTHER = 1\n", whole=True)

@@ -294,7 +294,7 @@ def test_a_corrected_strike_finds_its_rule_under_another_number(cli, project: Pa
 
 def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
     """The pass before the strike saw the old decision. Verify runs again even when the patch is the same, and the text for the
-    director then shows the struck line under its number with what holds instead."""
+    director then shows the struck line under its number with the replacement recorded then."""
     decided(cli, project, ONE, TWO, seal=False)
     verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
     assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
@@ -303,7 +303,7 @@ def test_seal_waits_for_a_pass_after_the_strike(cli, project: Path):
     assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
     code, data, _ = cli(project, "seal", "t1", "--session", "h1", env=HOST)
     assert code == 0, data
-    struck = f"1. {ONE} (struck; what holds instead: {RULE})"
+    struck = f"1. {ONE} (struck in favor of “{RULE}” at the time)"
     assert data["report"]["say"].split("\n")[2:4] == [struck, f"2. {TWO}"]
     assert f"Assumed: {struck}; 2. {TWO}." in data["report"]["summary"]
 
@@ -326,6 +326,36 @@ def test_a_line_struck_while_verify_runs_waits_for_the_next_one(cli, project: Pa
     assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
 
 
+def test_correction_during_verify_keeps_the_obligation_without_quoting_the_retired_rule(cli, project: Path):
+    decided(cli, project, ONE, seal=False)
+    with (project / "test_value.py").open("a", encoding="utf-8") as test:
+        test.write("""
+import json, subprocess, sys
+command = [sys.executable, %r]
+event = subprocess.run(command + ["strike", "t1", "1", "--session", "d"], input=%r, text=True,
+                       capture_output=True, check=True)
+subprocess.run(command + ["intent", "append", "--type", "decision", "--text", "Fold case",
+                          "--supersedes", json.loads(event.stdout)["entry"]], check=True)
+""" % (str(CLI), RULE))
+    git(project, "commit", "-qam", "test: correct while checks run")
+    data = cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]
+    assert data["verdict"] == "pass", data
+    code, blocked, _ = cli(project, "run", "advance", "t1", "report", "--session", "h1", env=HOST)
+    assert code == 1 and blocked["error"]["code"] == "struck_line"
+    for message in (data["brief"], blocked["error"]["message"]):
+        assert "factory intent show" in message and "factory verify t1" in message
+        assert RULE not in message and "Fold case" not in message
+
+
+def test_a_missing_rule_kind_cannot_authorize_an_old_instruction(monkeypatch):
+    from factory_cli import assume, intent
+
+    record = {"ticket": "t1", "history": [{"event": assume.STRUCK, "detail": {"text": ONE, "instead": RULE}}]}
+    monkeypatch.setattr(intent, "read_entries", lambda _: [{"id": "I1", "text": RULE}])
+    warning = assume.waiting(object(), record)
+    assert RULE not in warning and "factory intent show" in warning and "verify t1" in warning
+
+
 def test_a_verify_begun_again_after_the_strike_answers_for_it(cli, project: Path):
     """A verify that was stopped leaves the run in phase verify; the strike comes before the next one, which sees it."""
     decided(cli, project, ONE, seal=False)
@@ -346,7 +376,62 @@ def test_a_struck_limit_keeps_its_number_when_the_rework_takes_it_out(cli, proje
     assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
     assert cli(project, *limits, stdin="No empty file (value.txt)", env=HOST)[0] == 0
     said = cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["report"]["say"].split("\n")
-    assert said[3:5] == ["2. At most 50 rows (value.txt) (struck; what holds instead: No cap on rows)", "3. No empty file (value.txt)"]
+    assert said[3:5] == ["2. At most 50 rows (value.txt) (struck in favor of “No cap on rows” at the time)", "3. No empty file (value.txt)"]
+
+
+def test_a_missing_list_cannot_redirect_a_correction_to_another_limit(cli, project: Path):
+    decided(cli, project, seal=False)
+    verify = ("verify", "t1", "--session", "h1")
+    assume = ("assume", "t1", "--session", "h1")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, *assume, "--limits", stdin="Row cap\nNo blank lines", env=HOST)[0] == 0
+    shown = cli(project, "assumed")[1]["runs"][0]["limits"]
+    assert [(line["n"], line["text"]) for line in shown] == [(1, "Row cap"), (2, "No blank lines")]
+    first = strike(project, 2, "Allow blank lines")[1]
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    before = record(project, "t1")
+    assert strike(project, 1, "No row cap")[1]["error"]["code"] == "no_such_line"
+    assert record(project, "t1") == before
+    assert cli(project, *assume, "--text", ONE, env=HOST)[0] == 0
+    assert cli(project, *assume, "--instead", "3", "--text", TWO, env=HOST)[0] == 0
+    report = cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["report"]
+    assert report["limits_missing"] and not report["limits"]
+    assert "Assumptions (3) · Limits (2)" in report["say"]
+    assert "**2.** No blank lines (struck" in report["say"] and f"**3.** {TWO}" in report["say"]
+    assert strike(project, 1, "No row cap")[1]["error"]["code"] == "no_such_line"
+    assert not (project / ".factory" / "tickets" / "t1-fix-1").exists()
+    second = strike(project, 2, "Count blank lines")[1]
+    assert second["supersedes"] == [first["entry"]] and second["follow_up"] == "t1-fix-1"
+    assert "It decided: No blank lines. The rule is: Count blank lines." in ticket_text(project, "t1-fix-1")
+    assert strike(project, 3)[1]["struck"] == TWO
+
+
+def test_sparse_numbers_preserve_the_upgrade_layout_and_survive_markdown():
+    from factory_cli import assume, say
+
+    history = [{"event": "limits", "detail": {"limits": ["C"]}},
+               {"event": "limits", "detail": {"limits": ["A", "B", "C"]}},
+               {"event": "verdict"},  # arrived while strike recorded the rule
+               {"event": "struck", "detail": {"text": "C", "instead": RULE}},
+               {"event": "verdict"}, {"event": "limits", "detail": {"limits": ["A", "D"]}}]
+    lines = assume.lines({"history": history, "numbered_from": 2})
+    assert [(line["n"], line["text"]) for line in lines] == [(1, "A"), (3, "C"), (4, "D")]
+    assert say._heading(lines).startswith("Limits (1, 3, 4)")
+    body = assume.paragraphs({"history": history, "numbered_from": 2})
+    assert "- **1.** A" in body and "- **4.** D" in body
+    assert any(line.startswith("- **3.** C (struck") for line in body)
+    history.append({"event": "struck", "detail": {"text": "D", "instead": RULE}})
+    history.append({"event": "verdict"})
+    assert [(line["n"], line["text"]) for line in assume.lines({"history": history, "numbered_from": 2})] == [(3, "C"), (4, "D")]
+
+
+def test_a_report_from_before_numbered_strikes_keeps_its_displayed_number():
+    from factory_cli import assume
+
+    history = [{"event": "limits", "detail": {"limits": ["A", "B"]}},
+               {"event": "struck", "detail": {"text": "B", "instead": RULE}},
+               {"event": "verdict"}, {"event": "report"}]
+    assert [(line["n"], line["text"]) for line in assume.lines({"history": history})] == [(1, "B")]
 
 
 def test_a_lane_does_not_land_before_that_pass_either(cli, project: Path):
@@ -399,8 +484,30 @@ def test_a_line_struck_on_work_that_is_merged_already_goes_to_a_follow_up(cli, p
     assert (code, data["follow_up"], data["next_step"]) == (0, "t1-fix-1", "factory begin t1-fix-1 --session h1"), data
     code, sealed, _ = cli(project, "seal", "t1", "--session", "h1", env=HOST)
     assert (code, sealed.get("phase")) == (0, "done"), sealed
-    assert f"1. {ONE} (struck; what holds instead: {RULE})" in sealed["report"]["say"]
+    assert f"1. {ONE} (struck in favor of “{RULE}” at the time)" in sealed["report"]["say"]
     assert reworked(cli, project, data["next_step"])["branch"] == "factory/t1-fix-1"
+
+
+def test_a_replaced_ruling_allows_only_the_receipt_of_an_already_merged_lane(cli, project: Path):
+    integration(cli, project)
+    lane = start(cli, project, "t1", "grep -qx new value.txt")
+    assert cli(lane, "assume", "t1", "--session", "t1", "--text", ONE)[0] == 0
+    entry = strike(lane, 1)[1]["entry"]
+    finish(cli, lane, "t1", {"value.txt": "new\n"})
+    git(project, "branch", "-m", "prior")
+    git(project, "switch", "-qc", "dev", "factory/t1")
+    tip = git(project, "rev-parse", "HEAD")
+    assert cli(project, "intent", "append", "--type", "decision", "--supersedes", entry, "--text", "Fold case")[0] == 0
+    resumed = cli(lane, "begin", "t1", "--session", "t1", "--context")[1]
+    assert "follow-up" in resumed["next_step"] and "factory verify" not in resumed["next_step"]
+    for where in (project, lane):
+        reason = cli(where, "next", "--ticket", "t1", "--session", "t1")[1]["reason"]
+        assert "factory land t1" in reason and "follow-up" in reason and "factory verify" not in reason
+    assert cli(lane, "run", "advance", "t1", "report", "--session", "t1")[1]["error"]["code"] == "struck_line"
+    code, result = land(cli, lane, "t1")
+    assert code == 0 and result["landed"] and result["phase"] == "done", result
+    assert git(project, "rev-parse", "HEAD") == tip
+    assert strike(lane, 1, "Fold case")[1]["follow_up"] == "t1-fix-1"
 
 
 def test_a_pass_that_no_commit_holds_yet_is_not_merged_work(cli, project: Path):
@@ -443,6 +550,23 @@ def test_an_open_run_takes_the_line_back_itself(cli, project: Path):
     assert (code, data["follow_up"]) == (0, None)
     assert "factory verify t1 --session h1" in data["next_step"]
     assert not (project / ".factory" / "tickets" / "t1-fix-1").exists()
+
+
+def test_a_superseded_strike_still_needs_verify_but_no_longer_directs_the_edit(cli, project: Path):
+    decided(cli, project, ONE, TWO, seal=False)
+    assert cli(project, "verify", "t1", "--session", "h1", "--timeout", "30", env=HOST)[1]["verdict"] == "pass"
+    old = strike(project, 1)[1]["entry"]
+    other = "Keep spaces between words"
+    assert strike(project, 2, other)[0] == 0
+    append = ("intent", "append", "--type", "decision", "--supersedes", old, "--text", "Match regardless of case")
+    assert cli(project, *append, "--pending")[0] == 0
+    assert RULE in cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]
+    assert cli(project, "intent", "append", "--type", "note", "--text", RULE)[0] == 0
+    assert cli(project, *append)[0] == 0
+    reason = cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]
+    assert RULE not in reason and other in reason and "factory intent show" in reason
+    assert "factory verify t1 --session h1" in reason
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
 
 
 @pytest.mark.parametrize("held", [True, False], ids=["still claimed", "released"])
@@ -499,3 +623,319 @@ def test_assumed_counts_what_the_director_took_back_by_what_it_rested_on(cli, pr
     data = cli(project, "assumed")[1]
     assert data["tally"] == {"on_entries": {"lines": 1, "struck": 0}, "guesses": {"lines": 2, "struck": 1},
                              "unmarked": {"lines": 1, "struck": 0}, "limits": {"lines": 1, "struck": 0}}, data
+
+
+def test_a_rule_replaced_while_verifying_an_earlier_strike_needs_a_fresh_pass(cli, project: Path):
+    decided(cli, project, ONE, seal=False)
+    old = strike(project, 1)[1]["entry"]
+    check = project / "test_value.py"
+    original = check.read_text(encoding="utf-8")
+    check.write_text(original + """
+import subprocess, sys
+subprocess.run([sys.executable, %r, "intent", "append", "--type", "decision", "--text", "Fold case",
+                "--supersedes", %r], check=True)
+""" % (str(CLI), old), encoding="utf-8")
+    git(project, "commit", "-qam", "test: replace the rule during verification")
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    data = cli(project, *verify, env=HOST)[1]
+    assert data["verdict"] == "pass", data
+    reason = cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]
+    status = cli(project, "status", "--work", "--session", "h1", "--ticket", "t1", env=HOST)[1]
+    assert status["selection"]["ticket"] == "t1"
+    assert not status["runs"][0].get("merge_authority_pending")
+    assert "intent show" in status["action"] and "verify" in status["action"]
+    assert RULE not in status["action"]
+    for message in (data["brief"], reason):
+        assert "factory intent show" in message and "factory verify t1" in message
+        assert "factory seal" not in message and RULE not in message
+    for command in (("seal", "t1"), ("run", "advance", "t1", "report")):
+        code, blocked, _ = cli(project, *command, "--session", "h1", env=HOST)
+        assert code == 1 and blocked["error"]["code"] == "struck_line"
+    check.write_text(original, encoding="utf-8")
+    git(project, "commit", "-qam", "test: replay the original check")
+    again = cli(project, *verify, env=HOST)[1]
+    assert again["verdict"] == "pass" and "distinguishes" in again["brief"]
+    assert "distinguishes" in cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]
+
+
+def test_only_a_live_successor_of_the_struck_rule_reopens_an_unchanged_pass(cli, project: Path):
+    decided(cli, project, ONE, seal=False)
+    old = strike(project, 1)[1]["entry"]
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    append = ("intent", "append", "--type", "decision", "--text")
+    replacement = ("Fold case", "--supersedes", old)
+    for change in (("Keep spaces between words",), (*replacement, "--pending")):
+        assert cli(project, *append, *change)[0] == 0
+        assert cli(project, *verify, env=HOST)[1]["error"]["code"] == "wrong_phase"
+    status = ("status", "--work", "--session", "h1", "--ticket", "t1")
+    assert "intent show" not in cli(project, *status, env=HOST)[1]["action"]
+    current = cli(project, *append, *replacement)[1]["id"]
+    assert "intent show" in cli(project, *status, env=HOST)[1]["action"]
+    code, again, _ = cli(project, *verify, env=HOST)
+    assert code == 0 and again["verdict"] == "pass", again
+    assert cli(project, *append, "Fold ASCII case only", "--supersedes", current)[0] == 0
+    blocked = cli(project, "run", "advance", "t1", "report", "--session", "h1", env=HOST)[1]
+    assert blocked["error"]["code"] == "struck_line"
+
+
+def test_a_second_copy_of_the_old_words_cannot_resolve_a_conflict(monkeypatch):
+    from factory_cli import assume, intent
+
+    entries = [{"id": n, "type": "decision", "text": RULE} for n in ("I1", "I2")]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    history = [{"event": assume.STRUCK, "detail": {"text": ONE, "instead": RULE}}]
+    run = {"ticket": "t1", "history": history}
+    ctx = object()
+    history.append({"event": "advanced", "phase": "verify", "detail": assume.verification_basis(ctx, run)})
+    history.append({"event": "verdict", "detail": {"verdict": "pass"}})
+    assert not assume.waiting(ctx, run)
+    entries.append({"id": "I3", "type": "decision", "text": "Fold case", "supersedes": ["I1"]})
+    advice = assume.waiting(ctx, run)
+    assert "factory intent show" in advice and RULE not in advice
+
+
+def test_correction_travels_when_an_intermediate_branch_lacks_the_old_id(monkeypatch):
+    from factory_cli import assume, intent
+
+    def rule(number, words, supersedes=()):
+        return {"id": f"I{number}", "type": "decision", "text": words, "supersedes": list(supersedes)}
+
+    original = rule(1, RULE)
+    second = rule(2, "Fold case", ["I1"])
+    entries = [original, second]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    history = [{"event": assume.STRUCK, "detail": {"text": ONE, "instead": RULE}}]
+    run, ctx = {"ticket": "t1", "history": history}, object()
+    before = assume.verification_basis(ctx, run)
+    entries[:] = intent._moved([original], entries, [])
+    assert entries[0]["id"] == "I1" and not entries[0]["supersedes"]
+    carried = assume.verification_basis(ctx, run)
+    assert carried == before
+    history.append({"event": "advanced", "phase": "verify", "detail": carried})
+    history.append({"event": "verdict", "detail": {"verdict": "pass"}})
+    entries.append({**rule(2, "Fold accents too", ["I1"]), "status": "pending"})
+    assert not assume.unheld(run, ctx)
+    entries.append(rule(3, "Fold punctuation", ["I1"]))
+    assert assume.unheld(run, ctx)
+
+
+def test_both_active_replacements_of_the_same_correction_need_review(monkeypatch):
+    from factory_cli import assume, intent
+
+    entries = [{"id": "I1", "type": "decision", "text": RULE},
+               {"id": "I2", "type": "decision", "text": "Fold case", "supersedes": ["I1"]}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    run = {"history": [{"event": assume.STRUCK, "detail": {"text": ONE, "instead": RULE}}]}
+    ctx = object()
+    before = assume.verification_basis(ctx, run)
+    entries.append({"id": "I3", "type": "decision", "text": "Fold accents", "supersedes": ["I1"]})
+    assert assume.verification_basis(ctx, run) != before
+
+
+@pytest.mark.parametrize("status, kind", [("pending", "decision"), ("active", "note"), ("active", "")])
+def test_a_carried_proposal_or_unconfirmed_target_cannot_reopen_a_pass(monkeypatch, status, kind):
+    from factory_cli import assume, intent
+
+    entries = [{"id": "I1", "type": "decision", "text": RULE}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    run = {"history": [{"event": assume.STRUCK, "detail": {"text": ONE, "instead": RULE}}]}
+    ctx = object()
+    before = assume.verification_basis(ctx, run)
+    target = {"status": status, "type": kind, "text": RULE}
+    entries.append({"id": "I2", "type": "decision", "text": "Fold case", "replacement_targets": [target]})
+    assert assume.verification_basis(ctx, run) == before
+
+
+def test_note_does_not_promote_a_duplicate_after_a_pass(cli, project):
+    decided(cli, project, ONE, seal=False)
+    first = strike(project, 1)[1]["entry"]
+    assert cli(project, "intent", "append", "--type", "decision", "--text", RULE)[0] == 0
+    assert cli(project, "verify", "t1", "--session", "h1", env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, "intent", "append", "--type", "note", "--supersedes", first, "--text", "Revisit")[0] == 0
+    view = cli(project, "assignment", "t1", "--session", "h1", env=HOST)[1]
+    assert view["execution"] == "owned" and "correction_review" not in view["run"]
+    blocked = cli(project, "run", "advance", "t1", "report", "--session", "h1", env=HOST)[1]["error"]
+    assert blocked["code"] == "struck_line"
+    assert "intent show" in blocked["message"] and RULE not in blocked["message"]
+
+
+def test_reverting_a_verified_replacement_is_a_new_ruling(cli, project):
+    decided(cli, project, ONE, seal=False)
+    first = strike(project, 1)[1]["entry"]
+    verify = ("verify", "t1", "--session", "h1")
+    append = ("intent", "append", "--type", "decision", "--text")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    second = cli(project, *append, "Fold case", "--supersedes", first)[1]["id"]
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    third = cli(project, *append, RULE, "--supersedes", second)[1]["id"]
+    view = cli(project, "assignment", "t1", "--session", "h1", env=HOST)[1]
+    assert view["run"]["correction_review"]["rulings"] == [{"id": third, "type": "decision", "text": RULE}]
+    blocked = cli(project, "run", "advance", "t1", "report", "--session", "h1", env=HOST)[1]["error"]
+    assert blocked["code"] == "struck_line"
+    assert "factory verify t1" in blocked["message"] and "commit" not in blocked["message"]
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert "correction_review" not in cli(project, "assignment", "t1", "--session", "h1", env=HOST)[1]["run"]
+
+
+@pytest.mark.parametrize("action", ["supersede", "strike", "propose", "independent", "verified"])
+def test_an_independent_start_leaves_a_reopened_correction_on_its_branch(cli, project, action):
+    decided(cli, project, ONE, seal=False)
+    old = strike(project, 1)[1]["entry"]
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    original = git(project, "rev-parse", "HEAD")
+    base = git(project, "rev-parse", "dev")
+    assert original != base
+    if action == "strike":
+        assert strike(project, 1, "Fold case")[0] == 0
+    else:
+        extra = ["--supersedes", old] if action != "independent" else []
+        if action == "propose":
+            extra.append("--pending")
+        assert cli(project, "intent", "append", "--type", "decision", "--text", "Fold case", *extra)[0] == 0
+        if action == "verified":
+            assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    assert cli(project, "run", "release", "t1", "--session", "h1", env=HOST)[0] == 0
+    work = fast_lane(cli, project, "t2")
+    open_change = action in ("strike", "supersede")
+    assert work["base_sha"] == git(project, "rev-parse", "HEAD") == (base if open_change else original)
+    assert bool(work.get("builds_on")) is not open_change
+    assert git(project, "rev-parse", "factory/t1") == original
+
+
+@pytest.mark.parametrize("after_strike", [True, False], ids=["after-rework", "before-first-strike"])
+def test_revised_limits_cannot_redirect_a_number_read_in_assumed(cli, project: Path, after_strike: bool):
+    decided(cli, project, seal=False)
+    verify = ("verify", "t1", "--session", "h1")
+    limits = ("assume", "t1", "--session", "h1", "--limits")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    if after_strike:
+        assert cli(project, *limits, stdin="Row cap", env=HOST)[0] == 0
+        assert strike(project, 1, "Allow unlimited rows")[1]["struck"] == "Row cap"
+        assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+
+    first = "No blank lines" if after_strike else "Row cap\nNo blank lines"
+    assert cli(project, *limits, stdin=first, env=HOST)[0] == 0
+    shown = cli(project, "assumed")[1]["runs"][0]["limits"]
+    assert [(line["n"], line["text"]) for line in shown] == [(1, "Row cap"), (2, "No blank lines")]
+
+    revised = "ASCII only" if after_strike else "ASCII only\nNo blank lines"
+    assert cli(project, *limits, stdin=revised, env=HOST)[0] == 0
+    before = record(project, "t1")
+    active = cli(project, "intent", "show")[1]["active"]
+    number, rule = (2, "Keep blank lines") if after_strike else (1, "Allow unlimited rows")
+    code, result = strike(project, number, rule)
+    assert code == 1 and result["error"]["code"] == "no_such_line", result
+    assert record(project, "t1") == before
+    assert cli(project, "intent", "show")[1]["active"] == active
+
+    current = cli(project, "assumed")[1]["runs"][0]["limits"]
+    kept = (1, "Row cap") if after_strike else (2, "No blank lines")
+    assert sorted((line["n"], line["text"]) for line in current) == [kept, (3, "ASCII only")]
+    code, result = strike(project, 3, "Allow Unicode")
+    assert code == 0 and result["struck"] == "ASCII only", result
+
+
+def test_ticket_answer_replaced_after_verification(cli, project):
+    decided(cli, project, seal=False)
+    append = ("intent", "append", "--type", "decision", "--source", "prompt", "--text")
+    primary = cli(project, *append, "t1: Display the posted total")[1]["id"]
+    other = cli(project, *append, "t10: Use a blue banner")[1]["id"]
+    verify = ("verify", "t1", "--session", "h1", "--timeout", "30")
+    assert cli(project, *verify, env=HOST)[1]["verdict"] == "pass"
+    for change in (("t10: Use a black banner", "--supersedes", other),
+                   ("t1: Display the adjusted total", "--supersedes", primary, "--pending")):
+        assert cli(project, *append, *change)[0] == 0
+        assert cli(project, "feature", "evidence", "t1", env=HOST)[1]["state"] == "current"
+    assert cli(project, *append, "Use the adjusted total", "--supersedes", primary)[0] == 0
+    assert cli(project, "feature", "evidence", "t1", env=HOST)[1]["state"] == "stale"
+    reason = cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]
+    assert "intent show" in reason and "adjusted total" not in reason and "seal" not in reason
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["error"]["code"] == "struck_line"
+    again = cli(project, *verify, env=HOST)[1]
+    assert again["verdict"] == "pass" and "distinguishes" in again["brief"]
+    resumed = cli(project, "begin", "t1", "--session", "h1", "--context", env=HOST)[1]
+    assert "distinguishes" in resumed["next_step"] and "seal" not in resumed["next_step"]
+
+    reason = cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]
+    assert "intent show" in reason and "seal" not in reason
+    assert "intent show" in cli(project, "feature", "evidence", "t1", env=HOST)[1]["decision_review"]
+    assert "intent show" in cli(project, "status", "--work", "--session", "h1", env=HOST)[1]["action"]
+
+
+@pytest.mark.parametrize("variant", ["legacy", "settled", "renumbered", "carried", "pending", "other"])
+def test_only_an_observed_answer_replacement_reopens_the_pass(monkeypatch, variant):
+    from factory_cli import assume, intent
+
+    old = {"id": "I1", "source": "developer", "type": "decision", "text": "t1: Show net weight"}
+    other = {**old, "id": "I2", "text": "t10: Show the count"}
+    change = {**old, "id": "I3", "text": "Show gross weight", "supersedes": ["I1"]}
+    entries = [old, other]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    ctx = object()
+    history = []
+    run = {"ticket": "t1", "history": history}
+    if variant == "settled":
+        entries.append(change)
+    basis = {} if variant == "legacy" else assume.verification_basis(ctx, run)
+    assert "weight" not in str(basis)
+    history.append({"event": "advanced", "phase": "verify", "detail": basis})
+    history.append({"event": "verdict", "detail": {"verdict": "pass"}})
+    if variant == "carried":
+        entries[:] = intent._moved([old], [old, change], [other])
+    elif variant == "renumbered":
+        entries[:] = [other, *intent._moved([], [old, change], [other])]
+    elif variant == "pending":
+        entries.append({**change, "status": "pending"})
+    elif variant == "other":
+        entries.append({**change, "supersedes": ["I2"]})
+    elif variant == "legacy":
+        entries.append(change)
+    if variant in ("carried", "renumbered"):
+        assert "intent show" in assume.waiting(ctx, run)
+        assert [r["text"] for r in assume.replacement_rulings(ctx, run)] == ["Show gross weight"]
+    else:
+        assert not assume.waiting(ctx, run)
+        assert not assume.review_hint(run)
+
+
+@pytest.mark.parametrize("kind,source", [("preference", "prompt"), ("principle", "developer"), ("decision", "event")])
+def test_same_words_without_owner_authority_are_not_the_answer(monkeypatch, kind, source):
+    from factory_cli import assume, intent
+
+    first = {"id": "I1", "source": "developer", "type": "decision", "text": "t1: Show net weight"}
+    entries = [first, {**first, "id": "I2", "type": kind, "source": source}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    ctx = object()
+    history = []
+    run = {"ticket": "t1", "history": history}
+    history.append({"event": "advanced", "phase": "verify", "detail": assume.verification_basis(ctx, run)})
+    history.append({"event": "verdict", "detail": {"verdict": "pass"}})
+    entries.append({"id": "I3", "type": kind, "text": "Unrelated change", "supersedes": ["I2"]})
+    assert not assume.waiting(ctx, run)
+    assert not assume.replacement_rulings(ctx, run)
+
+
+def test_repeated_checks_preserve_the_answer_review_until_the_patch_changes(monkeypatch):
+    from factory_cli import assume, intent
+
+    entries = [{"id": "I1", "source": "developer", "type": "decision", "text": "t1: Show net weight"}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    ctx = object()
+    history = []
+    run = {"ticket": "t1", "history": history}
+
+    def passed(tree):
+        history.append({"event": "advanced", "phase": "verify", "detail": assume.verification_basis(ctx, run)})
+        detail = {"verdict": "pass", "binding": {"tree": tree, "lock": "unchanged", "checks": {}}}
+        history.append({"event": "verdict", "detail": detail})
+
+    passed("original")
+    entries.append({"id": "I2", "type": "decision", "text": "Use gross weight", "supersedes": ["I1"]})
+    for _ in range(2):
+        passed("original")
+        assert assume.repeated_answer_check(run)
+        assert "intent show" in assume.review_hint(run)
+    passed("updated")
+    assert not assume.repeated_answer_check(run)

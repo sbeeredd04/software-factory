@@ -26,7 +26,9 @@ That exception grants no plan approval.
 
 ## 3. Claim
 
-Use `factory run claim <id> --session <session>` on the run's branch. For a pending plan
+For an answered ordinary fast build question already on its branch, see
+[the short reply path](../../start/references/route.md#a-run-that-already-exists). Otherwise
+use `factory run claim <id> --session <session>` on the run's branch. For a pending plan
 on a different branch, follow the run's checkout guidance and use
 `factory begin <id> --session <session>` there to claim and switch in one step.
 On takeover check for half-done work and say so once. On `claimed_by_other` leave the
@@ -44,7 +46,7 @@ Read `.factory/tickets/<id>/ticket.md`, list its `examples/`, `factory ticket sh
 `factory focus --session <session>`, or the handed-off ID when there is no broader goal.
 If it names a different ticket or reports a blocker, preserve any work, release the claim
 and select by loop step 6 with the original scope. Without a prior freeze,
-continue to step 5 for fast work or a high plan still settling scope before
+continue to step 5 for fast work or an initial full or high plan before
 its first approval request (`plan.md` step 5). Otherwise `factory verify-lock <id>` `ok: true`
 confirms the frozen examples. No ticket folder: report,
 hand back to factory:start. Otherwise unapproved: `factory run advance <id> intake --session
@@ -71,12 +73,19 @@ changes or contradicts the ticket is an intent mismatch: escalate (`escalate.md`
     Omit both `--answer` and `--max-attempts`. Keep the approval on the run alone.
     For a fast resume use `factory begin <id> --session <session>`. Otherwise
     ground again from step 1, then follow `plan.md` step 5. Merge authority stays separate.
+  - For a reply limited to specific commits, compare both live branch tips first.
+    Leave the question open if either differs. Carry an exact local pair through
+    [sealing](integrate.md#limited-local-approval).
   - For a settled ordinary question or explicit rescope, use
     `factory run advance <id> ground --session <session> --answer '<decision>'`.
     Only for a spent budget retried, add `--max-attempts <N>` (the director's
-    number, else `factory config get run.max_attempts`). Record changes to scope,
-    principles or ticket meaning with `factory intent append --type decision
-    --source developer` and `factory intent render`. Ground again from step 1.
+    number, else `factory config get run.max_attempts`). Record changes to this ticket's
+    scope or meaning with `factory intent append --type decision --ticket <id>
+    --source developer`. For a correction, add `--supersedes <entry-id>` for the
+    decision it replaces. Omit `--ticket` for project-wide principles and rules.
+    Run `factory intent render`. For unchanged fast work,
+    resume with `factory begin <id> --session <session> --context` and verify
+    the existing work. Otherwise ground again from step 1.
     Request approval afresh for a revised high-tier plan or a legacy answer.
   - Rejected: `factory run advance <id> closed --session <session> --detail "<reason>"` (no
     `--answer`), report.

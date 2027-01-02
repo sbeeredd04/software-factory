@@ -7,9 +7,10 @@ pass (assume), whether the pass covers the tree (binding), who may merge (waits)
 
 from __future__ import annotations
 
-import shlex
+import subprocess
+from collections.abc import Callable
 
-from factory_cli import assume, authority, binding, claims, ending, land_approve, runs, unmerged
+from factory_cli import assume, authority, binding, claims, ending, land_approve, project, runs, setup_commit, unmerged
 from factory_cli.common import Context, FactoryError
 
 
@@ -18,20 +19,37 @@ def parks(record: dict) -> bool:
     return record["phase"] != "verify" and "parked" in runs.TRANSITIONS.get(record["phase"], ())
 
 
-def waits(ctx: Context, record: dict) -> bool:
+def waits(ctx: Context, record: dict, *, branches: Callable[[Context], setup_commit.Branches] | None = None) -> bool:
     """Verified, and the merge is the director's: no command of a session takes the run on. A struck line does."""
-    if not authority.merge_ready(record) or assume.unheld(record):
+    if not authority.merge_ready(record) or assume.unheld(record, ctx):
         return False
     try:
-        return not land_approve.cleared(ctx, record, unmerged.into(ctx)[0])
+        tips = (branches or setup_commit.branches)(ctx)
+        return not land_approve.cleared(ctx, record, tips)
     except FactoryError:
         return True  # an unreadable authority.toml clears nothing
 
 
-def name(ctx: Context, record: dict, session: str | None, me: str | None) -> str:
-    """The --session value for this run, as a shell reads it: the name me claimed it under, else session."""
-    known = claims.label(claims.read_lock(runs.runs_dir(ctx), record["ticket"]), me) or session
-    return shlex.quote(known) if known else "<session>"
+def session_arg(ctx: Context, record: dict, host: str) -> str:
+    """The option for the run this host claimed, using its worker label if known."""
+    lock = claims.read_lock(runs.runs_dir(ctx), record["ticket"])
+    return project.session_arg(claims.label(lock, host) or host)
+
+
+def _receipt_only(ctx: Context, record: dict, here: bool) -> bool:
+    """A local integration branch already contains this lane's verified patch."""
+    if ending.step(ctx, record) != ending.LAND:
+        return False
+    head = unmerged._tip(ctx, f"refs/heads/{record['branch']}")
+    if not head or not land_approve.contained(ctx, head, unmerged.into(ctx)[0]) or unmerged.holds(ctx, record["base_sha"], head):
+        return False
+    try:
+        binding.check(ctx, record, head, already_merged=True)
+        if here:
+            binding.check(ctx, record, already_merged=True)
+    except FactoryError:
+        return False
+    return True
 
 
 def _covered(ctx: Context, record: dict, here: bool) -> bool:
@@ -40,69 +58,110 @@ def _covered(ctx: Context, record: dict, here: bool) -> bool:
         if here:
             binding.check(ctx, record)
         else:
-            binding.require_rules(ctx, record["ticket"], binding.latest(record) or {})
+            binding.require_rules(ctx, record["ticket"], binding.latest(record) or {}, replay=record)
+    except (binding.UnreadableHistory, binding.DroppedReaders):
+        if _receipt_only(ctx, record, here):
+            return True
+        raise
     except FactoryError as exc:
-        if exc.code == "unbound_verdict" and ending.step(ctx, record) == ending.LAND:
-            head = unmerged._tip(ctx, f"refs/heads/{record['branch']}")
-            if land_approve.contained(ctx, head, unmerged.into(ctx)[0]):
-                # The change is already in the integration branch. Only its receipt can be recorded.
-                try:
-                    binding.check(ctx, record, None if here else head, already_merged=True)
-                except FactoryError:
-                    return False
-                return True
-        return exc.code not in ("patch_changed", "unbound_verdict")
+        if exc.code == "unbound_verdict":
+            return _receipt_only(ctx, record, here)
+        if exc.code == "patch_changed":
+            return False
+        raise
     return True
 
 
-def _work(ctx: Context, record: dict, session: str, here: bool) -> list[str]:
+def correction(ctx: Context, record: dict, session: str) -> str:
+    """A resumed pass may need rework. Leave clearance to finish to the normal checks."""
+    if not assume.unheld(record, ctx):
+        return assume.review_hint(record) if assume.repeated_answer_check(record) else ""
+    action = ("check factory intent show. Resolve missing or conflicting decisions before editing. "
+              "Keep the phase and test a case where the rules differ")
+    return ", then ".join(_work(ctx, record, session, here=True, action=action))
+
+
+def _work(ctx: Context, record: dict, session: str | None, here: bool, *, action: str | None = None) -> list[str]:
     """What the phase asks for, once the session holds the run. here: its branch is checked out in this checkout."""
-    ticket, phase, rules = record["ticket"], record["phase"], "; ".join(assume.unheld(record))
-    verify = f"factory verify {ticket} --session {session}"
-    rework = [f"hold what the director ruled ({rules}) on its branch {record.get('branch')}, commit", verify] if rules else []
-    later = [f"in phase build {rework[0]}", verify] if rules else []
+    ticket, phase = record["ticket"], record["phase"]
+    if action is None:
+        action = assume.rework(ctx, record, "hold what the director ruled")
+    verify = f"factory verify {ticket} {project.session_arg(session)}"
+    rework = [f"{action} on its branch {record.get('branch')}", verify] if action else []
+    later = [f"in phase build {rework[0]}", verify] if rework else []
     if phase == "parked":
         if record.get("plan_request"):
             return [f"factory run show {ticket}",
                     "keep it parked until the director settles the plan. Use --approve-plan with plan_request.id "
                     "only in an attended session after explicit approval of the entire current plan"]
-        return [f"factory run advance {ticket} ground --session {session} --answer \"<the director's answer>\"",
+        return [f"factory run advance {ticket} ground {project.session_arg(session)} --answer \"<the director's answer>\"",
                 unmerged.begin_step(ctx, ticket, session, record.get("branch")), *later]
     if phase not in ("build", "verify", "integrate"):
         return [f"factory run show {ticket}", f"go on with phase {phase}", *later]
+    if phase == "integrate" and rework and not assume.unheld(record) and _receipt_only(ctx, record, here):
+        return [f"record the existing merge with {ending.command(ctx, record, session)}",
+                "track the changed decision in a follow-up ticket"]
     if record.get("approved_plan") and not here:
         return ["check approval_required from begin on the run's branch before editing"]
+    if phase == "integrate" and not here and not ctx.lane:
+        advice = assume.after_switch(ctx, record, rework=bool(rework))
+        if advice and not unmerged.elsewhere(ctx, record["branch"]):
+            if advice == "verify" and not _receipt_only(ctx, record, here):
+                return ["check factory intent show on the run branch and test a case where the rules differ", verify]
+            return ["check factory intent show on the run branch before editing",
+                    f"factory next --ticket {ticket} {project.session_arg(session)}"]
     if (phase == "build" or rework) and record.get("approved_plan") and not runs.approved(ctx, record):
         return ["revisit the changed scope before editing", verify]
     if rework or phase == "verify":
         return rework or [verify]
     if phase == "build":
-        return ["finish the change, commit it", verify]
+        return ["finish the change", verify]
     from factory_cli import seal
 
-    steps = []
-    if here and seal.loose(ctx):
-        steps.append(f"{ending.COMMIT} ({ending.PRESERVE})")
-    steps.append(ending.command(ctx, record, session) if _covered(ctx, record, here) else verify)
+    steps = [hint] if (hint := assume.review_hint(record)) else []
+    try:
+        dirty = here and seal.loose(ctx)
+        covered = _covered(ctx, record, here)
+    except binding.DroppedReaders as exc:
+        covered = False
+        verify = f"{exc.before_verify} {verify}"
+    except (FactoryError, OSError, subprocess.CalledProcessError):
+        return [*steps, "cannot compare the last pass with this checkout. Preserve edits and resolve the read error "
+                f"before running factory next --ticket {ticket} {project.session_arg(session)}"]
+    if covered and assume.repeated_answer_check(record) and not _receipt_only(ctx, record, here):
+        return steps
+    if dirty:
+        if covered:
+            steps.append(f"{ending.COMMIT} ({ending.PRESERVE})")
+        else:
+            steps.append("preserve unrelated edits in place and use a clean checkout for the ticket if any remain")
+    steps.append(ending.command(ctx, record, session) if covered else verify)
     return steps
 
 
 def step(ctx: Context, record: dict, session: str | None = None, me: str | None = None) -> str:
     """The commands that take an open or a parked run on, in their order, as a sentence goes on after a colon. ctx: the
     checkout the session works in. me: the Claude Code session that asks; session: what it passes where it holds no claim."""
-    ticket, lock, value = record["ticket"], claims.read_lock(runs.runs_dir(ctx), record["ticket"]), name(ctx, record, session, me)
+    return candidate(ctx, record, session, me) or "it waits at merge-ready for merge authority; run factory next"
+
+
+def candidate(ctx: Context, record: dict, session: str | None, me: str | None) -> str | None:
+    """A fresh merge wait vetoes the selection, including when the waker asks."""
+    ticket = record["ticket"]
+    lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     known = claims.label(lock, me) or session
+    value = known or me
     live = lock is not None and not claims.expired(lock)
     mine = lock is not None and (claims.usable(lock, known, str(ctx.project.resolve()), ctx.lane, me) if known else live)
     if live and not mine:
         return (f"another session holds it until {lock['lease_until']}; if that was this one before /clear, from then on factory "
-                f"run claim {ticket} --session {value} takes it over, and until then only factory run show {ticket} works")
+                f"run claim {ticket} {project.session_arg(value)} takes it over, and until then only factory run show {ticket} works")
     if waits(ctx, record):
-        return "it waits at merge-ready for merge authority; run factory next"
+        return None
     here = unmerged.checked_out(ctx) == record.get("branch")
     first = []
     if not here and (record["phase"] != "parked" or record.get("plan_request")):
         first = [unmerged.begin_step(ctx, ticket, value, record.get("branch"))]  # it claims, and puts the branch in the tree
     elif not mine:
-        first = [f"factory run claim {ticket} --session {value}"]
+        first = [f"factory run claim {ticket} {project.session_arg(value)}"]
     return ", then ".join([*first, *_work(ctx, record, value, here)])

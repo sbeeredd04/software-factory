@@ -2,17 +2,20 @@
 
 from itertools import permutations, product
 
+from conftest import PLUGIN
 from factory_cli import next as queue
 from factory_cli import queue as intake
+from factory_cli.common import Context
 
 
-def test_all_three_ticket_graphs_in_front_of_unrelated_work(monkeypatch):
+def test_all_three_ticket_graphs_in_front_of_unrelated_work(monkeypatch, tmp_path):
     """Compare the picker with all simple paths, using in-memory ticket and run data."""
+    ctx = Context(tmp_path, PLUGIN)
     names = ("goal", "b", "c")
     links = list(permutations(names, 2))
     states = ("open", "done", "parked", "missing")
     # An unrelated frozen example is first in the ordinary queue in every case.
-    monkeypatch.setattr(queue.fuel, "binds", lambda ctx: False)
+    monkeypatch.setattr(queue.fuel, "binds", lambda ctx, host=None: False)
     monkeypatch.setattr(queue.regress, "landed", lambda ctx, ids: set())
     monkeypatch.setattr(queue, "_frozen_without_run", lambda ctx, have: ["a"])
     monkeypatch.setattr(queue, "_imported_without_run", lambda ctx, have: sorted(available))
@@ -37,6 +40,6 @@ def test_all_three_ticket_graphs_in_front_of_unrelated_work(monkeypatch):
                     if set(tail) <= available and set(zip(path, tail)) <= edges:
                         reached.add(tail[-1])
             expected = min((k for k in reached if after[k] <= finished), default=None)
-            assert queue.pick(None, session="s")["ticket"] == "a"
-            choice = queue.pick(None, session="s", ticket="goal")
+            assert queue.pick(ctx, session="s")["ticket"] == "a"
+            choice = queue.pick(ctx, session="s", ticket="goal")
             assert choice["ticket"] == expected and "offer" not in choice, (edges, status, choice)

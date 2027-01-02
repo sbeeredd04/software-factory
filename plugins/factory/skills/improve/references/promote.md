@@ -84,7 +84,9 @@ For one local change pass a JSON object on standard input to `factory improve --
 Use the exact `check`, `scope`, one short `reason`, the proposed `lesson` and a
 `trial` object in schema 2. Set `trial.sources` to the two example IDs, focused ticket
 first. Preserve the private input for this review. A `workflow` lesson can influence
-future starts. An `improve` lesson can raise a matching investigation among ties.
+future starts. An `improve` lesson can break a tie only when the check and
+set of failed commands match the first source. Even then, two failures of
+the same command can have different causes.
 Treat both as advice. A suggestion cannot grant permissions or lower a check.
 
 Show the exact lesson, location, before and after, evidence, cost, a protected case,
@@ -97,8 +99,13 @@ when the developer declines or when approval is uncertain.
 
 After explicit consent, supply the same JSON to `factory improve --approve <digest>
 --session <session>`. A stale proposal needs a new preview and decision. Confirm
-the returned lesson ID. On later comparable work, check whether the old problem
-returned and whether unrelated tasks paid extra cost.
+the returned lesson ID.
+
+When checking for repeats, compare `approved_at` in `factory improve --review`
+with the run's `created` time. Count only later starts. Leave ties and missing
+times unresolved. Match the command and cause, separate recoveries from open
+failures and check unrelated work for extra cost. Timing alone cannot tell
+you whether anyone used the lesson or whether it helped.
 
 ### Withdraw a lesson
 

@@ -47,6 +47,23 @@ class Segment(list[str]):
     group: tuple[int, ...] = ()  # the ( ) groups it stands in, each by its number
 
 
+def may_pipe(command: str) -> bool:
+    """Conservative for shell expressions. Ignore quoted data, escapes, comments, || and >|."""
+    if "|" not in command:
+        return False
+    parts = []
+    for piece in _PIECE.finditer(command):
+        text = piece[0]
+        if piece["comment"] and "|" in text and "\\" in command[:piece.start()]:
+            return True  # An escaped separator can make # part of a filename.
+        if text.startswith('"') and "|" in text and ("$(" in text or "`" in text):
+            return True  # A double-quoted command substitution still runs.
+        if not piece["goes_on"]:
+            parts.append(text if len(text) == 1 else " ")
+    plain = "".join(parts)
+    return re.search(r"(?<![>|])\|(?!\|)", plain) is not None
+
+
 def tokenize(command: str) -> list[str]:
     """Shell-like tokens with operators split out; falls back to whitespace on bad quoting."""
     lexer = shlex.shlex(command, posix=True, punctuation_chars=True)

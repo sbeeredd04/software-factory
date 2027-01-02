@@ -237,3 +237,28 @@ def test_a_skipped_unittest_case_earns_no_pass(project: Path, mean: str, mark: s
     write(project, {"price.py": PRICE + MEAN % mean, "test_mean.py": SKIPPED_CASE % mark})
     data = verified(project)
     assert data["verdict"] == verdict, data["evidence"]
+
+
+def test_a_frozen_command_can_pass_with_the_requested_calculation_unchecked(project: Path, tmp_path: Path):
+    opened(project, PYTEST, {**INI, "price.py": PRICE, "tests/test_price.py": TEST_TOTAL})
+    frozen(project, 'def test_zero():\n    assert mean([0]) == 0\n\n\n@pytest.mark.skip(reason="private reason")\n')
+    write(project, {"price.py": PRICE + MEAN % WRONG})
+    git(tmp_path, "init", "-q", "--bare", str(tmp_path / "origin.git"))
+    git(project, "remote", "add", "origin", str(tmp_path / "origin.git"))
+    data = verified(project)
+    row, = [item for item in data["evidence"] if item["check"] == EXAMPLE]
+    assert data["verdict"] == row["result"] == "pass"
+    assert row["skipped"] == 1 and "base_skipped" not in row
+    warning = "frozen examples skipped 1 test on the change"
+    assert warning in data["brief"].lower()
+    code, status, _ = run_cli(project, "status", "--work", "--ticket", "t1", "--session", "s")
+    assert code == 0 and status["runs"][0]["last_verdict"]["example_skips"] == 1
+    assert warning in status["action"].lower()
+    code, event, _ = run_cli(project, "run", "show", "t1", "--check", EXAMPLE)
+    assert code == 0 and event["events"][-1]["results"][0]["skipped"] == 1
+    code, sealed, _ = run_cli(project, "seal", "t1", "--session", "s")
+    assert code == 0, sealed
+    for text in (sealed["report"]["summary"], sealed["report"]["say"], sealed["report"]["body"]):
+        assert text.lower().count(warning) == 1
+        assert "a test fails without the change" not in text
+        assert "private reason" not in text and EXAMPLE not in text

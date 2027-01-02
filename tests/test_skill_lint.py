@@ -199,6 +199,52 @@ def test_plugin_level_reference_resolves(plugin: Path) -> None:
     assert lint(plugin)[0] == 0
 
 
+def test_sibling_reference_resolves(plugin: Path) -> None:
+    make_skill(plugin, "other-skill", refs={"references/examples.md": "Examples.\n"},
+               body="Read references/examples.md.\n")
+    make_skill(plugin, body="Read `../other-skill/references/examples.md`.\n")
+    assert lint(plugin) == (0, {"ok": True, "problems": []})
+
+
+def test_missing_sibling_reference_is_not_masked_by_local_file(plugin: Path) -> None:
+    make_skill(plugin, "other-skill", body="No references here.\n", refs={})
+    missing = "../other-skill/references/step.md"
+    make_skill(plugin, body=f"Read references/step.md and {missing}.\n")
+    code, result = lint(plugin)
+    assert (code, codes(result)) == (1, {"missing_reference"})
+    assert missing in result["problems"][0]["message"]
+
+
+@pytest.mark.parametrize("prefix", ["../../", "branch/../", "../missing//../"])
+def test_an_extra_parent_does_not_resolve_to_a_sibling(plugin: Path, prefix: str) -> None:
+    make_skill(plugin, "other-skill")
+    link = prefix + "other-skill/references/step.md"
+    make_skill(plugin, body=f"Read ../other-skill/references/step.md and {link}.\n")
+    code, result = lint(plugin)
+    assert (code, codes(result)) == (1, {"missing_reference"})
+    assert link in result["problems"][0]["message"]
+
+
+def test_sibling_reference_cannot_escape_references(plugin: Path) -> None:
+    make_skill(plugin, "other-skill")
+    make_skill(plugin, body="Read ../other-skill/references/../SKILL.md.\n")
+    assert "missing_reference" in codes(lint(plugin)[1])
+
+
+@pytest.mark.parametrize("target", ["loop.md", "../SKILL.md"])
+def test_sibling_link_must_resolve_inside_its_references(plugin: Path, target: str) -> None:
+    other = make_skill(plugin, "other-skill")
+    link = "../other-skill/references/loop.md"
+    skill = make_skill(plugin, body=f"Read {link}.\n")
+    try:
+        (other / "references" / "loop.md").symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    code, result = lint(skill)
+    assert (code, codes(result)) == (1, {"missing_reference"})
+    assert link in result["problems"][0]["message"]
+
+
 def test_emoji_in_skill(plugin: Path) -> None:
     make_skill(plugin, body="Done \U0001F680 now.\n")
     assert "emoji" in codes(lint(plugin)[1])

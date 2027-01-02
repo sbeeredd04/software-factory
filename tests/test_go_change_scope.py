@@ -66,12 +66,14 @@ NARROW = "go test -count=1 -run '^(TestNew)$' ./a"
 WHOLE = "go test -count=1 ./a"
 
 
-def _narrowed(tmp_path: Path, monkeypatch, codes: dict[tuple[str, str], int], on_base: bool = True):
+def _narrowed(tmp_path: Path, monkeypatch, codes: dict[tuple[str, str], int], on_base: bool = True, *, observe=None):
     """Judge with run_shell answering codes[(command, side)]; side is base, head or clean."""
     calls = []
 
     def answer(command: str, side: str) -> dict:
         calls.append((command, side))
+        if observe is not None and (command, side) == (WHOLE, "head"):
+            (tmp_path / "cart_test.go").write_text("replacement")
         code = codes[(command, side)]
         return {"result": "pass" if code == 0 else "fail", "code": code, "detail": f"exit {code}", "output": ""}
 
@@ -87,7 +89,7 @@ def _narrowed(tmp_path: Path, monkeypatch, codes: dict[tuple[str, str], int], on
             return on_base
 
     monkeypatch.setattr(verify_run, "run_shell", lambda command, cwd, timeout, env=None: answer(command, cwd.name))
-    item = verify_run._narrowed("change-test", NARROW, WHOLE, FakeBase(), 60, verify_run._judge_change)
+    item = verify_run._narrowed("change-test", NARROW, WHOLE, FakeBase(), 60, verify_run._judge_change, observe=observe)
     return item, calls
 
 
@@ -119,8 +121,12 @@ def test_a_package_missing_from_the_base_is_not_red_there(tmp_path: Path, monkey
 
 def test_a_narrowed_run_failing_alone_is_judged_whole_on_both_sides(tmp_path: Path, monkeypatch):
     codes = {(NARROW, "base"): 1, (NARROW, "head"): 1, (WHOLE, "head"): 0, (WHOLE, "base"): 1}
-    item, _calls = _narrowed(tmp_path, monkeypatch, codes)
+    test = tmp_path / "cart_test.go"
+    test.write_text("original")
+    observed = []
+    item, _calls = _narrowed(tmp_path, monkeypatch, codes, observe=lambda _: observed.append(test.read_text()))
     assert (item["command"], item["result"]) == (WHOLE, "pass")
+    assert "replacement" in observed
 
 
 def test_a_narrowed_run_failing_with_its_package_fails_without_a_clean_base(tmp_path: Path, monkeypatch):

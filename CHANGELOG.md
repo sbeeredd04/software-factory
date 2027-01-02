@@ -8,6 +8,15 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.5] - 2027-01-01
+
+- Replay the original reviewer test when a project reuses its filename. Restore the replacement after the check and recover it after an interruption.
+- Recover the original question, current ruling and progress after a handoff. Check whether prior work already answers a new request before rebuilding it.
+- Surface missing comparisons, skipped tests and changed evidence. Preserve the review history when examples are corrected, retired or restored.
+- Show which checks a changed feature map may lose and whether active local rulings need a private review before sharing. The files view reveals no ruling text.
+- Report how many fresh requests, handoffs and controls improved, tied or worsened in a paired trial. Existing verdict and adoption rules still apply.
+- Reduce redundant work when opening tickets and update the paper with evidence and limits from local comparisons.
+
 ## [1.1.0-rc.4] - 2026-12-31
 
 - Trace source lines to declared features, assign checks to data links in batches and identify stale evidence. Projects can opt into recording unambiguous moves after verification.

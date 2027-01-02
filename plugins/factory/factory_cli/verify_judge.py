@@ -13,7 +13,7 @@ from factory_cli import (
     tally, unmerged, verify_scope,
 )
 from factory_cli.common import Context
-from factory_cli.verify_examples import _UNRUNNABLE, _Base, _git, _item, _judge_pair
+from factory_cli.verify_examples import _UNRUNNABLE, _Base, _both_green, _git, _item, _judge_pair
 
 _REPRO = "reproduce "
 LIMIT_LINES = 5  # added code lines; the smallest change the limits reader was measured on (H50)
@@ -50,9 +50,9 @@ def _form(command: str, path: str, root: Path | None) -> str | None:
     another language."""
     if not facts.takes(command, path, root):
         return None
-    if "pytest" in command:
+    if failing_units.runner(command) == "pytest":
         return verify_scope.aim(command, [path], root) if path.endswith(".py") else None
-    if command.startswith("go test"):
+    if facts.go_test(command):
         return None
     if _UNITTEST in command:
         return command if path.endswith(".py") and (root is None or facts.discovers(command, path, root)) else None
@@ -74,7 +74,7 @@ def _tries(commands: list[str], files: list[str], root: Path | None = None) -> d
     can run it."""
     tests = [path for path in files if facts.is_test(path, root)]
     packages: dict[str, list[str]] = {}
-    for path in tests if any(command.startswith("go test") for command in commands) else []:
+    for path in tests if any(facts.go_test(command) for command in commands) else []:
         if path.endswith(".go"):
             packages.setdefault(Path(path).parent.as_posix(), []).append(path)
     found = {}
@@ -209,7 +209,7 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
             f"fails on the change (base exit {base['code']}, change exit {head['code']}): {head['detail']}",
         )
     if base["code"] == 0:
-        return _item("change-test", command, "skipped", "passes on the base too; not discrimination")
+        return _both_green("change-test", command, base, head, "passes on the base too; not discrimination")
     unearned = tally.unearned(base, head, same_tests=True)  # the base side keeps the test files of the change
     if unearned:
         return _item("change-test", command, "skipped", f"{unearned}; not discrimination")
@@ -221,7 +221,7 @@ def _judge_change(command: str, base: dict, head: dict, whole_suite: bool = Fals
 def _names_no_test(command: str, commands: list[str], head: dict) -> str | None:
     """The recorded pytest command, when its run aimed at one file is red and names no failing test: something that counts
     the whole run may have failed it, such as a coverage threshold, and only the whole run can say (verify_run._sides)."""
-    recorded = next((entry for entry in commands if "pytest" in entry), None)
+    recorded = next((entry for entry in commands if facts.names_pytest(entry)), None)
     aimed = recorded and command != recorded and failing_units.runner(command) == "pytest"
     red = head["code"] not in (0, None, quick_suite.NO_TESTS)
     return recorded if aimed and red and not failing_units.failing("pytest", head.get("output", "")) else None
@@ -230,7 +230,7 @@ def _names_no_test(command: str, commands: list[str], head: dict) -> str | None:
 def _collects_none(command: str, head: dict) -> bool:
     """pytest, and unittest from Python 3.12 on, end with 5 on a file that holds no test, such as a helper named like one: that
     is no failure of the change."""
-    return head["code"] == quick_suite.NO_TESTS and ("pytest" in command or _UNITTEST in command)
+    return head["code"] == quick_suite.NO_TESTS and (facts.names_pytest(command) or _UNITTEST in command)
 
 
 def _repro_judge(command: str, before: dict, after: dict) -> dict:
@@ -286,10 +286,9 @@ def _judge_configured(key: str, command: str, base: dict, head: dict) -> dict:
             f"fails on the change; the base run did not finish ({base['detail']}): {detail}",
         )
     if base["code"] == 0:
-        return _item(
-            key, command, "fail",
-            f"passes on the base, fails on the change (exit {head['code']}): {detail}",
-        )
+        empty = tally.empty_reason(base) if key == "test" else None
+        state = f"base exit 0 ({empty})" if empty else "passes on the base"
+        return _item(key, command, "fail", f"{state}, fails on the change (exit {head['code']}): {detail}")
     return _item(
         key, command, "inconclusive",
         f"fails on the base too (base exit {base['code']}, change exit {head['code']}): {detail}",

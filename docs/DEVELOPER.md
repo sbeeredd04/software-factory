@@ -62,6 +62,28 @@ sstack feature affected --base HEAD
 sstack feature evidence change-price
 ```
 
+If a real diff changes the map, look for `coverage_gaps.lost_readers` in
+`sstack feature affected --base HEAD` or a current `sstack feature evidence TICKET`.
+Use `sstack feature show ID` to inspect the current reader. Does it still
+consume the changed output? If so, correct the declaration and verify the
+behavior with a trusted current check. A deliberate reroute may need no fix.
+The preview names readers without running anything. A hypothetical `--file`
+query only sees the current graph.
+
+When a previously verified change is refused, check what changed before
+repeating verification. For example, a timetable update used to check the
+platform card. If the card still reads departures but someone redirected
+its declaration to arrivals, another pass could miss a broken display.
+When authorized, correct the declaration with `sstack feature update`.
+Inspect `sstack feature evidence TICKET`. If the original result is current
+again, resume the pending step. If the card really changed inputs, keep
+the new route and verify against the current requirements.
+
+A stale report can name eligible readers checked on the saved paths that
+the map no longer reaches. Those IDs are clues. The old verdict remains
+historical and `checks` stays empty. A direct rerun can replace that
+evidence. The ordinary passing brief has no new warning.
+
 The inventory counts tracked and nonignored additions. It counts each physical
 UTF-8 line once even when several features own the file. `--all` includes every
 file, its owners and the complete declared data graph. Python files up to 2 MiB
@@ -80,10 +102,87 @@ sstack feature link price receipt --data total --test 'sh tests/receipt-total.sh
 The selector still runs the reader test once. It reports that observation beside
 the link. Review the assertion and break the handoff in a disposable copy to show
 the check can catch a regression. When the declaration or command stops matching,
-the reference goes stale. Use `--remove` in place of `--test ...` to withdraw it.
+the reference goes stale. If a changed producer can no longer reach that reader,
+look for the writer, reader and old data name in
+`coverage_gaps.disconnected_checks` in the preview or current evidence.
+A producer can pass while that reader is broken. Check whether the dependency
+still exists. If it does, repair the declarations and run the reader check.
+Use `--remove` in place of `--test ...` to withdraw an obsolete assignment.
 The inventory distinguishes **assigned** from **unassigned**. Inspect `verify` for
-actual failures and skips. `feature evidence` rechecks the latest kernel pass
-against this checkout without rerunning commands. A stale pass needs fresh verification.
+actual failures and skips. A successful command with a recognized summary of
+zero tests or only skips counts as `skipped`. The overall verdict can still pass.
+Choose a focused command for each link. A mixed suite can pass while the relevant
+test skips. Commands without a recognized summary still use the exit code.
+Run verification again for older results that predate this distinction.
+Use `sstack feature evidence ID` for the latest verification attempt. If it
+passed, the command checks whether the pass still applies without rerunning
+tests. A reader that failed on both versions is `inconclusive`. Inspect that
+reader separately before claiming the behavior works.
+
+If a delivery script left a file in doubt, look for a separate feature
+check. For example, if the current report marks `receipt` as `pass`,
+use `sstack run show print --check "feature receipt"` for ticket `print`.
+Read the latest event privately. It shows the commands and individual
+results. A command aimed at a file still might filter out a particular
+test. Check a case that would fail if that behavior were missing.
+
+If the patch or check definitions changed, verify again before committing.
+If the comparison could not read the checkout, keep edits in place. Resolve
+the read error and use `sstack next --ticket ID` to resume. In a shared
+worktree, `sstack intent show` gives the current decisions even when an
+older tracked page still shows a withdrawn suggestion.
+
+### Correct the first example
+
+If `ticket draft` says no draft was recorded, correct the named file and
+submit the whole set again on that ticket. For a JavaScript example, put
+a line like `// run: node test_receipt.js` first and use an unused
+`// at: test_receipt.js` path on the second line. A blank `run:` line
+overrides even the usual Python or shell default. Remove the blank line
+to use that default. The separate freeze tests the behavior. A recorded
+draft still requires identical bytes for recovery.
+
+### When the owner changes an answer
+
+A ticket can still say `integrate` after the owner changes a decision.
+For example, a test for “above the threshold” can pass before the owner
+chooses “at or above”. The difference is one reading exactly at the threshold.
+
+When you open that ticket directly with `sstack begin ID --session S --context`,
+look for `next_step`. You can check the current rule, cover the boundary and
+verify on the same ticket. Keep the phase. If two decisions conflict, settle
+which one holds before changing the result. An unchanged replay can still
+require a check that the test distinguishes the answers. A missing hint
+leaves the usual review and approval checks in force.
+
+If you resume from a different branch, follow `sstack next --ticket ID`.
+A new decision can be present only on the ticket branch. After returning
+there, read `sstack intent show` privately. If the answer has changed,
+test an example where the old and new answers differ and verify the
+correction. If the two branches disagree about an earlier pass or there
+are loose decisions, repeat the named lookup on the ticket branch before
+deciding whether to finish or verify again. Leave staged decisions intact.
+
+For a direct answer on the existing `podium` ticket, run
+
+```sh
+sstack intent append --type decision --ticket podium --source prompt --text 'Preserve registration order for ties.'
+```
+
+This records `podium: Preserve registration order for ties.` The manual
+prefix still works. Merely mentioning the ticket in a sentence leaves the
+decision unlinked. Omit `--ticket` for project-wide decisions. To replace a
+scoped decision, use the same ticket and `--supersedes` with the original
+entry ID. A developer or prompt can replace the ruling. An event or intake
+source can propose a replacement with `--pending`, keeping the approved
+rule in force.
+
+A test with different scores says nothing about ties. If the new rule sorts
+tied names, submit two same-score names in reverse order. Confirm the check
+fails on the old behavior and passes after the fix. Keep frozen examples intact.
+If an old example contradicts the new rule, use the existing reviewed retirement
+process. A replay with `decision_review` still needs independent evidence. Check
+earlier passes with `sstack intent show` since they can lack an answer snapshot.
 
 ### Assign checks to an existing graph
 
@@ -119,6 +218,25 @@ verification, a project can opt in through `.factory/overrides.toml`.
 sync_moves = true
 ```
 
+If a feature declaration blocks a unique move, the preview lists each pair of
+paths under `conflicts` with the feature IDs to inspect. Use `sstack feature show`
+with those IDs. Check for another spelling of the old path, an owner of the new
+one, a data reference or a command that still uses the old name. Correct the
+declaration with `sstack feature update`, keeping the other entries in any list
+you replace. Preview again and verify the affected readers after the move.
+
+When a source becomes several identical copies, look for `splits` in the
+preview. It groups new paths with the same bytes and mode under one former
+path and its declared features. It cannot tell which copy a customer sees.
+Before freezing the next ticket, run `sstack feature affected --file OLD`.
+Follow the reader to its current input. For example, a receipt may still
+read one price list while an archive keeps the other. If deployment alone
+decides which copy is live, resolve that choice with the owner. With the
+mapping settled, use `sstack feature show ID` and `sstack feature update ID`
+with the complete `--file` list, retaining the other files. Preview each
+path separately and verify the public result. Even `--apply` leaves split
+decisions to you.
+
 Automatic maintenance requires committed moves in a single checkout. A linked
 worktree could still depend on the old path. Review pending moves before retiring
 old declarations. Tests, status, data dependencies and approvals remain unchanged.
@@ -137,6 +255,11 @@ happen if just that lesson were withdrawn. An older instruction may return
 at the next start or on a matching investigation. A lesson outside those
 short lists still appears in the active intent. Review again after each change.
 The comparison and withdrawal are separate decisions.
+
+Compare the lesson’s `approved_at` with `created_at` from the filtered check
+history. Only a later start can show what happened after approval. Leave tied
+or missing times unresolved. Even a later success leaves open whether the
+developer saw the guidance or used it.
 
 A repeat across tickets can return one `improvement` suggestion with two failures
 and a comparable success. Follow [the lesson review](../plugins/factory/skills/improve/references/promote.md#project-lessons).
@@ -158,6 +281,16 @@ If pricing owns the file, use `sstack feature update pricing --file src/rates.py
 with the intended file list. Preview again and compare `sstack feature parallel`.
 Hold competing edits to that file. A separate label change can still proceed.
 A read without a writer may come from an external supplier.
+
+For a project with its own delivery command, check the evidence for that
+exact command under `test`. For example, `python3 audit.py pytest` passes
+a format name to the script. Verification keeps the argument intact on
+both revisions, even with `checks.suite_seconds = 0`. To confirm a script
+exercises a particular behavior, try a disposable change that breaks only
+that behavior. A passing wrapper alone cannot tell you which tests ran. If the brief
+flags an unconfirmed file, look for a separate feature check targeting
+that file in the current evidence. If needed, check it with the project's
+own runner. Keep the delivery command, which may check other outputs.
 
 ## Preview a verification skill for one feature
 
@@ -276,6 +409,25 @@ returned to build, committed the correction and verified the changed
 revision once. The existing examples stayed frozen. No one had to restart
 the ticket or ask the owner to repeat the assignment.
 
+### Did the same check run again?
+
+If the brief shows a recurring failure, inspect the named check locally.
+
+```sh
+sstack run show print --check "feature receipt"
+sstack run show print export refund --check "feature receipt"
+```
+
+Use the second form to compare several tickets in one call. The exact label
+is required for this form. The results follow the order you supplied. If a
+record cannot be read, correct that ID or request the others separately.
+
+The view keeps every verdict and rerun, including those with no matching
+result. Compare the recorded commands and their individual results. For
+example, a passing check for a domestic receipt leaves a failed export
+receipt unresolved if they used different commands. Treat commands as private
+history. Use the full record for diagnostics or the revision that ran.
+
 ### Did the last pass include the change that broke the merge?
 
 A later pass in `sstack improve --brief --ticket ID` means the check
@@ -292,6 +444,119 @@ and fixed the count once for two formats. Another branch already included
 both changes. Its successor left the count alone. Both checked rush labels
 separately because the materials test never measured them.
 
+## Keep a request pending while another ticket finishes
+
+Suppose the export needs a formatter a teammate is still building.
+Give the agent both ticket IDs. From the CLI, name the dependency explicitly.
+
+```sh
+sstack begin export --session editor --ask "Add the formatted duration to the export" --after format
+sstack next --ticket export --session editor
+```
+
+Repeat `--after` for more prerequisites. The words of the ask alone do not
+set the order. A `queue_blocked` response keeps the request in the local
+ticket. No run or branch starts. Leave work owned by someone else alone.
+After the prerequisite finishes, use `sstack begin export --session editor`.
+If a different session has the checkout, follow the retry advice. A refusal
+before intake does not save the request. A new worktree may start detached.
+Run the suggested retry there so sstack can check
+for a teammate’s newer work before it creates the local branch.
+
+A fresh clone cannot rely on local tickets or run history. For a handoff
+across machines, keep shareable requirements and their `after` list in the
+project's tracked backlog. Restore setup and sync the queue in the new clone.
+If a new ask matches an existing backlog ID, sstack points you to
+`sstack queue sync` before it can create a competing ticket. Inspect the
+source first. Keep private decisions out of the shared files. Use the
+backlog for the request from the start. Copying a local ticket back into
+the queue can produce a collision. The import treats the body as untrusted
+text. Reapply a required high lane with `--lane high` in the new checkout.
+
+### Pick up new work after a local delivery
+
+For a new or corrected request, the first commit after the verified change can
+contain the backlog input alone. Sync it in the receiving checkout. The generated
+ticket may stay private, even if its folder is ignored. If the request depends on
+the earlier change, keep its `after` field.
+
+Several new requests can arrive in one commit. Sync the whole batch. Start
+one request at a time. Each additional request needs a current, open source
+with no prerequisite, pending decision or previous work. Its generated
+ticket must still match the import. Each start keeps its own review
+requirements. Commit corrections separately from new requests.
+
+If `begin` returns `queue_base`, compare the commits it names. Preserve the
+original branch and all pending edits. When the request is independent of
+the other edits and local commits are authorized, start a separate branch
+at the verified revision and commit only the approved input there. Check the
+current queue and retry. If the request needs the other work, resolve that
+dependency first.
+
+When a prerequisite lacks a local ticket, look at `sstack status --work --ticket ID`.
+A request in `selection.queue_waits` already has an intake record. Follow its
+lookup or refresh advice before asking anyone. A ready sibling can proceed.
+Use `missing` to investigate requests that remain unaccounted for.
+
+On a local branch, a mixed commit can block one prerequisite while another
+can start from the last verified version. Ask `sstack next --ticket ID` about
+the original goal. When it can keep the goal and its dependency chain in view,
+sstack can suggest the ready item first. The blocked request still needs
+review. A recommendation grants no permission to copy other edits.
+
+If the source disappeared after a branch switch, check the branch that
+received the request. Confirm the request is still current before restoring
+it. Sync reads the files present in the checkout. Repeating it cannot bring
+back a missing file. For a changed request, inspect `sstack queue pull` before
+syncing the revision.
+
+### Did another worker already fix this?
+
+After a queue sync, `sstack next` and `sstack status --work` can suggest checking a
+possible duplicate or a prior change first. Compare the request with the current
+behavior. A branch can be ahead of the checkout and a change can have been
+reverted. If you explicitly start the run, `begin` still takes the claim. Look for
+`verify_existing` before editing. The hint cannot satisfy a dependency or approve a plan.
+
+### Find one decision after a handoff
+
+Use `sstack next --ticket labels` to check the requested work. If it needs
+a decision, inspect `sstack queue show --ticket labels` privately. This
+reaches the specific question even when four others appear first in the
+general inbox. If the request changed, check `sstack queue pull` before
+syncing it. Confirm whether a missing request was withdrawn. Continue
+independent work while the decision is outstanding.
+
+### Share a review requirement
+
+For a shareable request, start with a file such as `backlog/labels.md`.
+
+```md
+---
+kind: bug
+after: [format]
+review: high
+---
+
+Print the formatted duration on each label.
+```
+
+Sync the queue in the receiving checkout. A worker can start once the
+prerequisite is satisfied there. Even a fast start must now stop at plan
+review. No approval travels with the request. An older CLI ignores this
+field. Check that the receiving version supports it and that
+`sstack ticket show labels` reports high review. A one-time `--lane high`
+on a blocked imported ticket stays in the suggested retry command only.
+
+Keep `tier: high` on work that needs a separate human decision before
+import. Never change that marker to get an actionable ticket. A copied
+generated ticket that differs from its source requires reconciliation.
+Preserve any edits and compare the tracked request before updating it.
+
+When an existing local branch conflicts with the computed base, sstack
+keeps both histories intact. Use a fresh branch with the indicated base or
+inspect the other work before deliberately choosing the existing branch.
+
 ## What can I work on now?
 
 > $sstack Show me which ticket is active, who holds it and what needs checking next. Inspect only.
@@ -299,6 +564,15 @@ separately because the materials test never measured them.
 Run `sstack status --work` to find open runs. It keeps the original request and review text out of
 the summary. The output still includes local IDs, session labels and checkout locations. Review it
 before sharing. An empty handoff list can coexist with active work.
+
+The selected ticket and displayed run phases come from the same read of the
+run list. Another worker can still take a claim or park work after that read.
+
+If a job finishes after the claim ends, keep its ID and result. A change to
+the request can prevent a new claim. Use `sstack next --ticket ID` to see
+which decision or prerequisite is outstanding. Once the scope is settled,
+a current owner can record the original result once. Check which revision
+it covered before relying on it.
 
 When a pull request is waiting, read **wait** on its run. It names the pull request,
 the last observed cause, who can act and what to check next. Status reads local records.
@@ -374,6 +648,30 @@ check the branch, checkout and permission before using
 can change between a status read and a claim. A successful claim alone cannot
 reinstate the cancelled page or authorize publication.
 
+### How do I resume a fix after the owner answers?
+
+For an ordinary question raised during a fast build, on its branch, read
+`sstack run show labels --question` privately. Keep the reference with the
+question when you ask. Match the answer to the actual decision and scope.
+For example, if the owner settles how to display a label, replace REF
+with that decision's `reply_id` in your attended session.
+
+```sh
+sstack begin labels --session day --reply REF 'Keep the supplied label' --context
+```
+
+This claims the work, records the answer and resumes the normal phases.
+Inspect the returned phase. Record the product decision once before editing.
+Keep private details out of shared records. Report any local decision files
+awaiting separate review. Do not include them in a code-only commit.
+
+A reference identifies the decision as read. It cannot tell whether an older
+message answers today's question. If it changed, the owner is unclear, a
+different worker holds the claim or the command stopped partway through,
+inspect `sstack run show labels` before continuing. A claim or answer may
+already be saved. For a scope change, plan, budget or merge decision use the
+ordinary review path below.
+
 ## What did the owner say yes to?
 
 Suppose the owner wants either sorted watering reminders or seed orders
@@ -438,11 +736,29 @@ sstack assignment dispatch --session relief
 sstack intent show
 ```
 
+If your notes cite a local decision such as `I2`, run `sstack intent show I2`
+to follow explicit replacements in this log. An imported decision can refer
+to earlier wording without a local ID. Check the full log in that case.
+Multiple answers remain visible. Pending
+entries have no authority. IDs can change across branches. Confirm the
+wording before relying on a reference from another checkout.
+
+An owner can also see candidate rulings in `run.correction_review` when
+a saved correction needs another check. These stay out of shared status
+and exported briefs. An uncommitted draft can pass verification. To finish,
+the authorized commit must contain the verified work.
+
 Follow the active decision where it changes the old request. A stale brief
 can still describe work that was withdrawn. Check who holds the ticket before
 editing. The commands above do not claim it. If the result has arrived, compare
 its contents against the requested outcome. The provider can exit successfully
 with the wrong car number.
+
+When you prepare the next handoff, `unlisted_jobs` counts job IDs that have
+no recorded exit and are missing from the brief. Compare `run.jobs.active`
+in the local assignment with the brief before sharing. Include reviewed,
+shareable IDs or agree on a private handoff for sensitive details. The export
+warning stays on stderr. A fresh checkout receives only the reviewed brief.
 
 ### Which bug should the agent fix first?
 
@@ -560,7 +876,15 @@ the view withholds all counts. Inspect Git's own warnings and both checkouts bef
 including custom entries with the same prefix. Use the host pack check to verify installation.
 
 Use `git status --short --untracked-files=all` for actual changes and `git diff --cached` for staged
-content. The inventory cannot tell you whether an indexed file changed or was ever committed.
+content. Index membership alone says nothing about whether a change reached a commit.
+
+For a sharing question, check `attention` in the files view. On the main checkout,
+a reminder means the live intent log contains an active human decision, principle
+or preference absent from HEAD. Staging it does not put it in a commit. Review the
+log privately before deciding whether to share anything. A pending suggestion
+alone does not trigger this reminder. If the logs cannot be compared, inspect
+them privately, including the shared log in a linked worktree. Silence does not
+certify a clean checkout or authorize publication.
 Check `healthy` and `faults` in doctor. The assignment shows the
 available brief and local work. A missing local run is expected in a new clone. For frozen examples,
 `sstack verify-lock preview-order` checks file hashes. Inspect `ok` and `mismatches`. It does not run the tests.
@@ -574,6 +898,55 @@ can finish without a second merge. A receipt written later can name
 a newer tip. Your branch still checks changes it inherited.
 If the run is already in `report`, finish the report, advance to
 `done` and release the claim.
+
+## Where should a new local ticket start?
+
+If you want a branch to review in a project without a remote, work in the primary checkout.
+To merge locally in an attended session, authorize the merge, keep the configured integration
+branch checked out there and open the ticket in a linked worktree sharing the project state.
+Use that worktree through verification and sealing. Check `integrated` on the seal result
+or `landed` on the landing result before reporting a merge. A ticket can reach `done`
+on a branch. Existing work, unattended runs and remote reviews retain their own handoff rules.
+
+## I approved two exact commits. How do I keep that limit?
+
+For an attended local merge without a remote, compare both branch tips with the
+decision before answering a parked question. Keep a mismatch parked. Reuse the
+existing work and run its checks. A previous pass alone gives no permission.
+
+When the verified ticket is ready to merge, use the short branch names and full
+commit IDs from the decision. For instance, with the reviewed values saved in
+`reviewed_head` and `reviewed_tip`:
+
+```sh
+sstack seal labels --session review --expect-merge factory/labels "$reviewed_head" dev "$reviewed_tip"
+```
+
+The same option works with local `land`. The kernel compares the pair under its
+landing lock and again after running checks. If the pair changes, preserve the
+work and park for a new decision. A failed attempt does not store a permanent
+hold. Carry the same restriction on retries. A separate Git process outside
+sstack can still change a checkout between a check and the commit.
+
+If a project check stages a file, sstack refuses the changed index and tries
+to abort the merge. The `tree_changed` error names the Git tree containing
+the staged content. Inspect it with `git ls-tree -r TREE` while it is still
+available locally. Correct the check before trying again.
+
+## Did the repair pass the original review check?
+
+After a reviewer reproduces a fault, someone else may reuse the test filename.
+Use `sstack finding list ID` to identify the original command. Read the
+corresponding `finding N` result in `sstack verify`. A separate test at the same
+path can pass while the original fault remains.
+
+For a retained project test, sstack temporarily restores the reviewer's copy.
+Use a dedicated review directory and name the file or discovery directory in
+the command so the runner can find its helpers. The checkout journal restores
+the replacement and its permissions. Staged edits remain separate. If a link
+or directory obstructs the file, move the conflicting path aside before retrying.
+After an interruption, check `sstack doctor` and recover with `sstack repair`.
+A successful replay answers just that finding. The ordinary checks still apply.
 
 ## My change passed. Why did the local merge stop?
 
@@ -599,6 +972,19 @@ merge, sstack reruns the proven command. If the proposal fails and the integrati
 the tip stays put. Follow `next_step` in the worker's checkout. Bring in the current integration
 branch, reproduce with the named command, repair the behavior and verify again. An
 `inconclusive` result alone allows landing and leaves the behavior unconfirmed.
+
+A **mapped feature check** has one more comparison on a fresh local merge.
+Suppose a batch of eight passed on a branch whose limit was ten. Another
+worker lowered the limit to five. The same check fails on the destination
+because the batch is absent and on the proposed merge because eight is too
+many. Both commands can exit 1. A current pass for that exact check on the
+verified branch is evidence the proposal lost something. sstack stops the
+merge. A different check that was already failing stays inconclusive.
+
+Inspect the individual checks, reproduce the combination, repair the behavior
+and verify the new work. Get a fresh decision if the original approval named
+specific commits. A later verification replaces earlier evidence. If it can
+no longer demonstrate that behavior, check it directly before claiming recovery.
 
 Permissions and completed merge receipts keep their existing rules. See the
 [line checks](paper/research/crossing/README.md) and [combined behavior](paper/research/tandem/README.md).

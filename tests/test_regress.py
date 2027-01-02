@@ -79,3 +79,18 @@ def test_verify_fails_when_a_shipped_lock_was_changed(cli, project):
     assert code == 0, data
     items = {item["check"]: item["result"] for item in data["evidence"]}
     assert (data["verdict"], items.get("regress-lock")) == ("fail", "fail")
+
+
+def test_a_shipped_example_with_only_skips_is_not_counted_as_exercised(cli, project):
+    (project / "test_service.py").write_text("""import unittest
+
+
+class Service(unittest.TestCase):
+    @unittest.skip("offline")
+    def test_service(self):
+        pass
+""")
+    shipped(cli, project, "a", "python3 -m unittest -q\n")
+    code, data, _ = cli(project, "regress")
+    assert code == 0 and data["cases"] == 0 and data["skipped"] == 1, data
+    assert data["evidence"][0]["result"] == "skipped" and "nothing was checked" in data["note"]

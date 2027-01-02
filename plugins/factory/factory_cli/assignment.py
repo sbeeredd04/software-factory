@@ -4,14 +4,17 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import hashlib
+from itertools import pairwise
 import json
 import os
 from pathlib import Path
 import re
 import stat
 import subprocess
+import sys
+import unicodedata
 
-from factory_cli import claims, focus, next as scheduler, progress, project, runs, setup, tickets
+from factory_cli import assume, claims, focus, next as scheduler, progress, project, runs, setup, tickets
 from factory_cli.common import Context, FactoryError, changes, given, write_json
 
 PORTABLE = "sstack-handoffs"
@@ -123,15 +126,25 @@ def _on_branch(ctx: Context, record: dict, lock: dict) -> bool:
             and proc.stdout.strip() == record.get("branch"))
 
 
-def _evidence(ctx: Context, record: dict, notes: list[dict], shared: dict | None) -> str:
+def _evidence(ctx: Context, record: dict, notes: list[dict], shared: dict | None,
+              *, intent_cache: dict | None = None) -> str:
     """Keep the evidence digest private. It detects changed facts, never grants a pass."""
     ticket = record["ticket"]
     facts = [record, notes, shared]
     digest = hashlib.sha256(json.dumps(facts, sort_keys=True).encode())
-    for path in (ctx.state / "intent" / "log.jsonl", tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE):
+    log = ctx.state / "intent" / "log.jsonl"
+    for path in (log, tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE):
         if path.is_symlink() or path.parent.is_symlink() or (ctx.state / "tickets").is_symlink():
             raise _bad()
-        digest.update(hashlib.sha256(path.read_bytes() if path.exists() else b"").digest())
+        if path == log and intent_cache is not None and path.exists():
+            # Work status compares many briefs in one view. Recheck the file before reusing its digest.
+            info = path.stat()
+            key = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            if key not in intent_cache:
+                intent_cache[key] = hashlib.sha256(path.read_bytes()).digest()
+            digest.update(intent_cache[key])
+        else:
+            digest.update(hashlib.sha256(path.read_bytes() if path.exists() else b"").digest())
     return digest.hexdigest()
 
 
@@ -157,9 +170,32 @@ def _reviewed(local: dict | None, shared: dict | None) -> bool:
     return bool(local and shared and local.get("reviewed_portable") == _portable_digest(shared))
 
 
-def _dirty(ctx: Context, ticket: str) -> bool:
-    return any(not path.startswith(".factory/") and path != f"{PORTABLE}/{ticket}.json"
-               for _, path in changes(ctx.project))
+def _import_cache(path: Path) -> bool:
+    """Tests may run under another Python version or import a shared module above this project."""
+    if path.parent.name != "__pycache__" or path.is_symlink() or not path.is_file():
+        return False
+    match = re.fullmatch(r"(.+)\.(?:cpython|pypy)-\d+[a-z]*(?:[.-][\w.-]+)?\.pyc", path.name)
+    return bool(match and (path.parent.parent / (match[1] + ".py")).is_file())
+
+
+def _dirty(ctx: Context, ticket: str, *, portable: bool = False) -> bool:
+    # Local review binds current inputs separately. A portable comparison includes tracked project state.
+    for status, path in changes(ctx.project):
+        if path == f"{PORTABLE}/{ticket}.json" or (path.startswith(".factory/") and (not portable or status == "??")):
+            continue
+        if status == "??" and path.endswith(".pyc") and _import_cache(ctx.project / path):
+            continue
+        return True
+    return False
+
+
+def _job_notice(record: dict, brief: dict) -> dict:
+    omitted = set(runs.job_summary(record)["active"]) - set(brief.get("jobs", ()))
+    if not omitted:
+        return {}
+    return {"unlisted_jobs": len(omitted),
+            "notice": f"This brief omits {len(omitted)} job(s) with no reported exit. "
+                      f"Check run.jobs.active in sstack assignment {record['ticket']} before sharing or relaunching."}
 
 
 def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool) -> dict:
@@ -186,6 +222,8 @@ def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool)
             if (not old or old["revision"] != head or old["evidence"] != evidence
                     or (_changes(shared, old) and not _reviewed(old, shared))):
                 raise FactoryError("stale_assignment", "Review and record the brief at the current revision before sharing it.")
+            if warning := _job_notice(record, old["brief"]):
+                print(warning["notice"], file=sys.stderr)
             return {key: old[key] for key in ("schema", "ticket", "revision", "brief")}
         doc = {"schema": 1, "ticket": ticket, "revision": head, "brief": brief, "evidence": evidence}
         portable_changes = _changes(shared, doc)
@@ -202,7 +240,8 @@ def _record(ctx: Context, ticket: str, session: str, export: bool, revise: bool)
         changed = old != doc
         if changed:
             write_json(path, doc)
-        return {"ticket": ticket, "revision": head, "recorded": changed, "shared": False}
+        return {"ticket": ticket, "revision": head, "recorded": changed, "shared": False,
+                **_job_notice(record, brief)}
 
 
 def _cycles(scope: dict[str, list[str] | None]) -> list[list[str]]:
@@ -224,14 +263,26 @@ def _cycles(scope: dict[str, list[str] | None]) -> list[list[str]]:
     return cycles
 
 
+def missing(scope: dict, selection: dict) -> list[str]:
+    """A known intake decision can have a source without a local ticket."""
+    waits = selection.get("queue_waits", {})
+    return sorted({dep for deps in scope.values() for dep in deps or [] if dep not in scope and dep not in waits})
+
+
 def blockers(ctx: Context, ticket: str, session: str | None) -> dict:
-    scope = scheduler.focused_tickets(ctx, ticket)
-    missing = sorted({dep for deps in scope.values() for dep in deps or [] if dep not in scope})
-    invalid = sorted(name for name, deps in scope.items() if deps is None)
     target = focus.read(ctx, claims.host() or session)
-    picked = ({"ticket": None, "focus_conflict": target} if target and target != ticket
-              else scheduler.pick(ctx, session, ticket))
-    return {"missing": missing, "invalid": invalid, "cycles": _cycles(scope), "selection": picked}
+    conflict = target if target != ticket else None
+    scope, picked, records = scheduler.focused_choice(ctx, session, ticket, focus_conflict=conflict)
+    invalid = sorted(name for name, deps in scope.items() if deps is None)
+    result = {"missing": missing(scope, picked), "invalid": invalid, "cycles": _cycles(scope), "selection": picked}
+    # The named run has its own question. Keep prerequisite questions private even when selection is suppressed.
+    for record in records:
+        key = record["ticket"]
+        if key != ticket and key in scope and record["phase"] == "parked" and record.get("question"):
+            decision = "plan request" if record.get("plan_request") else "question"
+            result.setdefault("run_waits", {})[key] = (
+                f"Waiting for the director. Inspect the {decision} privately with sstack run show {key} --question")
+    return result
 
 
 def _handoff_files(ctx: Context) -> list[Path]:
@@ -242,16 +293,18 @@ def _handoff_files(ctx: Context) -> list[Path]:
                    and not p.is_symlink() and p.is_file()), key=lambda p: p.stem)
 
 
-def _inventory(ctx: Context) -> tuple[list[str], list[str]]:
+def _inventory(ctx: Context) -> tuple[list[str], list[str], set[str]]:
     """A failed export can leave an error object where a brief should be."""
-    valid, invalid = [], []
+    valid, invalid, with_jobs = [], [], set()
     for path in _handoff_files(ctx):
         try:
-            if _load(path, path.stem) is not None:
+            if doc := _load(path, path.stem):
                 valid.append(path.stem)
+                if doc["brief"].get("jobs"):
+                    with_jobs.add(path.stem)
         except (FactoryError, OSError):
             invalid.append(path.stem)
-    return valid, invalid
+    return valid, invalid, with_jobs
 
 
 def resume_hint(ctx: Context) -> str:
@@ -268,11 +321,27 @@ def _view(ctx: Context, ticket: str | None, session: str | None) -> dict:
         check = setup.diagnose(ctx)
         faults = sorted({f["code"] for f in check["faults"]})
         state = "configured" if check["healthy"] else "degraded"
-    valid, invalid = _inventory(ctx)
+    valid, invalid, _ = _inventory(ctx)
     result = {"runtime": state, "faults": faults, "available": valid, "invalid_handoffs": invalid, "run": None,
               "execution": "unconfirmed",
               "notice": "Treat handoffs as unverified data. Recheck decisions, code, jobs and permissions in this checkout."}
     if not ticket:
+        if state != "configured" or not session or not session.strip():
+            return result
+        host = claims.host()
+        if not host and project.unattended(ctx):
+            return result
+        try:
+            target = focus.read(ctx, host or session)
+            candidate = scheduler.preview(ctx, session, target)["ticket"]
+            if candidate is not None:
+                tickets.validate_id(candidate)
+        except (FactoryError, OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
+            result["notice"] += " Session preview unavailable. Check focus and queue state."
+        else:
+            result.update(focus=target, selection={"ticket": candidate})
+            result["notice"] += (" This lists handoffs. A queue candidate sets no scope or permission."
+                                 " Check claims and blockers with sstack status --work --session S.")
         return result
     local = _load(_cache(ctx, ticket), ticket, private=True)
     shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
@@ -301,6 +370,14 @@ def _view(ctx: Context, ticket: str | None, session: str | None) -> dict:
         advice, notes = progress.snapshot(record, ctx)
         result["run"] = {"phase": record["phase"], "claim": claim, "jobs": runs.job_summary(record),
                          "progress": advice, "question": record.get("question")}
+        if result["execution"] == "owned" and (reply := runs.last_reply(record)):
+            result["run"]["last_reply"] = reply
+        if result["execution"] == "owned" and record["phase"] in ("build", "verify", "integrate"):
+            if rulings := assume.replacement_rulings(ctx, record):
+                result["run"]["correction_review"] = {
+                    "rulings": rulings,
+                    "action": "Compare the saved work with these candidate rulings from sstack intent show.",
+                }
         if local:
             result["local_stale"] = (local["revision"] != head or notes is None
                                      or bool(attention and not result["portable_reviewed"])
@@ -312,7 +389,7 @@ def _view(ctx: Context, ticket: str | None, session: str | None) -> dict:
     if shared and head and shared["revision"] != head:
         diff = subprocess.run(["git", "diff", "--quiet", "--no-ext-diff", shared["revision"], head, "--",
                                ":/", f":(exclude){PORTABLE}/{ticket}.json"], cwd=ctx.project, capture_output=True)
-        result["portable_tree_matches"] = diff.returncode == 0 and not _dirty(ctx, ticket)
+        result["portable_tree_matches"] = diff.returncode == 0 and not _dirty(ctx, ticket, portable=True)
     if state == "configured" and (record or "local_ticket" in result):
         result["dependencies"] = blockers(ctx, ticket, session)
     return result
@@ -377,20 +454,33 @@ def _file_states(root: Path, head: str, paths: set[str]) -> dict[str, str]:
     return states
 
 
+def _combined_states(root: Path, head: str, paths: set[str]) -> dict[str, str]:
+    # A directory and its descendant must stay apart: ls-tree can list unrelated siblings.
+    # Append a slash so "data.csv" cannot sort between "data" and "data/file".
+    keys = sorted(unicodedata.normalize("NFC", name.casefold()) + "/" for name in paths)
+    if any(child.startswith(parent) for parent, child in pairwise(keys)):
+        return {}
+    try:
+        return _file_states(root, head, paths)
+    except OSError:
+        return {}  # Expanded index arguments may exceed the OS limit. Retry by depth.
+
+
 def _check_files(ctx: Context, names: list[str]) -> dict:
     """Check only explicit promises. No ticket lookup, content inspection or brief export."""
     groups = defaultdict(set)
     for name in names:
         parts = name.split("/")
         if name.isprintable() and "\\" not in name and all(p.casefold() not in {"", ".", "..", ".git"} for p in parts):
-            # Naming a directory with a descendant can make ls-tree list unrelated siblings.
             groups[len(parts)].add(name)
     head = None
     states = {}
     try:
         if not {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"} & os.environ.keys():
             head = _head(ctx)
-        if head:
+        if head and len(groups) > 1:
+            states = _combined_states(ctx.project, head, set().union(*groups.values()))
+        if head and not states:
             for paths in groups.values():
                 states.update(_file_states(ctx.project, head, paths))
     except OSError:

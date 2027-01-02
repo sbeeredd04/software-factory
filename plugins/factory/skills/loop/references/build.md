@@ -41,7 +41,7 @@ If the director agrees it is not a bug, ground closes the run with the evidence 
 - Add or edit a test that fails without the change and passes with it; run it. Verify runs each
   test file the diff adds or edits on the base and the change; with none and no frozen example
   it fails `discriminate`, unless only documentation changed or the change keeps the behaviour (`verify.md`).
-- Small steps; after each working one: `git add <paths>` by name (leave `.factory/` to
+- Work in small steps. When authorized to commit, `git add <paths>` by name (leave `.factory/` to
   integrate), read `git diff --cached` for keys, tokens, passwords, private keys
   (`BEGIN ... PRIVATE KEY`) and `.env` content (found one: `git restore --staged <path>`, read
   the secret from the environment instead, stage again), then

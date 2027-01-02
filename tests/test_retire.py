@@ -78,6 +78,29 @@ def test_a_struck_pick_can_be_taken_out_of_the_checks_and_is_listed(cli, shop: P
     assert cli(shop, "verify-lock", "t1")[1]["ok"] is True
 
 
+def test_only_the_run_that_retired_an_example_gets_it_at_handoff(cli, shop: Path):
+    from test_queue_revision import ok
+
+    rework(cli, shop)
+    assert retire(shop)[0] == 0
+    ticket = "t1-fix-1"
+    assert "context" not in ok(shop, cli, "begin", ticket, "--session", "s")
+    ok(shop, cli, "run", "release", ticket, "--session", "s")
+    other = ("begin", "t2", "--session", "other", "--context")
+    fresh = ok(shop, cli, *other, "--ask", "Price of six", "--branch", "factory/t1")
+    assert "retired_examples" not in fresh["context"]
+    assert "retired_examples" not in ok(shop, cli, *other)["context"]
+    ok(shop, cli, "run", "release", "t2", "--session", "other")
+
+    resume = ("begin", ticket, "--session", "relief", "--context")
+    resumed = ok(shop, cli, *resume)["context"]
+    checked = ok(shop, cli, "verify", ticket, "--session", "relief")
+    taken_back = ok(shop, cli, "strike", ticket, "1", "--session", "relief", stdin=PICK)
+    assert taken_back["struck"] == checked["overturned"][0]
+    assert "retired_examples" not in ok(shop, cli, *resume)["context"]
+    assert resumed["retired_examples"] == [{"ticket": "t1", "example": f"examples/{NAME}", "entry": "I1"}]
+
+
 def test_the_later_checks_leave_it_out_too(cli, shop: Path):
     rework(cli, shop)
     assert cli(shop, "regress")[1]["error"]["code"] == "regression"
@@ -237,3 +260,185 @@ def test_an_open_run_takes_back_its_own_example(cli, shop: Path):
     assert "factory retire t2 t2/accept-one.sh --entry I1" in verify(cli, shop, "t2")["brief"]
     assert retire(shop, example="t2/accept-one.sh", ticket="t2")[0] == 0
     assert verify(cli, shop, "t2")["verdict"] == "pass"
+
+
+@pytest.mark.parametrize("ticket", ["t1", "t2"], ids=["own", "regression"])
+def test_retiring_an_example_the_pass_ran_reopens_verification(cli, tmp_path: Path, ticket: str):
+    """A retirement changes check coverage even when neither the patch nor the frozen files changed."""
+    project = picked(cli, tmp_path)
+    session = ("--session", "s")
+    if ticket == "t2":
+        assert cli(project, "seal", "t1", *session)[1]["phase"] == "done"
+        assert cli(project, "begin", ticket, *session, "--ask", "Bundle twenty", "--branch", "factory/t1")[0] == 0
+        write(project, {"price.py": "def price(n):\n    return 1500 if n == 20 else n * 90 if n == 12 else n * 100\n",
+                        "tests/test_twenty.py": f"{HEAD}def test_twenty():\n    assert price(20) == 1500\n"})
+        assert verify(cli, project, ticket)["verdict"] == "pass"
+    assert cli(project, "intent", "append", "--type", "decision", "--text", RULE)[0] == 0
+    assert retire(project, ticket=ticket, env=UNATTENDED)[1]["error"]["code"] == "attended_only"
+    assert verify(cli, project, ticket)["error"]["code"] == "wrong_phase"
+    assert retire(project, ticket=ticket)[0] == 0
+    assert f"factory verify {ticket}" in cli(project, "next", "--ticket", ticket, *session)[1]["reason"]
+    assert cli(project, "run", "advance", ticket, "report", *session)[1]["error"]["code"] == "unbound_verdict"
+    assert cli(project, "seal", ticket, *session)[1]["error"]["code"] == "unbound_verdict"
+    rerun = verify(cli, project, ticket)
+    assert rerun["verdict"] == "pass"
+    assert [e["result"] for e in rerun["evidence"] if e["check"].endswith(NAME)] == ["skipped"]
+    assert retire(project, ticket=ticket)[0] == 0
+    assert verify(cli, project, ticket)["error"]["code"] == "wrong_phase"
+
+
+def test_merge_lock_serializes_retirement_and_restoration(cli, tmp_path: Path):
+    from factory_cli import intent
+
+    if intent.fcntl is None:
+        pytest.skip("requires file locking")
+    project = picked(cli, tmp_path)
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    strike = ("strike", "t1", "1", "--session", "s")
+    with intent.rule_lock(ctx):
+        assert run_cli(project, *strike, stdin=RULE)[1]["error"]["code"] == "principles_busy"
+    assert run_cli(project, *strike, stdin=RULE)[1]["entry"] == "I1"
+    with intent.rule_lock(ctx):
+        assert retire(project, ticket="t1")[1]["error"]["code"] == "principles_busy"
+    assert not retirement.retired(ctx, "t1")
+    assert retire(project, ticket="t1")[0] == 0
+    assert retirement.retired(ctx, "t1")
+
+
+def test_merge_blocks_new_rulings_but_keeps_notes_and_proposals_available(cli, project):
+    from factory_cli import intent
+
+    if intent.fcntl is None:
+        pytest.skip("requires file locking")
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    append = ("intent", "append", "--text", "Keep directory order", "--type")
+    with intent.rule_lock(ctx):
+        for kind in ("decision", "principle", "preference"):
+            code, data, _ = cli(project, *append, kind)
+            assert code == 1 and data["error"]["code"] == "principles_busy"
+        assert cli(project, *append, "note")[0] == 0
+        assert cli(project, *append, "decision", "--pending")[0] == 0
+    assert cli(project, *append, "decision")[0] == 0
+
+
+@pytest.mark.parametrize("case", ["retired", "mixed", "denied", "busy"])
+def test_retiring_a_failing_example_while_verify_runs(cli, project, tmp_path, case):
+    """Hold the change-side assertion until the owner has acted. Only current failures spend an attempt."""
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import nullcontext
+
+    from factory_cli import intent
+
+    if case == "busy" and intent.fcntl is None:
+        pytest.skip("requires file locking")
+    session = ("--session", "s")
+    assert cli(project, "setup", "--commit")[0] == 0
+    assert cli(project, "begin", "t1", *session, "--ask", "Display a greeting", "--lane", "fast")[0] == 0
+    check = """from pathlib import Path
+import time
+text = Path('greeting.txt').read_text()
+Path('../reading').touch()
+end = time.monotonic() + 15
+while not Path('../released').exists() and time.monotonic() < end:
+    time.sleep(0.01)
+assert text == 'hello'
+"""
+    files = {"accept-hello.py": check, "NO_REJECT.md": "No input."}
+    if case == "mixed":
+        files["accept-independent.sh"] = "test -f other.txt\n"
+    assert cli(project, "ticket", "draft", "t1", *session, stdin=json.dumps(files))[0] == 0
+    assert cli(project, "freeze", "t1", "--before-build")[0] == 0
+    (project / "greeting.txt").write_text("welcome")
+    assert cli(project, "intent", "append", "--type", "decision", "--text", "Show welcome instead of hello.")[0] == 0
+    guard = intent.rule_lock(Context(project=project, plugin_root=PLUGIN)) if case == "busy" else nullcontext()
+    with guard, ThreadPoolExecutor(1) as pool:
+        verifying = pool.submit(cli, project, "verify", "t1", *session)
+        try:
+            end = time.monotonic() + 15
+            while not (tmp_path / "reading").exists():
+                assert not verifying.done() and time.monotonic() < end
+                time.sleep(0.01)
+            if case != "busy":
+                code, data = retire(project, example="t1/accept-hello.py", ticket="t1", env=UNATTENDED if case == "denied" else None)
+                if case == "denied":
+                    assert code == 1 and data["error"]["code"] == "attended_only"
+                else:
+                    assert code == 0, data
+        finally:
+            (tmp_path / "released").touch()
+        code, data, _ = verifying.result()
+    record = cli(project, "run", "show", "t1")[1]
+    if case in ("mixed", "denied"):
+        assert (code, data["verdict"], record["phase"], record["attempts"]) == (0, "fail", "build", 1)
+        expected = "accept-independent.sh" if case == "mixed" else "accept-hello.py"
+        assert [Path(e["check"]).name for e in data["evidence"] if e["result"] == "fail"] == [expected]
+        return
+    assert code == 1 and data["error"]["code"] == ("principles_busy" if case == "busy" else "examples_changed")
+    assert (record["phase"], record["attempts"]) == ("verify", 0)
+    assert not any(entry["event"] == "verdict" for entry in record["history"])
+    assert "factory verify t1 --session s" in cli(project, "next", "--ticket", "t1", *session)[1]["reason"]
+    assert cli(project, "seal", "t1", *session)[0] == 1
+    retry = verify(cli, project, "t1")
+    assert retry["verdict"] == "fail"
+    expected = "discriminate" if case == "retired" else "accept-hello.py"
+    assert [Path(e["check"]).name for e in retry["evidence"] if e["result"] == "fail"] == [expected]
+
+
+def test_retirement_context_uses_the_same_inventory_for_restoration_and_links_only_matching_rulings():
+    def retired(name):
+        return {"example": "examples/accept-" + name + ".sh", "by": "b", "entry": "I1", "text": RULE}
+
+    first, second = retired("one"), retired("two")
+    old = {"ticket": "a", "history": [{"event": "retired", "detail": row} for row in (first, second)]}
+    claim = {"ticket": "b", "history": [{"event": "struck", "at": "now", "detail": {
+        "text": retirement._line("a", first), "instead": PICK}}]}
+    view = {"active": [{"id": "I1", "type": "decision", "text": PICK}]}
+    expected = {"ticket": "a", "example": second["example"]}
+    assert retirement.handoff("b", [old, claim], view) == [expected]
+    assert retirement.handoff("b", [old], view) == []
+    partial = {"ticket": "other", "history": [{"event": "retired"}]}
+    assert retirement.handoff("b", [partial, old, claim], {}) == [expected]
+    view["active"].append({"type": "decision"})
+    assert retirement.handoff("b", [old, claim], view) == [expected]
+
+
+def test_large_retirement_list_reuses_the_branch_inventory_and_returns_no_partial_paths(cli, shop: Path, monkeypatch):
+    from factory_cli import begin, runs
+
+    rework(cli, shop)
+    assert retire(shop)[0] == 0
+    reads = []
+    inventory = runs.list_runs
+
+    def many(ctx):
+        records = inventory(ctx)
+        reads.append(1)
+        owner = next(row for row in records if row["ticket"] == "t1")
+        event = next(row for row in owner["history"] if row["event"] == "retired")
+        for n in range(20):
+            path = f"examples/accept-{n}-{'x' * 112}.sh"
+            owner["history"].append({**event, "detail": {**event["detail"], "example": path}})
+        return records
+
+    monkeypatch.setattr(runs, "list_runs", many)
+    args = (Context(shop, PLUGIN), "t1-fix-1", "s", "", None, None, None)
+    assert "context" not in begin.begin(*args)
+    ordinary = len(reads)
+    reads.clear()
+    snapshot = begin.begin(*args, context=True)["context"]
+    assert len(reads) == ordinary
+    assert snapshot["retired_example_count"] == 21 and "retired_examples" not in snapshot
+    assert snapshot["intent"]["active"][0]["id"] == "I1"
+
+
+def test_handoff_keeps_identically_named_examples_from_different_tickets():
+    def owner(ticket):
+        detail = {"by": "fix", "example": "examples/accept-common.sh", "entry": "I1", "text": RULE}
+        return {"ticket": ticket, "history": [{"event": "retired", "detail": detail}]}
+
+    for first, second in (("a", "b"), ("b", "a")):
+        rows = retirement.handoff("fix", [owner(first), owner(second), {"ticket": "fix", "history": []}], {})
+        assert sorted((item["ticket"], item["example"]) for item in rows) == [
+            ("a", "examples/accept-common.sh"), ("b", "examples/accept-common.sh")
+        ]

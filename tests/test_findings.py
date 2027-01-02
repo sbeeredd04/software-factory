@@ -395,6 +395,92 @@ def test_a_review_may_put_its_tests_into_the_project(cli, project: Path):
     assert data["verdict"] == "pass"
 
 
+@pytest.mark.parametrize("settled", [False, True])
+def test_reused_review_paths_do_not_change_the_finding(cli, project, settled):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    test = lane / "check.py"
+    test.write_text(VALUE_TEST, encoding="utf-8")
+    command = "python3 -B -m pytest -q check.py::test_value_is_not_bad"
+    assert add(cli, lane, command)[1]["finding"]["status"] == "proven"
+    if settled:
+        assert reviewed(cli, lane)["statuses"] == ["blocking"]
+
+    replacement = "def test_value_is_not_bad():\n    assert True\n"
+    test.write_text(replacement, encoding="utf-8")
+    test.chmod(0o640)
+    git(lane, "add", "check.py")
+    staged = git(lane, "ls-files", "--stage", "check.py")
+    for text, expected in (("bad", "fail"), ("good", "pass")):
+        (lane / "value.txt").write_text(text + "\n", encoding="utf-8")
+        draft = replacement.replace("True", str(text == "bad"))
+        test.write_text(draft, encoding="utf-8")
+        data = cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)[1]
+        finding, = [item for item in data["evidence"] if item["check"] == "finding 1"]
+        assert finding["result"] == data["verdict"] == expected
+        assert test.read_text(encoding="utf-8") == draft and test.stat().st_mode & 0o777 == 0o640
+        assert git(lane, "ls-files", "--stage", "check.py") == staged
+
+
+def test_replay_preserves_a_separate_product_edit_and_runner_access(project):
+    ctx = Context(project=project, plugin_root=project)
+    script = project / "audit.sh"
+    script.write_text("replacement")
+    script.chmod(0o750)
+    product = project / "defaults.json"
+    product.write_text("current")
+    files = {"defaults.json": "old", "audit.sh": "original"}
+    findings.write_json(findings._kept(ctx, "t1", 1), files)
+    with findings.with_its_tests(ctx, "t1", {"n": 1, "command": "./audit.sh"}):
+        assert product.read_text() == "current"
+        assert script.read_text() == "original" and script.stat().st_mode & 0o777 == 0o700
+    assert product.read_text() == "current"
+    assert script.read_text() == "replacement" and script.stat().st_mode & 0o777 == 0o750
+
+
+@pytest.mark.parametrize("link", ["parent", "file"])
+def test_review_replay_cannot_follow_a_replaced_path(project, tmp_path, link):
+    ctx = Context(project=project, plugin_root=project)
+    other = tmp_path / "outside"
+    other.mkdir()
+    target = other / "check.py"
+    target.write_text("leave me")
+    parent = project / "probe"
+    if link == "parent":
+        parent.symlink_to(other, target_is_directory=True)
+    else:
+        parent.mkdir()
+        (parent / "check.py").symlink_to(target)
+    findings.write_json(findings._kept(ctx, "t1", 1), {"probe/check.py": "original"})
+    with pytest.raises(FactoryError, match="Cannot replay"), findings.with_its_tests(
+            ctx, "t1", {"n": 1, "command": "python3 -m pytest probe/check.py"}):
+        pytest.fail("ran through a replacement link")
+    assert target.read_text() == "leave me" and (parent / "check.py").samefile(target)
+
+
+def test_a_loose_product_named_in_the_command_still_belongs_to_the_change(cli, project):
+    lane = verified(cli, project, {"value.txt": "bad\n"})
+    assert reviewed(cli, lane, CHECK + " --ignore value.txt")["statuses"] == ["blocking"]
+    (lane / "value.txt").write_text("good\n")
+    assert cli(lane, "verify", "t1", "--session", "t1", *TIMEOUT)[1]["verdict"] == "pass"
+
+
+def test_replay_does_not_capture_project_state_or_use_replacements_for_module_names(project):
+    ctx = Context(project=project, plugin_root=project)
+    (project / "probe.py").write_text("replacement")
+    (project / ".factory").mkdir(exist_ok=True)
+    state = project / ".factory" / "decision"
+    state.write_text("current")
+    cmd = "python3 -m pytest --ignore .factory/decision"
+    assert ".factory/decision" not in findings._tests(ctx, cmd, [])
+    saved = {"probe.py": "original", ".factory/decision": "old"}
+    findings.write_json(findings._kept(ctx, "t1", 1), saved)
+    for command in ("python3 -m unittest probe.Case.test_value", "python3 -m pytest checks/../probe.py"):
+        with findings.with_its_tests(ctx, "t1", {"n": 1, "command": command}):
+            assert state.read_text() == "current"
+            assert (project / "probe.py").read_text() == "original"
+        assert (project / "probe.py").read_text() == "replacement"
+
+
 def test_the_brief_names_a_finding_that_cannot_be_run():
     evidence = [{"check": "finding 1", "command": "python3 -m pytest -q x.py", "result": "inconclusive", "detail": ""}]
     record = {"phase": "integrate", "tier": "medium", "attempts": 0, "budget": {"max_attempts": 3}, "history": []}

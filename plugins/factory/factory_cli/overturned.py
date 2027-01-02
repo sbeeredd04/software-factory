@@ -149,7 +149,10 @@ def found(base: _Base, commands: list[str], timeout: int) -> tuple[list[str], bo
         everything = fair_base.plan(project, base.sha, keep_tests=False)
         edited, read, back = _theirs(project, base.sha, everything)
         if edited:
-            with fair_base.base_view(project, base.sha, frozenset([*edited, "go.mod"])) as view:
+            # Whole-suite runners read the old tests in _run itself. Only pytest and Go inspect declarations.
+            named = any("pytest" in command or command.startswith("go test") for command in commands)
+            files = frozenset([*edited, "go.mod"]) if named else frozenset()
+            with fair_base.base_view(project, base.sha, files) as view:
                 first = _planned(commands, edited, view, project)
                 lines += _compared(base, first, timeout, back, everything, failing_units.Trees(view, view, frozenset(edited)),
                                    lambda command, mine: ", ".join(_blamed(base, command, timeout, mine + read)))

@@ -7,10 +7,11 @@ plan or test. No separate design document or extra approval is needed.
 
 ## First example
 
-For a named change on a fresh fast build or high plan, use the
+For a named change on a fresh fast build or initial full or high plan, use the
 [first example](../skills/loop/references/examples.md) before changing code.
 For a consequential choice, first work through the case below. Keep existing
-locks intact. A retry starts from the previous evidence.
+locks intact. On a resumed fast build, cover the answer with a project test.
+A retry starts from the previous evidence.
 
 ## Find the case that changes the choice
 

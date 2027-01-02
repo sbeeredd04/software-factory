@@ -134,6 +134,63 @@ def test_focused_stop_recovers_the_label_for_an_owned_prerequisite(cli, project)
     assert nxt(project, cli, "--ticket", "goal", "--session", "other-label", env=OWNER)["ticket"] == "prepare"
 
 
+@pytest.mark.parametrize("worker", ["night shift", "-overnight", "prior<session>", "tuesday's worker"])
+def test_recovery_commands_can_select_the_claimed_prerequisite(cli, project, worker):
+    import shlex
+
+    from test_next import create
+
+    fixture(project)
+    focus_on(cli, project)
+    create(project, cli, "prepare", "2026-01-01T00:00:00Z")
+    assert cli(project, "run", "claim", "prepare", f"--session={worker}", env=OWNER)[0] == 0
+    assert cli(project, "run", "job", "prepare", f"--session={worker}", "--job", "labels",
+               "--state", "started", env=OWNER)[0] == 0
+    event = json.dumps({"session_id": HOST, "source": "resume"})
+    status = cli(project, "status", "--hook", stdin=event, env=OWNER)[1]
+    compact = cli(project, "checkpoint", "--hook", stdin=event, env=OWNER)[1]
+    reason = stop(cli, project, env=ALONE | OWNER)["reason"]
+    for note in [status["hookSpecificOutput"]["additionalContext"], compact["resume"], reason]:
+        args = note.split("Run factory next ", 1)[1].split(". If none", 1)[0].removesuffix(".")
+        picked = nxt(project, cli, *shlex.split(args), env=OWNER)
+        assert picked["ticket"] == "prepare" and "labels" in picked["reason"]
+
+
+def test_event_only_resume_orders_claims_by_age_and_skips_the_spent_worker(cli, project, monkeypatch):
+    import shlex
+
+    from conftest import PLUGIN
+    from factory_cli import autopilot, fuel
+    from factory_cli.common import Context
+    from test_next import create
+
+    assert cli(project, "setup", "--portable", "--commit")[0] == 0
+    _imported(project, "goal", after="apple,pear,plum")
+    for fruit in ("apple", "pear", "plum"):
+        _imported(project, fruit)
+    focus_on(cli, project)
+    for day, fruit in enumerate(("pear", "apple"), 1):
+        create(project, cli, fruit, f"2025-12-0{day}T00:00:00Z")
+        assert cli(project, "run", "claim", fruit, "--session", "pick-" + fruit, env=OWNER)[0] == 0
+    monkeypatch.setenv("FACTORY_NOW", "2026-01-01T00:00:00Z")
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    autopilot.mark(ctx, HOST)
+
+    def selected():
+        # The hook carries the host only in its event. The printed command runs under that host.
+        event = json.dumps({"session_id": HOST, "source": "resume"})
+        text = cli(project, "status", "--hook", stdin=event)[1]["hookSpecificOutput"]["additionalContext"]
+        args = text.split("Run factory next ", 1)[1].split(". If none", 1)[0]
+        return shlex.split(args)[-1], nxt(project, cli, *shlex.split(args), env=OWNER)["ticket"]
+
+    assert selected() == ("pick-pear", "pear")
+    fuel.settle(ctx, "first", 10, "pear")
+    assert selected() == ("pick-apple", "apple")
+    assert nxt(project, cli, "--ticket", "goal", "--session", "visitor", env=OWNER)["ticket"] == "plum"
+    assert cli(project, "run", "release", "apple", "--session", "pick-apple", env=OWNER)[0] == 0
+    assert selected() == (HOST, "apple")
+
+
 def test_invalid_focus_document_cannot_dispatch_an_unrelated_ticket(cli, project):
     fixture(project)
     focus_on(cli, project)

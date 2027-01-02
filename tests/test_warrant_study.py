@@ -20,7 +20,14 @@ def test_saved_decisions(study):
     assert result["bus"]["current"]["correct"] == 3
     assert result["archive"]["draft"]["valid"] == 4
     from factory_cli.improvement_trial import evaluate
-    assert evaluate(study.comparison(study.read("observations.json"))) == study.read("verdict.json")
+    assert evaluate(study.comparison(study.read("observations.json"))) == {
+        **study.read("verdict.json"),
+        "metric_by_role": {
+            "fresh": {"better": 4, "tied": 3, "worse": 0},
+            "handoff": {"better": 0, "tied": 1, "worse": 0},
+            "control": {"better": 4, "tied": 3, "worse": 0},
+        },
+    }
 
 
 @pytest.mark.parametrize("key", ["decision", "authority", "revision"])

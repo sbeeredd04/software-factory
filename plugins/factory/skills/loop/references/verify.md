@@ -12,9 +12,11 @@ again only after a change; each run reruns every check and a fail spends an atte
   to settle, leave `factory review` uncalled. Keep open findings and mandatory approvals
   blocking. Where independent review is required, hand off the version for review.
 - `reviewer` `advisory`: before seal, one fresh `factory:reviewer` for each part in `review_parts`, all in one message, not in the
-  background, each given the ticket, branch, base sha, tier and its `part`. An empty list means one for the whole, given
+  background, each given the ticket, branch, base sha, tier, full `review_tree` from this pass and its `part`.
+  An empty list means one for the whole, given
   `review_since` as `since` when that is not empty: an earlier review has read the rest. They read this checkout side by side, so
-  change nothing until the last is done. Then `factory review <id> --session <session>` asks the old code about all they proved:
+  change nothing until the last is done. On `stale_review` get a fresh review of the current pass.
+  Then `factory review <id> --session <session>` asks the old code about all they proved:
   - `blocking`: the run is back in build. Repair every blocking finding. Group by shared
     cause, then recheck each failure. Route unrelated observations through `continuity.md`
     even when the local edit looks small.
@@ -30,8 +32,9 @@ again only after a change; each run reruns every check and a fail spends an atte
 - `limits` `advisory`: before seal, once the review is settled (`factory review` puts the tree back to the
   base for a moment) and your own choices are on the run, one fresh `factory:limits`, not in the background, given the
   ticket, the branch and `limits_base` as its base sha. It returns up to five limits the change adds:
-  places where it refuses, caps or decides something for a user or the product's agent. Nothing
-  blocks on them.
+  places where it refuses, caps or decides something for a user or the product's agent.
+  If no fresh reader is available, skip `assume --limits`. The report says “not listed”.
+  Continue eligible work. This advisory check never replaces a required review.
   - `against` a ruling: take the limit out, or hand over the fact instead of the refusal, commit
     and verify again. Keep it only when the ticket asks for it.
   - The first three that stay and that no choice on the run says already, in the order given, on standard
@@ -51,8 +54,8 @@ again only after a change; each run reruns every check and a fail spends an atte
 - `limits` `skipped`: under five added lines of product code or prompt text, so no list. Moved
   files, tests, docs and what other tickets landed do not count.
 - `overturned` not empty: earlier tests that passed before this change and fail now, read by their old
-  text; you rewrote or deleted them. If the ticket does not ask for that, keep the old behaviour,
-  commit and verify again. If it does, go on: the report shows each line by number.
+  text; you rewrote or deleted them. If the ticket does not ask for that, restore the old behaviour
+  and verify the repair. If it does, go on: the report shows each line by number.
 - `suite`: the whole test suite, run last when it ends within `checks.suite_seconds`, so there is no need to run it by
   hand. `skipped`: it does not, and only the change's and related tests ran; add `--whole-suite` only when the ticket asks
   for a full run.

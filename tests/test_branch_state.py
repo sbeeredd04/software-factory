@@ -93,6 +93,34 @@ def test_a_second_ask_starts_with_the_first_ones_work_in_the_tree(cli, project):
     assert begun["builds_on"] == [{"ticket": "t1", "branch": "factory/t1"}]
 
 
+@pytest.mark.parametrize("committed", [True, False], ids=["committed", "staged"])
+def test_a_detached_head_at_verify_belongs_to_the_run_only_if_it_holds_the_patch(cli, project, committed):
+    from factory_cli import unmerged
+    from factory_cli.common import Context
+    from test_verify_draft import SESSION, TICKET, staged_correction
+
+    staged_correction(cli, project)
+    if committed:
+        git(project, "commit", "-qm", "correct greeting")
+    head = git(project, "rev-parse", "HEAD")
+    assert cli(project, "verify", TICKET, "--session", SESSION)[1]["verdict"] == "pass"
+    assert cli(project, "run", "release", TICKET, "--session", SESSION)[0] == 0
+    if not committed:
+        git(project, "commit", "-qm", "correct greeting")
+    git(project, "add", ".factory/tickets")
+    git(project, "commit", "-qm", "save the ticket")
+    git(project, "switch", "-q", "--detach", head)
+    if not committed:
+        assert unmerged.on(Context(project, PLUGIN), "t2", None) is None
+        return
+    notes = project / "notes.txt"
+    notes.write_text("keep me\n", encoding="utf-8")
+    code, data, _ = cli(project, "begin", "t2", "--session", "h1", "--ask", "Do t2.", env=HOST)
+    assert code == 1 and data["error"]["code"] == "uncommitted", data
+    assert git(project, "branch", "--show-current") == "" and git(project, "rev-parse", "HEAD") == head
+    assert notes.read_text(encoding="utf-8") == "keep me\n" and not (project / ".factory/runs/t2.json").exists()
+
+
 def test_a_ruling_recorded_in_the_first_run_holds_in_the_second(cli, project):
     integration(cli, project)
     done(cli, project, "t1")
@@ -455,4 +483,4 @@ def test_the_lane_a_refusal_names_for_such_a_ticket_is_cut_from_the_remotes_bran
 
     clone, tip = teammate(cli, project, tmp_path)
     step = runs.lane_step(Context(project=clone, plugin_root=PLUGIN), "t3", "h1")
-    assert f"worktree add -b factory/t3 {clone.resolve()}.lanes/t3 {tip}" in step
+    assert f"worktree add --detach {clone.resolve()}.lanes/t3 {tip}" in step

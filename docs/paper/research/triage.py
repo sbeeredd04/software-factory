@@ -55,6 +55,10 @@ def replay_size(raw):
     doc = json.loads(raw)
     require(encode(doc) == raw, "run output formatting changed")
     for run in doc.get("runs", [doc]):
+        # This fixture never lists a decision before its first verdict.
+        first = next(i for i, event in enumerate(run["history"]) if event["event"] == "verdict")
+        boundary = run.pop("numbered_from")
+        require(type(boundary) is int and boundary == first, "unexpected decision numbering boundary")
         for event in run["history"]:
             if event["event"] == "verdict" and event["detail"]["verdict"] == "pass":
                 checks = event["detail"]["binding"].pop("checks")

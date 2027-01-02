@@ -4,18 +4,21 @@ Use the supplied brief or run `factory improve --brief`. Its three leads priorit
 then recurrence. This ranking measures neither severity nor cost. A retry of
 one ticket counts once. Check the totals before describing coverage.
 
-For a normal investigation, use steps 1 and 2, then `factory run show <id>` for
-the selected lead’s two examples and passing comparison. Check the original
-verdict details. A later pass concerns that check only. An absent check, a rerun
-without evidence or an inconclusive retest leaves the outcome unknown. An
+For a normal investigation, use steps 1 and 2. Compare the lead’s examples
+with `factory run show <id> <peer> --check "<label>"`. Include a passing
+ticket before the flag when one is available. Treat commands as private evidence.
+Verdicts can be entered by hand. Read one full record with `factory run show <id>`
+to check its source or diagnostics. A later pass concerns that check only.
+An absent check, a rerun without evidence or an inconclusive retest leaves the outcome unknown. An
 unrelated pass cannot establish recovery. Look for a common mechanism across
 different features. Two failures of a broad suite may have unrelated causes.
 
-For a repeated check on one ticket, `factory improve --brief --ticket <id>`
-can narrow the search.
-The ticket stays first. For an open check, the brief looks for another failure
-and one pass covering both. A recovery on a different command can be skipped.
-If no pass covers the pair, the examples remain and the comparison is empty.
+The project brief keeps each check’s first open failure. A repeated failure
+comes before an unknown outcome, with ties by ticket ID. To investigate a
+specific ticket first, use `factory improve --brief --ticket <id>`.
+For an open check, the brief prefers a recovered peer when one passing ticket
+covers every failed command in both examples. It can skip an unrelated recovery.
+If no peer qualifies, the original examples remain and the comparison is empty.
 
 Use `factory improve` for the full ticket index when the brief omits a relevant
 case. Widen only for contrary evidence, a missing comparison, a specific

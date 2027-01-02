@@ -18,7 +18,6 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -93,11 +92,15 @@ def _git_out(project: Path, *args: str) -> str | None:
         return None
 
 
-@lru_cache(maxsize=None)
+_prefixes: dict[Path, str] = {}
+
+
 def folder(project: Path) -> str:
     """Where the project lies in its repository, such as services/app/; "" at the top of it. Asked once: the guard runs at
     every call of a tool."""
-    return (_git_out(project, "rev-parse", "--show-prefix") or "").removesuffix("\n")
+    if project not in _prefixes:
+        _prefixes[project] = (_git_out(project, "rev-parse", "--show-prefix") or "").removesuffix("\n")
+    return _prefixes[project]
 
 
 def from_project(project: Path, names: Iterable[str]) -> list[str]:
@@ -124,13 +127,15 @@ def changes(project: Path) -> list[tuple[str, str]]:
 def worktrees(project: Path) -> list[tuple[Path, str | None]]:
     """(the project's folder there, the branch checked out) for each worktree of the repository, the main one first. The branch
     is "" on a detached HEAD and None for a bare repository, which holds no files."""
-    inside, found = folder(project), []
+    return list(_worktrees(project))
+
+
+def _worktrees(project: Path) -> Iterator[tuple[Path, str | None]]:
     for block in (_git_out(project, "worktree", "list", "--porcelain") or "").split("\n\n"):
         said = dict(line.partition(" ")[::2] for line in block.splitlines())
         if "worktree" in said:
             branch = None if "bare" in said else said.get("branch", "").removeprefix("refs/heads/")
-            found.append((Path(said["worktree"], inside).resolve(), branch))
-    return found
+            yield Path(said["worktree"], folder(project)).resolve(), branch
 
 
 def state_home(project: Path) -> Path:
@@ -143,7 +148,15 @@ def state_home(project: Path) -> Path:
     of the set-up commit into the main worktree must not hide them. Where the main worktree holds a
     run on the branch checked out here, this is that run's lane, whatever was written into it.
     """
-    main, branch = next(iter(worktrees(project)), (project, None))
+    if project not in _prefixes:
+        # Ask for the prefix once. Only Git's exact answer for an ordinary main
+        # checkout lets us skip the list, including a check for symlinked Git dirs.
+        where = _git_out(project, "rev-parse", "--show-prefix", "--git-dir", "--git-common-dir", "--absolute-git-dir")
+        if where and where.count("\n") == 4:  # Fall back to folder() for paths containing newlines.
+            _prefixes[project] = where.partition("\n")[0]
+            if where == f"\n.git\n.git\n{project.resolve()}/.git\n":
+                return project
+    main, branch = next(_worktrees(project), (project, None))
     if branch is None or main == project.resolve():
         return project
     shared = (main / STATE_DIR).is_dir() and (not _own_records(project) or _begun_in(main, project))

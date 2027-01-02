@@ -67,6 +67,91 @@ def test_parked_run_is_skipped(project, cli):
     assert nxt(project, cli)["ticket"] == "B"
 
 
+@pytest.mark.parametrize("wait", ["ci_pending", "merge_ready"])
+def test_preview_reads_rulings_only_for_waits_and_rechecks_after_a_change(project, monkeypatch, wait):
+    from factory_cli import assume, intent, next as scheduler, runs
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    entries = [{"id": "I1", "type": "decision", "text": "Keep case"}]
+    reads = []
+
+    def read(ctx):
+        reads.append(ctx)
+        return entries
+
+    monkeypatch.setattr(intent, "read_entries", read)
+    history = [{"event": assume.STRUCK, "detail": {"text": "Fold case", "instead": "Keep case"}}]
+    run = {"ticket": "a", "phase": "integrate", "history": history}
+    history.append({"event": "advanced", "phase": "verify", "detail": assume.verification_basis(ctx, run)})
+    history.append({"event": "verdict", "detail": {"verdict": "pass"}})
+    records = [run, {**run, "ticket": "b", "history": history.copy()}]
+    monkeypatch.setattr(runs, "list_runs", lambda ctx: records)
+    reads.clear()
+    assert scheduler.preview(ctx, None, None)["ticket"] == "a"
+    assert not reads
+
+    history.append({"event": wait, "detail": {"pr": 7} if wait == "ci_pending" else {}})
+    assert scheduler.preview(ctx, None, None)["ticket"] == "b"
+    entries.append({"id": "I2", "type": "decision", "text": "Fold case", "supersedes": ["I1"]})
+    assert scheduler.preview(ctx, None, None)["ticket"] == "a"
+
+
+def test_merge_waits_share_branch_discovery_for_one_selection(project, monkeypatch):
+    from factory_cli import next as scheduler, runs, setup_commit
+    from factory_cli.common import Context
+
+    ctx = Context(project, PLUGIN)
+    monkeypatch.setenv("FACTORY_UNATTENDED", "1")
+    records = []
+    monkeypatch.setattr(runs, "list_runs", lambda ctx: records)
+    reads = []
+    branches = setup_commit.branches
+
+    def counted(ctx):
+        reads.append(ctx)
+        return branches(ctx)
+
+    monkeypatch.setattr(setup_commit, "branches", counted)
+    assert scheduler.preview(ctx, None, None)["ticket"] is None and not reads
+    for ticket in ("a", "b"):
+        git(project, "switch", "-qc", f"factory/{ticket}", "main")
+        git(project, "commit", "-qm", ticket, "--allow-empty")
+        event = {"event": "merge_ready", "detail": {"lane_head": git(project, "rev-parse", "HEAD")}}
+        records.append({"ticket": ticket, "phase": "integrate", "history": [event]})
+    waiting = scheduler.preview(ctx, None, None)
+    assert waiting["ticket"] is None and "2 verified" in waiting["reason"]
+    assert reads == [ctx]
+    git(project, "branch", "dev", "factory/b")
+    assert scheduler.preview(ctx, None, None)["ticket"] == "b"
+    assert reads == [ctx, ctx, ctx]  # Second scan and its fresh winner check.
+
+
+@pytest.mark.parametrize("fallback", [None, "other"])
+def test_wake_rechecks_the_winner_after_the_integration_branch_disappears(project, monkeypatch, fallback):
+    from factory_cli import next as scheduler, runs, setup_commit
+    from factory_cli.common import Context
+
+    ready = [{"event": "merge_ready"}]
+    records = [{"ticket": "a", "phase": "integrate", "history": ready, "unattended": True},
+               {"ticket": "b", "phase": "integrate", "history": ready}]
+    if fallback:
+        records.append({"ticket": fallback, "phase": "build", "branch": "main"})
+    monkeypatch.setattr(runs, "list_runs", lambda ctx: records)
+    git(project, "branch", "dev")
+    branches = setup_commit.branches
+
+    def changing(ctx):
+        tips = branches(ctx)
+        if "dev" in tips[0]:
+            git(project, "branch", "-m", "dev", "review")
+        return tips
+
+    monkeypatch.setattr(setup_commit, "branches", changing)
+    picked = scheduler.pick(Context(project, PLUGIN), for_wake=True)
+    assert picked["ticket"] == fallback
+
+
 def test_live_claim_by_another_session_is_skipped(project, cli):
     create(project, cli, "A", "2026-01-01T00:00:00Z")
     create(project, cli, "B", "2026-01-01T00:05:00Z")
@@ -381,3 +466,18 @@ def test_an_unattended_session_offers_only_after_work_of_its_own(project, cli):
 def test_the_agent_that_names_what_comes_next_runs_on_the_model_it_was_measured_with():
     head = (PLUGIN / "agents" / "ahead.md").read_text(encoding="utf-8").split("---")[1]
     assert "\nmodel: opus\n" in head and "\neffort: high\n" in head and "\ntools: Read, Grep, Glob, Bash\n" in head
+
+
+def test_selection_stops_reading_metadata_at_the_first_ready_ticket(project, monkeypatch):
+    from factory_cli import next as scheduler, tickets
+    from factory_cli.common import Context
+
+    reads = []
+    def meta(ctx, key):
+        reads.append(key)
+        return {"after": ["missing"] if key == "a" else []}
+
+    monkeypatch.setattr(tickets, "meta", meta)
+    monkeypatch.setattr(scheduler, "_imported_without_run", lambda *_: ["a", "b", "c"])
+    assert scheduler.preview(Context(project, PLUGIN), None, None)["ticket"] == "b"
+    assert reads == ["a", "b"]

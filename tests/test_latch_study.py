@@ -30,7 +30,14 @@ def test_compact_index_did_not_meet_the_frozen_minimum(replay, cli, project):
     trial = replay.comparison(data)
     rc, answer, _ = cli(project, "improve", "--trial", stdin=json.dumps(trial))
     assert rc == 0
-    assert answer == replay.read("verdict.json")
+    assert answer == {
+        **replay.read("verdict.json"),
+        "metric_by_role": {
+            "fresh": {"better": 1, "tied": 0, "worse": 0},
+            "handoff": {"better": 1, "tied": 0, "worse": 0},
+            "control": {"better": 2, "tied": 0, "worse": 0},
+        },
+    }
     assert answer["gain"] == 7959 and answer["decision"] == "hold"
     assert not answer["adoption_authorized"]
 

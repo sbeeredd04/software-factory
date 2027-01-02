@@ -13,15 +13,23 @@ def _last_verdict(record: dict) -> dict | None:
         detail = entry.get("detail") or {}
         if entry.get("event") in ("verdict", "rerun") and isinstance(detail, dict) and detail.get("verdict"):
             binding = detail.get("binding") or {}
-            values = (item.get("result") for item in detail.get("evidence") or [])
+            evidence = detail.get("evidence") or []
+            values = (item.get("result") for item in evidence)
             results = Counter(value if value in ("pass", "fail", "error", "skipped", "inconclusive") else "unknown"
                               for value in values)
-            return {"result": detail["verdict"], "at": entry.get("at"), "head": binding.get("head"),
+            last = {"result": detail["verdict"], "at": entry.get("at"), "head": binding.get("head"),
                     "diff_sha256": binding.get("diff_sha256"), "checks": dict(results)}
+            if detail["verdict"] == "pass" and detail.get("kernel_checks") is True:
+                last.update(runs.example_skips(record.get("ticket", ""), evidence))
+            if detail["verdict"] == "pass" and (missing := runs.unconfirmed_examples(record.get("ticket", ""), detail)):
+                last["unconfirmed_examples"] = len(missing)
+            if paths := runs.unconfirmed_change_tests(detail):
+                last["unconfirmed_change_tests"] = len(paths)
+            return last
     return None
 
 
-def _brief(ctx: Context, record: dict, head: str | None) -> str:
+def _brief(ctx: Context, record: dict, head: str | None, intent_cache: dict) -> str:
     """Detect a changed record without snapshotting or certifying the working tree."""
     ticket = record["ticket"]
     try:
@@ -31,14 +39,15 @@ def _brief(ctx: Context, record: dict, head: str | None) -> str:
         shared = assignment._load(ctx.project / assignment.PORTABLE / (ticket + ".json"), ticket)
         if local["revision"] != head or (assignment._changes(shared, local) and not assignment._reviewed(local, shared)):
             return "stale"
-        if local["evidence"] != assignment._evidence(ctx, record, progress.observations(ctx, record), shared):
+        notes = progress.observations(ctx, record)
+        if local["evidence"] != assignment._evidence(ctx, record, notes, shared, intent_cache=intent_cache):
             return "stale"
         return "checkout_unchecked"
     except (OSError, FactoryError):
         return "unreadable"
 
 
-def _row(ctx: Context, record: dict, session: str | None, head: str | None) -> dict:
+def _row(ctx: Context, record: dict, session: str | None, head: str | None, intent_cache: dict) -> dict:
     ticket = tickets.validate_id(record["ticket"])
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
     state = "released" if lock is None else "expired" if claims.expired(lock) else "live"
@@ -49,13 +58,16 @@ def _row(ctx: Context, record: dict, session: str | None, head: str | None) -> d
             mine = claims.usable(lock, session, str(ctx.project.resolve()), ctx.lane)
             state = "owned" if mine else "held_elsewhere"
     path = (lock or {}).get("worktree")
-    jobs = runs.job_summary(record)
+    summary = runs.job_summary(record)
+    jobs = {"started_without_exit": summary["active"], "latest_exit": summary["latest"]}
+    if "earlier_failures" in summary:
+        jobs["earlier_failures"] = summary["earlier_failures"]
     return {"ticket": ticket, "phase": record["phase"], "branch": record.get("branch"),
             "checkout": os.path.relpath(path, ctx.project) if path else None,
             "claim": state, "owner": owner, "lease_until": (lock or {}).get("lease_until"),
-            "local_brief": _brief(ctx, record, head),
+            "local_brief": _brief(ctx, record, head, intent_cache),
             "last_verdict": _last_verdict(record), "question_pending": bool(record.get("question")),
-            "jobs": {"started_without_exit": jobs["active"], "latest_exit": jobs["latest"]}}
+            "jobs": jobs}
 
 
 def _blocker(ctx: Context, chosen: str | None, active: list[dict]) -> str | None:
@@ -82,26 +94,34 @@ def _blocker(ctx: Context, chosen: str | None, active: list[dict]) -> str | None
     return None
 
 
-def _action(view: dict) -> str:
+def _action(view: dict, correction: bool = False) -> str:
     if view["runtime"] != "configured":
         return "Inspect setup with sstack doctor before taking work."
     if view["blocker"] == "no_session":
         return "Confirm the unattended host session before taking work."
     if view["blocker"] == "checkout_in_use":
         return "Another worker holds this checkout. Wait or use a separate authorized checkout."
+    if view["blocker"] and view["blocker"] == view["selection"].get("checkout_blocker"):
+        return view["selection"]["reason"]
     if view["blocker"]:
         return "Review the Git or setup blocker separately before starting. Confirm permission for any setup commit."
     ticket = view["selection"]["ticket"]
     if not ticket:
+        if view["selection"].get("queue_attention"):
+            return view["selection"]["reason"]
         for row in view["runs"]:
             if row["question_pending"]:
                 return f"Wait for a decision from the director on {row['ticket']}. Inspect it privately with sstack run show {row['ticket']}."
         waits = [r["wait"] for r in view["runs"] if r.get("wait")]
         if waits:
             return min(waits, key=lambda w: w["owner"] == "github")["next"]
+        if notes := view["selection"].get("queue_waits"):
+            return next(iter(notes.values()))
         return "Check the selection reason and any pending question. No work selected."
     row = next((r for r in view["runs"] if r["ticket"] == ticket), None)
     if row is None:
+        if view["selection"].get("verify_existing"):
+            return view["selection"]["reason"]
         if view["selection"].get("needs_examples"):
             return "Confirm scope, then use sstack begin ID --session S if authorized. Freeze examples before editing."
         return "Confirm scope and inspect frozen examples before creating a run."
@@ -114,7 +134,21 @@ def _action(view: dict) -> str:
     if row["claim"] != "owned":
         return "Review the named assignment and recover a claim before continuing."
     if row["phase"] == "integrate":
-        return "Recheck the patch, reviews and approvals before integration."
+        if correction:
+            return ("A correction needs review. Read sstack intent show and verify the current decision. "
+                    "For work already merged, check sstack next for a follow-up.")
+        advice = "Recheck the patch, reviews and approvals before integration."
+        last = row.get("last_verdict") or {}
+        if last.get("head") and last["head"] == view["revision"]:
+            if count := last.get("unconfirmed_change_tests"):
+                advice = (f"The last pass could not confirm coverage for {count} changed test file{'s' if count != 1 else ''}. "
+                          f"Inspect privately with sstack run show {ticket} --check change-test. " + advice)
+            if skipped := assume.example_skips(last):
+                advice = f"{skipped.capitalize()}. " + advice
+            if count := last.get("unconfirmed_examples"):
+                advice = (f"The last pass left {count} frozen example{'s' if count != 1 else ''} unconfirmed. "
+                          f"Inspect privately with sstack run show {ticket} --check {assume.SAME}. " + advice)
+        return advice
     if row["phase"] in ("build", "verify"):
         return "Review the change against the named ticket and verify it before integration."
     return "Inspect the named run and continue its recorded phase only within scope."
@@ -123,7 +157,8 @@ def _action(view: dict) -> str:
 def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
     if ticket is not None:
         tickets.validate_id(ticket)
-    target = focus.read(ctx, claims.host() or session)
+    host = claims.host()
+    target = focus.read(ctx, host or session)
     if target and ticket is not None and target != ticket:
         raise FactoryError("focus_conflict", f"This session is focused on {target}. Check the goal before continuing.")
     goal = target or ticket
@@ -132,20 +167,35 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
         check = setup.diagnose(ctx)
         runtime = "configured" if check["healthy"] else "degraded"
         faults = sorted({fault["code"] for fault in check["faults"]})
-    scope = scheduler.focused_tickets(ctx, goal) if goal and runtime == "configured" else {}
-    selection = (scheduler.preview(ctx, session, goal) if runtime == "configured"
-                 else {"ticket": None, "reason": "Check project setup."})
+    scan = None
+    if runtime == "configured":
+        if target and host and session == host:
+            scan = scheduler._scan(ctx, tickets.validate_id(target))
+        scope, selection, records = scheduler.focused_choice(ctx, session, goal, preview_only=True, scan=scan)
+    else:
+        scope = {}
+        selection = {"ticket": None, "reason": "Check project setup."}
+        records = runs.list_runs(ctx)
     head = assignment._head(ctx)
-    identity = None if not claims.host() and project.unattended(ctx) else session
+    identity = None if not host and project.unattended(ctx) else session
     active, snapshot = [], None
-    for record in runs.list_runs(ctx):
+    correction = False
+    intent_cache = {}
+    for record in records:
         if goal:
             if record["ticket"] not in scope and record["ticket"] != goal:
                 continue
         elif record["phase"] in ("done", "closed"):
             continue
-        row = _row(ctx, record, identity, head)
-        if record["phase"] == "integrate" and pr_tend.pr_of(record) and not assume.unheld(record):
+        row = _row(ctx, record, identity, head, intent_cache)
+        pr = record["phase"] == "integrate" and pr_tend.pr_of(record)
+        selected = record["ticket"] == selection["ticket"]
+        if selected and record["phase"] == "integrate" and assume.repeated_answer_check(record):
+            correction = True
+        if record["phase"] == "integrate" and (pr or selected) and assume.unheld(record, ctx):
+            if selected:
+                correction = True
+        elif pr:
             try:
                 if snapshot is None:
                     path = ctx.state.joinpath(*pr_tend.STORE)
@@ -159,20 +209,33 @@ def inspect(ctx: Context, ticket: str | None, session: str | None) -> dict:
             except (FactoryError, OSError, AttributeError, TypeError):
                 row["wait"] = pr_tend.wait_info(pr_tend.pr_of(record), "unknown")
         active.append(row)
-    valid, invalid = assignment._inventory(ctx)
+    valid, invalid, with_jobs = assignment._inventory(ctx)
     view = {"goal": goal, "focus": target, "runtime": runtime, "faults": faults,
             "branch": unmerged.checked_out(ctx) or None, "revision": head,
             "state_root": os.path.relpath(ctx.state, ctx.project),
             "handoffs": valid, "invalid_handoffs": invalid, "runs": active,
             "selection": selection, "after": scope, "cycles": assignment._cycles(scope),
-            "missing": sorted({dep for deps in scope.values() for dep in deps or [] if dep not in scope}),
+            "missing": assignment.missing(scope, selection),
             "invalid": sorted(name for name, deps in scope.items() if deps is None),
             "notice": "Local snapshot only. Past verdicts are historical. Selection grants no authority. "
                       "Read tickets/ID/ticket.md under state_root privately for the original request."}
-    view["blocker"] = _blocker(ctx, selection["ticket"], active)
-    view["action"] = _action(view)
+    for name in sorted(with_jobs.intersection((goal, selection["ticket"]))):
+        if any(row["ticket"] == name and row["local_brief"] == "checkout_unchecked" for row in active):
+            continue
+        view["notice"] += f" Review portable.brief.jobs in sstack assignment {name} before reusing a result or retrying."
+    view["blocker"] = _blocker(ctx, selection["ticket"], active) or selection.get("checkout_blocker")
+    view["action"] = _action(view, correction)
     for row in active:
         if row["ticket"] == selection["ticket"] and not view["blocker"]:
             if info := row.get("attention") or row.get("wait"):
                 view["action"] = info["next"] + " " + view["action"]
+    if scan and view["branch"] and not view["blocker"]:
+        local = {r["ticket"]: r["owner"] for r in active if r["claim"] == "held_elsewhere"
+                 and r["checkout"] == "." and r["branch"] == view["branch"] and not r["question_pending"]
+                 and not r["jobs"]["started_without_exit"]}
+        if local:
+            _, chosen, worker = scheduler.focused_route(ctx, host, target, scan=scan)
+            if worker != host and local.get(chosen) == worker:
+                view["action"] += (" This host holds the focused run on this branch under another label."
+                                   f" Check ownership with sstack assignment {chosen} {project.session_arg(worker)}")
     return view

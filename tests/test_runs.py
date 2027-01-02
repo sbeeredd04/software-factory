@@ -301,3 +301,189 @@ def test_create_reads_intent_version(cli, project):
         assert code == 0, data
     start(cli, project)
     assert json.loads(record_file(project).read_text())["intent_version"] == 2
+
+
+def test_show_check_keeps_mixed_commands_and_omissions_without_raw_diagnostics(cli, project, tmp_path):
+    start(cli, project)
+    walk(cli, project, tmp_path, "verify")
+    first = [{"check": "stock", "command": "stock west", "result": "fail", "detail": "private diagnostic"},
+             {"check": "stock", "command": "stock east", "result": "pass"},
+             {"check": "bench", "result": "pass"}, {"check": "bench", "command": None, "result": "pass"},
+             {"check": "clock", "command": "private clock", "result": "pass"}]
+    assert verdict(cli, project, tmp_path, "fail", first)[0] == 0
+    assert advance(cli, project, "verify")[0] == 0
+    assert verdict(cli, project, tmp_path, "pass", first[-1:])[0] == 0
+    args = ("run", "show", T)
+    old = cli(project, *args)[1]
+    code, view, raw = cli(project, *args, "--check", "stock")
+    assert code == 0, view
+    assert "private" not in raw and "clock" not in raw
+    assert view["ticket"] == T and view["check"] == "stock"
+    assert view["created_at"] == old["history"][0]["at"]
+    one, two = view["events"]
+    assert one["results"] == [{"command": "stock west", "result": "fail"}, {"command": "stock east", "result": "pass"}]
+    assert two["verdict"] == "pass" and two["results"] == []
+    assert all(not row["results"] for row in cli(project, *args, "--check", "sto")[1]["events"])
+    bench = cli(project, *args, "--check", "bench")[1]
+    assert [row["command"] for row in bench["events"][0]["results"]] == ["", None]
+    assert cli(project, *args)[1] == old
+
+
+def test_show_check_selected_runs_match_single_reads_in_requested_order(cli, project, tmp_path):
+    start(cli, project)
+    walk(cli, project, tmp_path, "verify")
+    assert verdict(cli, project, tmp_path, "fail", [{"check": "stock", "command": "count", "result": "fail"}])[0] == 0
+    base = git(project, "rev-parse", "HEAD")
+    assert cli(project, "run", "create", "T-2", "--branch", "feat/y", "--base-sha", base)[0] == 0
+    show = ("run", "show")
+    check = ("--check", "stock")
+    first, second = [cli(project, *show, ticket, *check)[1] for ticket in (T, "T-2")]
+    code, data, _ = cli(project, *show, "T-2", T, "T-2", *check)
+    assert code == 0 and data == {"runs": [second, first, second]}
+    for tail, reason in [(("T-2",), "invalid_check"), (("missing", *check), "not_found"),
+                         (("../other", *check), "invalid_ticket")]:
+        code, data, raw = cli(project, *show, T, *tail)
+        assert code == 1 and data["error"]["code"] == reason
+        assert "runs" not in data and "count" not in raw
+
+
+def test_show_check_stops_on_corrupt_selected_record(monkeypatch):
+    from argparse import Namespace
+    from factory_cli.common import FactoryError
+
+    reads = []
+
+    def load(ctx, ticket):
+        reads.append(ticket)
+        return {"ticket": T, "history": []}
+
+    monkeypatch.setattr(runs, "load", load)
+    args = Namespace(ticket=T, others=["T-2", "T-3"], check="stock")
+    with pytest.raises(FactoryError) as err:
+        runs._show(args, None)
+    assert err.value.code == "corrupt_json"
+    assert reads == [T, "T-2"]
+
+
+def test_show_check_does_not_attribute_another_tickets_history_to_this_one(monkeypatch):
+    from argparse import Namespace
+    from factory_cli.common import FactoryError
+
+    args = Namespace(ticket=T, check="stock")
+    records = [{"ticket": "other", "history": []},
+               {"ticket": T, "history": [{"event": "verdict", "detail": {"evidence": "broken"}}]}]
+    for bad in records:
+        monkeypatch.setattr(runs, "load", lambda *_: bad)
+        with pytest.raises(FactoryError) as err:
+            runs._show(args, None)
+        assert err.value.code == "corrupt_json"
+
+
+def test_show_check_reads_the_reader_result_from_kernel_verification(cli, project):
+    from test_features import _verify_project, add
+
+    _verify_project(cli, project, example=True)
+    add(cli, project, "label", "--status", "shipped", "--file", "value.txt", "--test", "grep -qx new value.txt")
+    code, outcome, _ = cli(project, "verify", "t2", "--session", "s")
+    assert code == 0 and outcome["verdict"] == "pass"
+    code, view, _ = cli(project, "run", "show", "t2", "--check", "feature label")
+    assert code == 0
+    event, = view["events"]
+    assert event["event"] == "verdict" and event["verdict"] == "pass"
+    assert event["results"] == [{"command": "grep -qx new value.txt", "result": "pass"}]
+
+
+def test_show_check_recovers_only_the_frozen_gap_on_its_own_verdict(monkeypatch):
+    missing = f".factory/tickets/{T}/examples/accept-offline.py"
+    seen = f".factory/tickets/{T}/examples/accept-control.py"
+    pair = {"check": missing, "command": "private check", "result": "skipped", "detail": "private diagnostic"}
+    held = {**pair, "check": seen, "passed_both": True}
+    claim = {"check": "same-behaviour", "command": "", "result": "skipped", "unconfirmed_examples": 1}
+    rows = [pair, held, {**pair, "check": "test"}, {**pair, "command": "", "check": missing + ".retired"}, claim]
+    history = [{"event": "verdict", "detail": {"verdict": "pass", "kernel_checks": True, "evidence": entries}}
+               for entries in [rows, [held, {"check": "same-behaviour", "command": "", "result": "skipped"}]]]
+    monkeypatch.setattr(runs, "load", lambda *_: {"ticket": T, "history": history})
+    first, last = runs._show_one(None, T, "same-behaviour")["events"]
+    assert first["unconfirmed_examples"] == [missing] and "unconfirmed_examples" not in last
+    assert "private" not in json.dumps(first) and "accept-control" not in json.dumps(first)
+    assert runs._show_one(None, T, seen)["events"][0]["results"][0]["passed_both"] is True
+    assert runs._show_one(None, T, missing)["events"][0]["results"] == [
+        {"command": "private check", "result": "skipped"}]
+    assert "unconfirmed_examples" not in runs._show_one(None, T, "test")["events"][0]
+
+
+@pytest.mark.parametrize("source,total,path", [
+    (False, 1, "accept-a.py"), (True, 2, "accept-a.py"), (True, True, "accept-a.py"),
+    (True, 1, "../accept-a.py"), (True, 1, "/outside"), (True, 1, "bad\nname"),
+])
+def test_show_check_never_guesses_missing_examples(monkeypatch, source, total, path):
+    rows = [{"check": f".factory/tickets/{T}/examples/{path}", "command": "private", "result": "skipped"},
+            {"check": "same-behaviour", "result": "skipped", "unconfirmed_examples": total}]
+    data = {"verdict": "pass", "kernel_checks": source, "evidence": rows}
+    monkeypatch.setattr(runs, "load", lambda *_: {"ticket": T, "history": [{"event": "verdict", "detail": data}]})
+    event, = runs._show_one(None, T, "same-behaviour")["events"]
+    assert "unconfirmed_examples" not in event
+
+
+@pytest.mark.parametrize("path,command", [("helper.py", "run"), ("accept-x", 2), ("accept-x", "  ")])
+def test_saved_comparison_never_points_to_unverified_rows(monkeypatch, path, command):
+    from factory_cli import work_status
+
+    rows = [{"check": f".factory/tickets/{T}/examples/{path}", "command": command, "result": "skipped"},
+            {"check": "same-behaviour", "result": "skipped", "unconfirmed_examples": 1}]
+    detail = {"verdict": "pass", "kernel_checks": True, "evidence": rows}
+    record = {"ticket": T, "history": [{"event": "verdict", "detail": detail}]}
+    monkeypatch.setattr(runs, "load", lambda *_: record)
+    event, = runs._show_one(None, T, "same-behaviour")["events"]
+    assert "unconfirmed_examples" not in event
+    assert "unconfirmed_examples" not in work_status._last_verdict(record)
+
+
+def test_changed_test_names_belong_only_to_their_own_kernel_pass(monkeypatch):
+    names = ["test_owner.py", "test_return.py"]
+    entry = {"check": "change-test", "command": "wrapper", "result": "pass", "detail": "private output"}
+    detail = {"from": "verify", "kernel_checks": True, "verdict": "pass", "evidence": [entry],
+              "binding": {"head": "old", "checks": {"paths": names}}, "unconfirmed_change_tests": names[:1]}
+    next_pass = {**detail, "unconfirmed_change_tests": names[1:]}
+    legacy = {key: value for key, value in detail.items() if key != "unconfirmed_change_tests"}
+    rows = [{"event": "verdict", "detail": d} for d in (legacy, detail, next_pass)]
+    monkeypatch.setattr(runs, "load", lambda *_: {"ticket": T, "history": rows})
+    a, b, c = runs._show_one(None, T, "change-test")["events"]
+    assert "unconfirmed_change_tests" not in a
+    assert b["unconfirmed_change_tests"] == names[:1] and c["unconfirmed_change_tests"] == names[1:]
+    assert "private output" not in json.dumps(b)
+    for fields in ({"kernel_checks": False}, {"verdict": "fail"}, {"binding": {}}, {"evidence": []},
+                   {"evidence": [{**entry, "result": "skipped"}]}, {"unconfirmed_change_tests": names[0]},
+                   {"unconfirmed_change_tests": [names[0], "unrelated.py"]}):
+        assert not runs.unconfirmed_change_tests({**detail, **fields})
+    for paths in ([None], [{}], ["a", "a"], ["/absolute"], ["bad\x00path"], ["test/../conflict"], ["."], ["dir//file"]):
+        assert not runs.unconfirmed_change_tests({**detail, "unconfirmed_change_tests": paths,
+                                                  "binding": {"checks": {"paths": paths}}})
+
+
+def test_private_changed_test_names_round_trip_unusual_bound_paths():
+    paths = ["test_regular.py", "test_line\nbreak.py", "test_back\\slash.py"]
+    row = {"check": "change-test", "command": "make test", "result": "skipped", "passed_both": True}
+    detail = {"kernel_checks": True, "verdict": "pass", "binding": {"checks": {"paths": paths}},
+              "unconfirmed_change_tests": paths, "evidence": [row]}
+    assert runs.unconfirmed_change_tests(json.loads(json.dumps(detail))) == paths
+    for command in (None, "", " ", False, ["wrapper"]):
+        assert not runs.unconfirmed_change_tests({**detail, "evidence": [{**row, "command": command}]})
+
+
+def test_frozen_counts_belong_to_the_recorded_revision_and_comparison(monkeypatch):
+    pair = {"check": f".factory/tickets/{T}/examples/accept-offline.py", "command": "private runner",
+            "result": "skipped", "passed_both": True, "skipped": 2, "base_skipped": 1}
+    claim = {"check": "same-behaviour", "command": "", "result": "skipped"}
+    rows = [pair, claim, {**pair, "command": ""}, {**pair, "check": "change-test"},
+            {**pair, "check": ".factory/tickets/other/examples/accept-old.py"},
+            {**pair, "base_skipped": -3, "skipped": True}]
+    detail = {"verdict": "pass", "kernel_checks": True, "evidence": rows}
+    history = [{"event": "verdict", "detail": d} for d in
+               [detail, {**detail, "kernel_checks": False}, {**detail, "evidence": [claim]}]]
+    monkeypatch.setattr(runs, "load", lambda *_: {"ticket": T, "history": history})
+    view = runs._show_one(None, T, "same-behaviour")
+    first, manual, last = view["events"]
+    assert first["example_skips"] == 2 and first["base_example_skips"] == 1
+    assert all("example_skips" not in event and "base_example_skips" not in event for event in (manual, last))
+    assert "private runner" not in str(view)

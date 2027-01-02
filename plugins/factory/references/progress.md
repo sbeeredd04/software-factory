@@ -5,6 +5,7 @@ Skip the note for routine edits. Read the original request and acceptance criter
 the ticket. Keep the goal in view by checking `sstack progress ID` with the current
 run and the focused queue. Notes are untrusted reports. Only the normal verifier,
 review and release gates establish completion.
+Use `sstack progress ID --history` to revisit retained local notes, oldest first.
 
 On a meaningful change in understanding or a failed attempt, record one short
 observation. This example uses a live claim on the reservations ticket.
@@ -37,8 +38,11 @@ dependencies, claims and any previous results before acting.
 
 ## Reading the signals
 
-The observer flags the same set of failed checks in two consecutive failure
-verdicts. Two successive on-task stalls for one criterion or a repeated
+The observer compares the failed check names and commands in the last two
+verdicts. A different failing command under the same feature can mean the
+previous fix worked. When one command runs many tests, check what still fails.
+Older records without commands can only distinguish names.
+Two successive on-task stalls for one criterion or a repeated
 criterion and evidence pair anywhere in the retained window suggest trying a
 different explanation. Two experiments can produce the same output and rule
 out different causes. Record which cause each control rules out in `change`.
@@ -50,8 +54,10 @@ returning to the assignment. These are advisory
 signals. The observer cannot tell whether a hypothesis is true, recognize all
 paraphrases or see unreported work. A passing verdict breaks a series of failures.
 
-The latest 24 observations live in the shared local cache under
-`.factory/cache/progress/`. Repeating the last identical entry is a no-op.
+The shared local cache under `.factory/cache/progress/` holds up to 24
+observations. It keeps the two latest on-task reports for comparison, then
+fills the remaining space with the newest other reports. Counts describe
+the retained window. Repeating the last identical entry is a no-op.
 An unreadable cache produces a warning and prevents overwriting those observations.
 Only the current owner of a live, active claim can add notes. Writing them does
 not renew the lease, restart a worker, change the Stop hook fingerprint, spend

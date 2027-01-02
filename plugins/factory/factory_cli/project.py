@@ -21,7 +21,6 @@ from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError,
 
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
-READ_INTENT = "Read .factory/intent/INTENT.md before changing behaviour."
 # In a session with a person, ticket or not. H55: 22 of 24 vague asks got this list before the first edit, 5 of 24 without it;
 # of 20 asks with nothing open one did.
 SAY_BACK = ("Before the first edit for a request, list the choices it leaves open that the user would notice and your pick for "
@@ -191,7 +190,9 @@ def status_line(ctx: Context, unattended_mode: bool = False) -> str:
     elif says(ctx, "say_back"):
         line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "") + f" {RULINGS}"
     if intent_version > 0:
-        line += f" {READ_INTENT}"
+        # A shared lane's tracked page can still contain withdrawn decisions.
+        source = "`factory intent show`" if ctx.lane else ".factory/intent/INTENT.md"
+        line += f" Read {source} before changing behaviour."
     return line
 
 
@@ -257,15 +258,22 @@ def _status(args: argparse.Namespace, ctx: Context) -> dict:
     return hook_output(with_session(ctx, line, host))
 
 
+def session_arg(label: str | None) -> str:
+    """Render a raw label once. A leading dash needs '=' so argparse takes it as the value."""
+    if not label:
+        return "--session <session>"
+    return ("--session=" if label.startswith("-") else "--session ") + shlex.quote(label)
+
+
 def with_session(ctx: Context, text: str, host: str | None) -> str:
     """Name the --session value, so the agent never invents a label: this session's id, and for a run it claimed under
     another name that one, since the kernel takes no other for it (claims.usable)."""
     if not host:
         return text
-    other = "".join(f", but --session {shlex.quote(name)} for run {ticket}" for ticket, name in
+    other = "".join(f", but {session_arg(name)} for run {ticket}" for ticket, name in
                     claims.labels(ctx.state / "runs", host).items() if name != host)
-    return (f"{text.replace('<session>', host)} This session's id is {host}: "
-            f"pass --session {host} to every factory command{other}.")
+    return (f"{text} This session's id is {host}: "
+            f"pass {session_arg(host)} to every factory command{other}.")
 
 
 def register(sub: argparse._SubParsersAction) -> None:

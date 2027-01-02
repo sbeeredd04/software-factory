@@ -36,6 +36,7 @@ bytecode nor leaves its own behind.
 from __future__ import annotations
 
 import errno
+import io
 import json
 import os
 import shutil
@@ -83,9 +84,9 @@ def testish(path: str, root: Path | None = None) -> bool:
             or "fixtures" in folders and where.suffix.lower() not in facts.CODE)
 
 
-def _git(project: Path, *args: str, binary: bool = False) -> str | bytes:
+def _git(project: Path, *args: str, binary: bool = False, stdin: bytes | None = None) -> str | bytes:
     try:
-        proc = subprocess.run(["git", "-C", str(project), *args], capture_output=True, check=True)
+        proc = subprocess.run(["git", "-C", str(project), *args], input=stdin, capture_output=True, check=True)
     except FileNotFoundError as exc:
         raise FactoryError("git_failed", "git is not installed or not on PATH") from exc
     except subprocess.CalledProcessError as exc:
@@ -115,17 +116,32 @@ def journal_dir(ctx: Context) -> Path:
     return ctx.local_state / JOURNAL
 
 
-def _entry(sha: str, path: str, project: Path) -> str | None:
-    """The mode of the file or link at path in sha; None when sha has none there, or a folder or a submodule."""
-    out = _git(project, "ls-tree", "-z", sha, "--", path)
+def _entries(sha: str, paths: list[str], project: Path, small: dict[str, tuple[str, int]] | None = None) -> dict[str, str]:
+    """File and link modes at sha, in request order. A folder and its child can make Git list siblings too."""
+    if not paths:
+        return {}
+    try:
+        out = _git(project, "--literal-pathspecs", "ls-tree", "-zl" if small is not None else "-z", "--end-of-options", sha, "--", *paths)
+    except OSError as exc:
+        if exc.errno != errno.E2BIG or len(paths) == 1:
+            raise
+        mid = len(paths) // 2
+        return _entries(sha, paths[:mid], project, small) | _entries(sha, paths[mid:], project, small)
+    modes = {}
     for record in str(out).split("\0"):
         if not record:
             continue
         meta, name = record.split("\t", 1)
-        mode, kind, _obj = meta.split(" ")
-        if name == path and kind == "blob":
-            return mode
-    return None
+        mode, kind, oid, *size = meta.split()
+        if kind == "blob":
+            modes[name] = mode
+            if small is not None and size and size[0].isdigit() and int(size[0]) <= 65536:
+                small[name] = oid, int(size[0])
+    return {path: modes[path] for path in paths if path in modes}
+
+
+def _entry(sha: str, path: str, project: Path) -> str | None:
+    return _entries(sha, [path], project).get(path)
 
 
 def checked_out(project: Path, sha: str, path: str, mode: str) -> bytes:
@@ -133,6 +149,37 @@ def checked_out(project: Path, sha: str, path: str, mode: str) -> bytes:
     project's tests read on the base branch. A link is its target."""
     how = "blob" if mode == _SYMLINK else "--filters"
     return bytes(_git(project, "cat-file", how, f"{sha}:./{path}", binary=True))
+
+
+def _plain_bytes(project: Path, group: dict[str, tuple[str, int]]) -> dict[str, bytes]:
+    """Up to 64 small blobs (4 MiB). Git can report raw lengths for filtered output, so only group
+    paths with no attributes and no automatic conversion. Validate every frame before using any."""
+    # GIT_CONFIG can redirect git config alone, leaving cat-file on the repository setting.
+    if len(group) < 5 or "GIT_CONFIG" in os.environ:
+        return {}
+    try:
+        if _git(project, "config", "--default=false", "--get", "core.autocrlf") != "false\n":
+            return {}
+        names = "".join(path + "\0" for path in group).encode("utf-8", "surrogateescape")
+        fields = _git(project, "check-attr", "-a", "-z", "--stdin", stdin=names).split("\0")
+        if fields.pop() or len(fields) % 3 or set(fields[::3]) - group.keys():
+            return {}
+        for path in fields[::3]:
+            group.pop(path, None)
+        if len(group) < 2:
+            return {}
+        request = "".join(oid + "\n" for oid, _ in group.values()).encode()
+        stream = io.BytesIO(_git(project, "cat-file", "--batch", stdin=request, binary=True))
+    except (FactoryError, OSError):
+        return {}
+    result = {}
+    for path, (oid, size) in group.items():
+        if stream.readline() != f"{oid} blob {size}\n".encode():
+            return {}
+        result[path] = stream.read(size)
+        if stream.read(1) != b"\n":
+            return {}
+    return {} if stream.read(1) else result
 
 
 def _is_file(path: Path) -> bool:
@@ -147,7 +194,7 @@ def _in_the_way(project: Path, path: str) -> str | None:
 
 def _present(project: Path, path: str) -> bool:
     """Whether the tree itself has a file or a link at path."""
-    return _is_file(project / path) and _in_the_way(project, path) is None
+    return _in_the_way(project, path) is None and _is_file(project / path)
 
 
 def _blocked(project: Path, path: str) -> bool:
@@ -202,15 +249,33 @@ def _put(source: Path, target: Path, folder: Path) -> None:
         _copy(fresh, target)
 
 
-def note(folder: Path, path: str, data: bytes, mode: str = "100644") -> None:
+def note(folder: Path, path: str, data: bytes, mode: str = "100644", *, access: int | None = None) -> None:
     """Keep in the journal what the window writes at path: after a kill this, and nothing newer, may be taken back."""
     dest = folder / _WROTE / path
     dest.parent.mkdir(parents=True, exist_ok=True)
     if mode == _SYMLINK:
         os.symlink(data.decode("utf-8", "surrogateescape"), dest)
         return
+    # Git records executability, not who may read a local file. A base check must not widen access.
+    saved = folder / _OURS / path
+    if access is None and _in_the_way(folder / _OURS, path) is None and not saved.is_symlink() and saved.is_file():
+        local = saved.stat().st_mode
+        access = (local | 0o100) if mode == "100755" else (local & 0o666)
+    if access is not None:
+        dest.touch(mode=0o600)
     dest.write_bytes(data)
-    os.chmod(dest, 0o755 if mode == "100755" else 0o644)
+    if access is None:
+        access = dest.stat().st_mode & 0o644
+        if mode == "100755":
+            access |= (access & 0o444) >> 2
+    os.chmod(dest, access & 0o777)
+
+
+def note_applied(folder: Path, tree: Path, paths: list[str]) -> None:
+    """Record what Git actually installed, including modes and link targets."""
+    for path in paths:
+        if _present(tree, path):
+            _copy(tree / path, folder / _WROTE / path)
 
 
 def _write_manifest(folder: Path, manifest: dict) -> None:
@@ -238,8 +303,9 @@ def _alive(pid: object) -> bool:
 def _drop(project: Path, made: list[str]) -> None:
     """Remove the folders that the window made, unless something is in them."""
     for folder in sorted(made, key=len, reverse=True):
-        with suppress(OSError):
-            (project / folder).rmdir()
+        if _in_the_way(project, folder) is None:
+            with suppress(OSError):
+                (project / folder).rmdir()
 
 
 def pending(ctx: Context) -> dict | None:
@@ -260,19 +326,20 @@ def _where(project: Path) -> str:
     return " ".join(" ".join(said).split())
 
 
-def _holds(project: Path, path: str, copy: Path) -> bool:
-    """Whether the tree has at path what copy has: the same link, or the same text and mode; or neither has a file."""
-    target = project / path
-    if not _present(project, path) or not _is_file(copy):
-        return not _present(project, path) and not _is_file(copy)
+def _holds(project: Path, path: str, copies: Path) -> bool:
+    """Compare the two trees without looking behind a link in either one."""
+    current, saved = _present(project, path), _present(copies, path)
+    if not current or not saved:
+        return current == saved
+    target, copy = project / path, copies / path
     if target.is_symlink() or copy.is_symlink():
         return target.is_symlink() and copy.is_symlink() and os.readlink(target) == os.readlink(copy)
-    return target.read_bytes() == copy.read_bytes() and not (target.stat().st_mode ^ copy.stat().st_mode) & 0o100
+    return not (target.stat().st_mode ^ copy.stat().st_mode) & 0o777 and target.read_bytes() == copy.read_bytes()
 
 
 def _set_aside(ctx: Context, copies: Path, of: list[str]) -> str | None:
     """Take these copies out of the journal, which goes next; the folder they are in, or None when none is of such a path."""
-    if not any(_is_file(copies / path) for path in of):
+    if not any(_present(copies, path) for path in of):
         return None
     aside = Path(tempfile.mkdtemp(prefix="set-aside-", dir=journal_dir(ctx).parent))
     os.replace(copies, aside)
@@ -284,24 +351,25 @@ def _put_back(project: Path, folder: Path, manifest: dict, killed: bool) -> tupl
     the same branch. A window that ran puts every path back, and first copies what it finds there instead. Whatever a run
     left where an earlier run's file was is nobody's work: that file goes back over it."""
     ours, here = folder / _OURS, manifest.get("where") in (None, _where(project))
-    paths = [entry["path"] for entry in manifest["paths"] if _is_file(ours / entry["path"]) or not entry["existed"]]
+    originals = {entry["path"] for entry in manifest["paths"] if entry["existed"] and _present(ours, entry["path"])}
+    paths = [entry["path"] for entry in manifest["paths"] if not entry["existed"] or entry["path"] in originals]
     left = set(manifest.get("left") or [])
     restored: list[str] = []
     kept: list[str] = []
     instead: list[str] = []
     for path in paths:
-        if _holds(project, path, ours / path):
+        if _holds(project, path, ours):
             continue
-        known = path in left or _holds(project, path, folder / _WROTE / path)
+        known = path in left or _holds(project, path, folder / _WROTE)
         (restored if here and (known or not killed) else kept).append(path)
         if here and not known and not killed and _present(project, path):
             _copy(project / path, folder / _FOUND / path)
             instead.append(path)
     for path in restored:
-        if not _is_file(ours / path) and _present(project, path):
+        if path not in originals and _present(project, path):
             (project / path).unlink()
     _drop(project, manifest["made_dirs"])
-    for path in [path for path in restored if _is_file(ours / path)]:
+    for path in [path for path in restored if path in originals]:
         if _blocked(project, path):  # by something newer
             restored.remove(path)
             kept.append(path)
@@ -366,21 +434,35 @@ def _snapshot(ctx: Context, ticket: str, sha: str, paths: list[str], left: set[s
         raise FactoryError("base_revert_nested", "a base window is already open in this process")
     if folder.exists():
         recover(ctx)
-    folder.mkdir(parents=True)
+    folder.mkdir(mode=0o700, parents=True)
     entries = [{"path": path, "existed": _present(ctx.project, path)} for path in paths]
     for path in (entry["path"] for entry in entries if entry["existed"]):
         _copy(ctx.project / path, folder / _OURS / path)
+    parents = {parent for entry in entries if not entry["existed"] for parent in PurePosixPath(entry["path"]).parents}
+    made = sorted(str(parent) for parent in parents if _in_the_way(ctx.project, str(parent)) is not None
+                  or (ctx.project / parent).is_symlink() or not (ctx.project / parent).is_dir())
     manifest = {"schema": 1, "ticket": ticket, "sha": sha, "pid": os.getpid(), "where": _where(ctx.project), "paths": entries,
-                "left": sorted(left), "made_dirs": []}
+                "left": sorted(left), "made_dirs": made}
     _write_manifest(folder, manifest)
     return folder, manifest
 
 
-def _apply(project: Path, base: dict[str, str], folder: Path, manifest: dict) -> None:
+def _apply(project: Path, base: dict[str, str], folder: Path, manifest: dict,
+           small: dict[str, tuple[str, int]], retained: dict[str, str]) -> None:
     """The base's files in place of the change's. What the base lacks goes first, so that a folder can make room for a
     file or a link, and the other way round."""
-    for path, mode in base.items():
-        note(folder, path, checked_out(project, manifest["sha"], path, mode), mode)
+    names = list(base)
+    for i in range(0, len(names), 64):
+        group = names[i:i + 64]
+        plain = _plain_bytes(project, {p: small[p] for p in group if p in small})
+        for path in group:
+            data = plain[path] if path in plain else checked_out(project, manifest["sha"], path, base[path])
+            note(folder, path, data, base[path])
+    for path, text in retained.items():
+        saved = folder / _OURS / path
+        executable = saved.is_file() and saved.stat().st_mode & 0o100
+        note(folder, path, text.encode("utf-8"), access=0o700 if executable else 0o600)
+        base[path] = "100644"
     for path in (entry["path"] for entry in manifest["paths"] if entry["path"] not in base and entry["existed"]):
         (project / path).unlink()
         _prune(project, (project / path).parent)
@@ -459,13 +541,25 @@ def base_env(ctx: Context) -> dict[str, str]:
 
 
 @contextmanager
-def reverted(ctx: Context, ticket: str, sha: str, paths: list[str]) -> Iterator[Path]:
-    """The project with paths put back to their content at sha; restored on the way out, always."""
-    base = {path: found for path in paths if (found := _entry(sha, path, ctx.project))}
+def reverted(ctx: Context, ticket: str, sha: str | None, paths: list[str], *,
+             retained: dict[str, str] | None = None) -> Iterator[Path]:
+    """Run against a commit or the current change. Restore retained review files in the same journal."""
+    retained = retained or {}
+    small: dict[str, tuple[str, int]] = {}
+    base = _entries(sha, paths, ctx.project, small if len(paths) >= 5 else None) if sha else {}
+    for name in retained:
+        path = PurePosixPath(name)
+        target = ctx.project / name
+        if (path.is_absolute() or ".." in path.parts or path.as_posix() != name
+                or _blocked(ctx.project, name) or target.is_symlink() or (target.exists() and not target.is_file())
+                or any(str(parent) in base for parent in path.parents)
+                or any(p.startswith(name + "/") for p in base)):
+            raise FactoryError("finding_path", f"Cannot replay the review file at {name}. Move the conflicting path and retry.")
+        base.pop(name, None)
     obstacles = {more for path in base for more in _obstacles(ctx.project, path)}
-    left = untracked.left_by_runs(ctx.project)  # what the change side wrote in an earlier run is not the base's
-    with journaled(ctx, ticket, sha, sorted({*paths, *obstacles, *left}), left) as (folder, manifest):
-        _apply(ctx.project, base, folder, manifest)
+    left = untracked.left_by_runs(ctx.project) if sha else set()
+    with journaled(ctx, ticket, sha or "HEAD", sorted({*paths, *obstacles, *left, *retained}), left) as (folder, manifest):
+        _apply(ctx.project, base, folder, manifest, small, retained)
         yield ctx.project
 
 

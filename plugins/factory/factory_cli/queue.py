@@ -13,12 +13,15 @@ import argparse
 import hashlib
 import os
 import re
+import shlex
 import subprocess
 import tempfile
+from functools import cached_property
 from pathlib import Path
 
 from factory_cli import ask, authority, classify, config, preflight, project, queue_local, runs, tickets
-from factory_cli.common import Context, FactoryError, atomic_write, file_lock, now, read_json, run_git, write_json
+from factory_cli.common import Context, FactoryError, atomic_write, file_lock, folder, from_project, now, read_json, run_git, write_json
+from factory_cli.context import parse_frontmatter
 
 SCHEMA = 1
 INBOX_BATCH = 4
@@ -45,8 +48,14 @@ def _pending(ctx: Context):
 def load_state(ctx: Context) -> dict:
     path = _path(ctx)
     state = read_json(path) if path.is_file() else {}
+    if (not isinstance(state, dict) or not isinstance(state.get("cursor", {}), dict)
+            or not isinstance(state.get("items", {}), dict)
+            or any(not isinstance(entry, dict) for entry in state.get("items", {}).values())):
+        raise FactoryError("corrupt_json", "queue state has an invalid structure")
     state.setdefault("schema", SCHEMA)
     state.setdefault("cursor", {})
+    if not isinstance(state.get("origins"), dict):
+        state["origins"] = {}
     entries = state.setdefault("items", {})
     for key, _ in _pending(ctx):
         entry = entries.setdefault(key, {"history": [], "links": []})
@@ -87,7 +96,35 @@ def _source_context(ctx: Context) -> Context:
     return Context(project=ctx.home, plugin_root=ctx.plugin_root) if ctx.lane else ctx
 
 
-def pull(ctx: Context) -> dict:
+def _current(ctx: Context, state: dict, item: dict) -> bool:
+    """Would sync still use the last classification for these bytes and local ticket?"""
+    key = item["id"]
+    if not item["digest"] or state["cursor"].get(key) != item["digest"]:
+        return False
+    entry = state["items"].get(key, {})
+    if entry.get("collision") and _retryable(ctx, entry, key):
+        return False
+    return not (entry.get("revision_hold") and _restored(ctx, entry, item))
+
+
+def _unmodified_import(ctx: Context, entry: dict, item: dict, source: str) -> bool:
+    """A location is optional. Leave held, in-use or locally edited copies alone."""
+    key = item["id"]
+    if (not entry.get("imported") or entry.get("class") != "workable" or item["status"] != "open"
+            or entry.get("status", "open") != "open" or item.get("error") or entry.get("revision_hold")
+            or entry.get("collision") or entry.get("interrupted")):
+        return False
+    try:
+        folder = tickets.ticket_dir(ctx, key)
+        if folder.is_symlink() or folder.parent.is_symlink() or _protected(ctx, entry, key):
+            return False
+        expected = hashlib.sha256(_ticket_md(item, source).encode()).hexdigest()
+        return _ticket_hash(ctx, key) == entry["ticket_digest"] == expected
+    except (FactoryError, OSError):
+        return False
+
+
+def pull(ctx: Context, *, unlocated: list[dict] | None = None) -> dict:
     """New or changed tickets since the cursor, each with its class. Writes nothing."""
     ctx = _source_context(ctx)
     cfg = _cfg(ctx)
@@ -97,11 +134,12 @@ def pull(ctx: Context) -> dict:
     out = []
     for item in source.items():
         entry = state["items"].get(item["id"], {})
-        if state["cursor"].get(item["id"]) == item["digest"] and item["digest"]:
-            legacy = entry.get("imported") and entry.get("class") == "workable" and not entry.get("ticket_digest")
-            cleared = entry.get("collision") and _retryable(ctx, entry, item["id"])
-            if not legacy and not cleared and not (entry.get("revision_hold") and _restored(ctx, entry, item)):
-                continue
+        if _current(ctx, state, item) and not _legacy(entry, item, source.name):
+            if (unlocated is not None and item["id"] not in state["origins"]
+                    and _unmodified_import(ctx, entry, item, source.name)
+                    and classify.classify(item, cfg, facts)["class"] == "imported"):
+                unlocated.append(item)
+            continue
         verdict = classify.classify(item, cfg, facts)
         if verdict["class"] == "workable":
             facts["open"].append({"id": item["id"], "title": item.get("title", ""), "body": item.get("body", "")})
@@ -109,11 +147,21 @@ def pull(ctx: Context) -> dict:
     return {"source": source.name, "items": out}
 
 
+def _legacy(entry: dict, item: dict, source: str) -> bool:
+    """A previous release may have imported the same source without its review requirement."""
+    if not entry.get("imported") or entry.get("class") != "workable":
+        return False
+    digest = entry.get("ticket_digest")
+    return not digest or (item.get("review") == "high" and digest != hashlib.sha256(_ticket_md(item, source).encode()).hexdigest())
+
+
 def _ticket_md(item: dict, source: str) -> str:
-    """ticket.md: kind and after from the source, the body quoted under an untrusted heading."""
+    """ticket.md: kind, review and after from the source, the body quoted under an untrusted heading."""
     kind = item.get("kind") if item.get("kind") in tickets.KINDS else "feature"
     after = tickets._parse_after(item["id"], item.get("after_raw", ""))
     front = [f"kind: {kind}", f"source: {source}:{item['id']}"]
+    if item.get("review") == "high":
+        front.append("review: high")
     if after:
         front.append(f"after: [{', '.join(after)}]")
     quoted = "\n".join(f"> {line}" if line.strip() else ">" for line in (item.get("body") or "").splitlines())
@@ -191,11 +239,23 @@ def _bind(entry: dict, digest: str) -> None:
     entry["history"].append({"at": now(), "event": "imported"})
 
 
-def _ticket_hash(ctx: Context, ticket: str) -> str | None:
+def _ticket_hash(ctx: Context, ticket: str, *, original: str | None = None) -> str | None:
     path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
-    if path.is_file() and not path.is_symlink():
-        return hashlib.sha256(path.read_bytes()).hexdigest()
-    return None
+    if not path.is_file() or path.is_symlink():
+        return None
+    data = path.read_bytes()
+    if original is None:
+        return hashlib.sha256(data).hexdigest()
+    # A saved request can end on either side of a line break. Only the
+    # separator before a new section may vary, never the saved bytes.
+    digest = hashlib.sha256()
+    start = 0
+    for boundary in re.finditer(rb"^|(?=\r?$)", data, re.MULTILINE):
+        digest.update(data[start:boundary.start()])
+        start = boundary.start()
+        if digest.hexdigest() == original and data[start:].lstrip().startswith(b"## "):
+            return original
+    return digest.hexdigest()
 
 
 def _protected(ctx: Context, entry: dict, ticket: str) -> bool:
@@ -248,32 +308,137 @@ def _intake(ctx: Context) -> dict:
         return {"items": entries, "cursor": {}}
 
 
-def holds(ctx: Context, state: dict | None = None, ticket: str | None = None) -> dict[str, str]:
+def _available_source(ctx: Context) -> queue_local.LocalBackend | None:
+    """An invalid queue holds imports but leaves independent local work available."""
+    home = _source_context(ctx)
+    try:
+        return queue_local.backend(home, _cfg(home))
+    except FactoryError as exc:
+        if exc.code not in {"invalid_queue_dir", "unknown_source"}:
+            raise
+        return None
+
+
+def _sources(source: queue_local.LocalBackend | None) -> dict | None:
+    return {item["id"]: item for item in source.items()} if source else None
+
+
+def _refresh(ctx: Context, state: dict, ticket: str, seen: dict | None) -> str | None:
+    if seen is None:
+        return f"Repair the queue source before checking {ticket}"
+    item = seen.get(ticket)
+    if not item:
+        return f"{ticket} source missing. Check the source branch and whether it was withdrawn before restoring it"
+    if item.get("ambiguous"):
+        return f"Resolve the multiple backlog files for {ticket} before running factory queue sync"
+    if not item["digest"]:
+        return f"Repair the unreadable backlog file for {ticket} before running factory queue sync"
+    if not _current(ctx, state, item):
+        return f"{ticket} changed. Inspect factory queue pull before running factory queue sync"
+    return None
+
+
+class Intake:
+    """Share the queue read across holds and named decisions for one selection or start."""
+
+    def __init__(self, ctx: Context):
+        self.ctx = ctx
+
+    @cached_property
+    def state(self) -> dict:
+        return _intake(self.ctx)
+
+    @cached_property
+    def source(self) -> queue_local.LocalBackend | None:
+        return _available_source(self.ctx)
+
+    @cached_property
+    def seen(self) -> dict | None:
+        return _sources(self.source)
+
+    def attention(self, ticket: str) -> str | None:
+        """Expose only the location of a decision or its refresh instructions."""
+        entry = self.state["items"].get(ticket, {})
+        kind = entry.get("class")
+        if kind == "workable" and entry.get("imported"):
+            reason = _refresh(self.ctx, self.state, ticket, self.seen)
+            if reason and self.seen is not None and ticket not in self.seen and ticket in self.state["origins"]:
+                reason += f". Inspect factory queue show --ticket {ticket} for a local match"
+            return reason
+        if kind not in _WRITE_BACK:
+            return None
+        if reason := _refresh(self.ctx, self.state, ticket, self.seen):
+            return reason
+        note = "needs a decision" if kind == "needs-human" else f"is marked {kind}"
+        return f"{ticket} {note}. See factory queue show --ticket {ticket}"
+
+
+def require_unused(ctx: Context, ticket: str) -> None:
+    """A fresh checkout can have the request without its local intake record."""
+    source = _available_source(ctx)
+    if source and source.contains(ticket, tickets.tickets_root(ctx)):
+        raise FactoryError("queue_hold", f"{ticket} is in the backlog. Run factory queue sync and check "
+                           f"factory next --ticket {ticket} before starting it, or use a different ID for separate work")
+
+
+def _copies(ctx: Context, ticket: str | None, imported: dict) -> dict[str, str]:
+    """A checkout can carry a generated ticket without the queue's private import record."""
+    root = tickets.tickets_root(ctx)
+    paths = [root / ticket / tickets.TICKET_FILE] if ticket else root.glob("*/ticket.md")
+    copies = {}
+    for path in paths:
+        key = path.parent.name
+        if key in imported or path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+            if "source: local:" not in text:
+                continue
+            marker = parse_frontmatter(text)[0].get("source", "")
+            if marker == f"local:{key}":
+                copies[key] = text
+            elif ticket and marker.lower() == f"local:{key.lower()}":
+                original = marker.split(":", 1)[1]
+                if (root / original).is_dir() and path.parent.samefile(root / original):
+                    raise FactoryError("queue_hold", f"use the queue spelling {original}")
+        except (OSError, ValueError):
+            continue  # malformed local tickets are handled by ticket validation
+    return copies
+
+
+def holds(ctx: Context, intake: Intake | None = None, ticket: str | None = None, *,
+          advice: dict[str, str] | None = None) -> dict[str, str]:
     """Check one start or a whole selection pass with at most one read of the backlog."""
-    state = state or _intake(ctx)
+    intake = intake or Intake(ctx)
+    state = intake.state
     entries = state["items"]
     if ticket is not None:
         entries = {ticket: entries.get(ticket, {})}
     imported = {t: e for t, e in entries.items() if e.get("imported")}
     reasons = {key: "interrupted intake, sync the queue or reconcile the ticket"
                for key, entry in entries.items() if entry.get("interrupted")}
-    if not imported:
+    copies = _copies(ctx, ticket, imported)
+    if not imported and not copies:
         return reasons
-    try:
-        home = _source_context(ctx)
-        source = queue_local.backend(home, _cfg(home))
-    except FactoryError as exc:
-        if exc.code not in {"invalid_queue_dir", "unknown_source"}:
-            raise
-        return reasons | {key: "repair the queue source and sync again" for key in imported}
-    seen = {item["id"]: item for item in source.items()}
+    source = intake.source
+    seen = intake.seen
+    if source is None or seen is None:
+        return reasons | {key: "repair the queue source and sync again" for key in imported.keys() | copies.keys()}
+    for key, text in copies.items():
+        item = seen.get(key)
+        if not item or classify._needs_human(item):
+            reasons[key] = "check the missing or held source before using this copied ticket"
+            continue
+        original = _ticket_md(item, source.name)
+        if text != original and not text.startswith(original + "\n## "):
+            reasons[key] = "reconcile the copied ticket with the current backlog before starting"
     for key, entry in imported.items():
         item = seen.get(key)
         if entry.get("class") != "workable":
             reasons[key] = entry.get("reason") or "reconcile the queue source"
-        elif (not entry.get("ticket_digest") or not item or not item["digest"]
-              or item["digest"] != state["cursor"].get(key)):
-            reasons[key] = "source changed or missing, run factory queue sync"
+        elif (not item or not item["digest"] or item["digest"] != state["cursor"].get(key)
+              or _legacy(entry, item, source.name)):
+            reasons[key] = _refresh(ctx, state, key, seen) or "outdated import, run factory queue sync"
         elif _ticket_hash(ctx, key) != entry["ticket_digest"]:
             # A branch switch can bring back a superseded ticket without changing the backlog.
             path = tickets.ticket_dir(ctx, key) / tickets.TICKET_FILE
@@ -281,6 +446,16 @@ def holds(ctx: Context, state: dict | None = None, ticket: str | None = None) ->
             if (not path.is_file() or path.is_symlink() or hashlib.sha256(original).hexdigest() != entry["ticket_digest"]
                     or not path.read_bytes().startswith(original + b"\n## ")):
                 reasons[key] = "restore the current imported ticket or reconcile its local changes"
+    if advice is not None:
+        # A name in Git suggests a check. Only a run or landing can establish completion.
+        for key, entry in entries.items():
+            if key in reasons:
+                continue
+            if key in copies and entry.get("class") == "duplicate":
+                advice[key] = (f"Inspect the branch or ticket flagged as a possible duplicate of {key}. "
+                               "Test current behavior before rebuilding.")
+            elif key in imported and entry.get("outcome") == "verify-existing":
+                advice[key] = f"Check Git history for {key} and test the current behavior before rebuilding."
     return reasons
 
 
@@ -288,15 +463,17 @@ def _unresolved(state: dict) -> set[str]:
     return {key for key, entry in state["items"].items() if entry.get("collision") or entry.get("interrupted")}
 
 
-def selection(ctx: Context) -> tuple[dict[str, str], set[str]]:
+def selection(ctx: Context, *, intake: Intake | None = None,
+              advice: dict[str, str] | None = None) -> tuple[dict[str, str], set[str]]:
     """A held assignment has unsafe edges. A current parent may still have ready siblings."""
-    state = _intake(ctx)
-    return holds(ctx, state), _unresolved(state)
+    intake = intake or Intake(ctx)
+    return holds(ctx, intake, advice=advice), _unresolved(intake.state)
 
 
-def require_current(ctx: Context, ticket: str) -> None:
-    """Direct starts must honor the same queue decisions and prerequisites as next."""
-    state = _intake(ctx)
+def require_current(ctx: Context, ticket: str, *, session: str | None = None, lane: str | None = None) -> dict:
+    """Return ticket metadata after applying the same queue decisions and prerequisites as next."""
+    intake = Intake(ctx)
+    state = intake.state
     # An alternate spelling can resolve to the same ticket on a case-insensitive volume.
     for key, entry in state["items"].items():
         if key != ticket and key.lower() == ticket.lower() and (entry.get("interrupted") or entry.get("imported")):
@@ -304,55 +481,128 @@ def require_current(ctx: Context, ticket: str) -> None:
             requested = tickets.ticket_dir(ctx, ticket)
             if requested.is_dir() and actual.is_dir() and requested.samefile(actual):
                 raise FactoryError("queue_hold", f"use the queue spelling {key}")
-    reason = holds(ctx, state, ticket).get(ticket)
+    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
+    # A duplicate in a different source cannot take over a local ticket.
+    if session and (not path.is_file() or state["items"].get(ticket, {}).get("imported")):
+        if message := intake.attention(ticket):
+            raise FactoryError("queue_hold", message)
+    advice = {} if session else None
+    reason = holds(ctx, intake, ticket, advice=advice).get(ticket)
     if reason:
         raise FactoryError("queue_hold", f"{ticket}: {reason}. See factory queue show")
-    if not state["items"].get(ticket, {}).get("imported"):
-        return
-    path = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
-    if not path.is_file() or path.is_symlink():
+    if state["items"].get(ticket, {}).get("imported") and (not path.is_file() or path.is_symlink()):
         raise FactoryError("queue_changed", f"{ticket}: restore the imported ticket before starting")
-    after = tickets.meta(ctx, ticket)["after"]
+    meta = tickets.meta(ctx, ticket)
+    after = meta["after"]
     if after:
         from factory_cli import next as selection
 
-        done = selection._inventory(ctx)[-1] - _unresolved(state)
+        records, fresh, imported, _, done = selection._inventory(ctx)
+        done -= _unresolved(state)
         waiting = [t for t in after if t not in done]
         if waiting:
-            raise FactoryError("queue_blocked", f"{ticket} waits for {', '.join(waiting)}")
+            message = f"{ticket} waits for {', '.join(waiting)}"
+            if session:
+                known = {r["ticket"] for r in records}.union(fresh, imported)
+                for dep in waiting:
+                    queued = dep not in known or state["items"].get(dep, {}).get("imported")
+                    if queued and (note := intake.attention(dep)):
+                        message += f". {note}"
+                        break
+                if not state["items"].get(ticket, {}).get("imported"):
+                    message += ". This ticket is local to the checkout unless shared"
+                if lane == "high" and meta.get("review") != "high":
+                    message += ". The one-time lane option is not saved. Keep it on the retry"
+                message += f". Check factory next --ticket {ticket}. When ready, run factory begin {ticket} --session {shlex.quote(session)}"
+                if lane == "high":
+                    message += " --lane high"
+            raise FactoryError("queue_blocked", message)
+    if advice:
+        meta["verify_existing"] = advice[ticket]
+    return meta
 
 
-def corrected_base(ctx: Context, ticket: str, base: str, head: str) -> str:
-    """Keep one committed input correction above a verified local run. Never inherit product edits."""
-    entry = _intake(ctx)["items"].get(ticket, {})
+def _new_assignments(ctx: Context, state: dict, sources: list[dict], extra: dict[str, str]) -> bool:
+    """Every additional path must come from a new, independent import in this commit."""
+    if not extra:
+        return True
+    remaining = set(extra)
+    root = ctx.project.resolve()
+    for item in sources:
+        path = Path(item["path"])
+        name = path.relative_to(root).as_posix()
+        if name not in remaining:
+            continue
+        key = item["id"]
+        entry = state["items"].get(key, {})
+        if (not entry.get("imported") or entry.get("class") != "workable" or item.get("error")
+                or item.get("status") != "open"
+                or not _current(ctx, state, item) or _protected(ctx, entry, key)
+                or tickets._parse_after(key, item["after_raw"])):
+            return False
+        copy = tickets.ticket_dir(ctx, key) / tickets.TICKET_FILE
+        if (copy.parent.is_symlink() or copy.parent.parent.is_symlink()
+                or any(p.is_symlink() or not p.is_file() or p.stat().st_mode & 0o111 for p in (path, copy))):
+            return False
+        canonical = _ticket_md(item, "local").encode()
+        if hashlib.sha256(canonical).hexdigest() != entry.get("ticket_digest") or copy.read_bytes() != canonical:
+            return False
+        remaining.remove(name)
+        remaining.discard(copy.relative_to(ctx.project).as_posix())
+    if remaining:
+        return False
+    # Compare every added blob with the checked-out bytes, including tracked ticket copies.
+    hashes = run_git(ctx.project, "hash-object", "--no-filters", "--", *extra).splitlines()
+    return hashes == [row.split()[3] for row in extra.values()]
+
+
+def corrected_base(ctx: Context, ticket: str, base: str, head: str, *, intake: Intake | None = None) -> str:
+    """Keep one assignment commit above a verified local run. Never inherit product edits."""
+    state = intake.state if intake else _intake(ctx)
+    entry = state["items"].get(ticket, {})
     if not entry.get("imported") or base == head or ctx.lane:
         return base
     project = ctx.project
-    if run_git(project, "rev-parse", "--show-prefix").strip():
-        return base
-    source = queue_local.backend(ctx, _cfg(ctx)).get(ticket)
+    prefix = folder(project)
+    backend = queue_local.backend(ctx, _cfg(ctx))
+    sources = list(intake.seen.values()) if intake and intake.seen is not None else backend.items()
+    source = backend.get(ticket, items=sources)
     source_file = tickets.ticket_dir(ctx, ticket) / tickets.TICKET_FILE
     source_name = Path(source["path"]).relative_to(project.resolve()).as_posix()
     ticket_name = source_file.relative_to(project).as_posix()
     names = {source_name, ticket_name}
     raw = run_git(project, "diff-tree", "--no-commit-id", "--raw", "--no-renames", "-r", "-z", base, head)
     fields = raw.split("\0")[:-1]
-    changes = dict(zip(fields[1::2], fields[::2], strict=True))
+    # Keep paths outside the project in the comparison. An edit there is still part of the commit.
+    changes = dict(zip(from_project(project, fields[1::2]), fields[::2], strict=True))
     if names.isdisjoint(changes):
         return base
     parents = run_git(project, "rev-list", "--parents", "-n", "1", head).split()
     canonical = _ticket_md(source, "local").encode()
     paths = [":(literal)" + name for name in names]
-    if (parents == [head, base] and changes.keys() <= names
-            and all(row.startswith(":100644 100644 ") and row.endswith(" M") for row in changes.values())
-            and not run_git(project, "status", "--porcelain", "--", *paths)
+    extra = {name: row for name, row in changes.items() if name not in names}
+    # Corrections belong to a single assignment. A batch must introduce every request.
+    if extra:
+        ordinary = source_name in changes and all(row.startswith(":000000 100644 ") and row.endswith(" A")
+                                                  for row in changes.values())
+    else:
+        ordinary = all(row.startswith((":100644 100644 ", ":000000 100644 ")) and row.endswith((" M", " A"))
+                       for row in changes.values())
+    if (parents == [head, base] and ordinary and not source.get("error") and _current(ctx, state, source)
+            and not run_git(project, "diff", "--cached", "--name-only", "-z", "--no-renames", "HEAD")
             and hashlib.sha256(canonical).hexdigest() == entry.get("ticket_digest")
             and source_file.read_bytes() == canonical
-            and run_git(project, "show", f"{head}:{ticket_name}").encode() == canonical
-            and run_git(project, "show", f"{head}:{source_name}") == Path(source["path"]).read_text()):
-        return head
-    raise FactoryError("queue_base", f"{ticket}: the new assignment is mixed with other changes or has no "
-                       "verified parent. Keep its backlog and ticket correction in one separate commit on the verified base")
+            and run_git(project, "show", f"{head}:{prefix}{source_name}") == Path(source["path"]).read_text()
+            and _new_assignments(ctx, state, sources, extra)):
+        status = run_git(project, "--no-optional-locks", "status", "--porcelain", "-z", "-uall", "--ignored", "--", *paths)
+        # The generated ticket can stay private. Its source must travel in the commit.
+        if ticket_name not in changes and status in (f"?? {prefix}{ticket_name}\0", f"!! {prefix}{ticket_name}\0"):
+            return head
+        if not status and run_git(project, "show", f"{head}:{prefix}{ticket_name}").encode() == canonical:
+            return head
+    raise FactoryError("queue_base", f"{ticket}: cannot carry this assignment from {head[:12]}. "
+                       f"Compare it with the verified base {base[:12]}. Keep the original branch intact. "
+                       "Isolate the backlog change on that base or review the other changes first.")
 
 
 def _claimed_by(ctx: Context, ticket: str, session: str | None) -> bool:
@@ -383,7 +633,8 @@ def sync(ctx: Context) -> dict:
 
 
 def _sync(ctx: Context) -> dict:
-    pulled = pull(ctx)
+    unlocated: list[dict] = []
+    pulled = pull(ctx, unlocated=unlocated)
     state = load_state(ctx)
     result: dict = {"source": pulled["source"], "items": []}
     for item, verdict in pulled["items"]:
@@ -410,8 +661,18 @@ def _sync(ctx: Context) -> dict:
               and not entry.get("interrupted") and not entry.get("collision")):
             _write_status(_source_context(ctx), state, item["id"], _WRITE_BACK[verdict["class"]],
                           verdict.get("duplicate_of"))
+        state["origins"].pop(item["id"], None)
+        if verdict["class"] == "workable":
+            unlocated.append(item)
         state["cursor"][item["id"]] = item["digest"]
         result["items"].append(_public(item, verdict, True))
+    # Keep locations private, outside the entries printed by an unscoped queue show.
+    home = _source_context(ctx)
+    if unlocated and (branch := _git_lines(home, "branch", "--show-current")):
+        root = home.project.resolve()
+        for item in unlocated:
+            name = Path(item["path"]).relative_to(root).as_posix()
+            state["origins"].setdefault(item["id"], {"path": name, "branch": branch[0], "file_digest": item["file_digest"]})
     write_json(_path(ctx), state)
     for key, path in _pending(ctx):
         if state["items"].get(key, {}).get("imported"):
@@ -442,9 +703,25 @@ def _cmd(args: argparse.Namespace, ctx: Context) -> dict:
         with file_lock(_path(ctx).parent / "writer.lock"):
             return _update(args, ctx)
     state = load_state(ctx)
-    inbox = [{"id": t, "ask": e["ask"]} for t, e in sorted(state["items"].items())
-             if e.get("class") == "needs-human" and e.get("ask")]
-    return {"items": state["items"], "inbox": inbox[:INBOX_BATCH], "inbox_total": len(inbox)}
+    entries = {args.ticket: _known(state, args.ticket)} if args.ticket is not None else state["items"]
+    inspect = [t for t, e in sorted(entries.items()) if e.get("class") in _WRITE_BACK or (args.ticket and e.get("imported"))]
+    inbox = []
+    if inspect:
+        source = _available_source(ctx)
+        seen = _sources(source)
+        for key in inspect:
+            if reason := _refresh(ctx, state, key, seen):
+                # Leave history on disk. A stale question must not reach the director.
+                entries[key] = dict(entries[key], refresh=reason)
+                entries[key].pop("ask", None)
+                if args.ticket and source and key not in seen and entries[key].get("class") == "workable":
+                    if match := source.source_match(key, state["origins"].get(key), state["cursor"].get(key)):
+                        entries[key]["source_match"] = match
+                        entries[key]["refresh"] = (f"{key} source missing. Inspect the matching local commit. Check whether "
+                                                   "the request was withdrawn and confirm authorization before any recovery.")
+            elif entries[key].get("class") == "needs-human" and entries[key].get("ask"):
+                inbox.append({"id": key, "ask": entries[key]["ask"]})
+    return {"items": entries, "inbox": inbox[:INBOX_BATCH], "inbox_total": len(inbox)}
 
 
 def _update(args: argparse.Namespace, ctx: Context) -> dict:
@@ -481,7 +758,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     qsub = parser.add_subparsers(dest="queue_command", required=True)
     qsub.add_parser("pull", help="new or changed tickets since the cursor, classified; writes nothing").set_defaults(func=_cmd)
     qsub.add_parser("sync", help="pull, import workable tickets, write back the others").set_defaults(func=_cmd)
-    qsub.add_parser("show", help="queue state and the first asks of the inbox").set_defaults(func=_cmd)
+    show = qsub.add_parser("show", help="queue state and current questions")
+    show.add_argument("--ticket", metavar="ID", help="inspect one request, even beyond the inbox limit")
+    show.set_defaults(func=_cmd)
     for name, text in (("import", "import one workable ticket"), ("claim", "mark the source ticket claimed")):
         p = qsub.add_parser(name, help=text)
         p.add_argument("ticket")
