@@ -1,4 +1,5 @@
 """Exercise the real launcher. Count interpreter starts instead of timing CI."""
+import json
 import os
 import subprocess
 import sys
@@ -32,3 +33,22 @@ def test_sstack_keeps_factory_interpreter_selection(tmp_path):
     result = launch(tmp_path, "improve", "--help", FACTORY_FAKE_PYTHON="3.9", FACTORY_PYTHON=str(chosen))
     assert marker.exists()
     assert result.returncode == 0 and b"usage: factory improve" in result.stdout
+
+
+def test_sstack_help_gives_a_first_step_before_setup(tmp_path):
+    result = launch(tmp_path, "help", CLAUDE_PROJECT_DIR="")
+    assert result.returncode == 0 and not result.stderr
+    guide = json.loads(result.stdout)
+    assert "sstack diagnose" in guide["first"]
+    assert guide["in_chat"] == {"Claude Code": "/factory:help", "Codex": "$sstack-help", "Cursor": "/sstack-help"}
+    assert guide["reference"] == "sstack --help"
+    assert not list(tmp_path.iterdir())
+
+
+def test_help_as_a_project_name_stays_an_operand(tmp_path):
+    project = tmp_path / "help"
+    project.mkdir()
+    result = launch(tmp_path, "--project", "help", "diagnose")
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["factory"]["installed"] is False
+    assert not list(project.iterdir())

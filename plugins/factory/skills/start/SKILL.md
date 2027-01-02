@@ -28,9 +28,9 @@ Run `factory begin <id> --session <session> --context`. Use `--lane` only when d
 For a new request add `--ask <verbatim ask>` and one `--after <id>` per named prerequisite.
 A blocked ask stays here. For another clone, put shareable asks in the tracked backlog. Continue independent work in scope. Keep requested review on every retry.
 - On `claimed_by_other` or `exists` go to step 6. Follow `checkout_in_use` lane or wait instructions.
-- For `unhealthy` invoke `factory:setup`. For `setup_uncommitted` or an empty repo's `no_commit`
-  run `factory setup --commit`. Resolve other refusals as directed, asking only for decisions.
-  Retry begin once. If still unhealthy, report and stop.
+- For `unhealthy` follow the refusal, using `factory doctor` for diagnosis. For `setup_uncommitted`
+  or an empty repo's `no_commit` run `factory setup --commit`. Resolve other refusals as directed.
+  Ask only for decisions. Retry begin once after resolution. If still unhealthy, report and stop.
 - Disclose unchecked commits from another checkout (`goes_on_from`) in the final report.
 - In `build` continue below. For `integrate` with `next_step`, follow that correction. Keep review and approval checks.
 - In `plan` do steps 2 and 3, invoke `factory:loop` with ID and session, then step 6. For parks see step 5. Otherwise report the phase and go to step 6.

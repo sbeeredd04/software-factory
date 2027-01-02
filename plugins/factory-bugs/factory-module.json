@@ -1,6 +1,6 @@
 {
   "schema": 1,
   "name": "factory-bugs",
-  "version": "1.1.0-rc.5",
+  "version": "1.1.0-rc.6",
   "adds": {"skills": ["skills/report"], "agents": [], "hooks": [], "checks": []}
 }

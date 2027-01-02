@@ -316,13 +316,18 @@ def _installed_faults(ctx: Context, portable: bool = False) -> list[dict]:
 def _pending_faults(ctx: Context) -> list[dict]:
     """A settings merge setup could not write (a write-protected settings file) and nobody applied yet."""
     try:
-        pending = (project.read_installed(ctx) or {}).get("pending_settings")
+        installed = project.read_installed(ctx) or {}
+        pending = installed.get("pending_settings")
     except FactoryError:
         return []  # reported as corrupt_config
     if not pending:
         return []
-    return [_fault("settings_pending", SETTINGS_REL, f"setup could not write {SETTINGS_REL} ({pending.get('errno')}); "
-                   "apply installed.json pending_settings with the Edit or Write tool, then run factory setup", False)]
+    reason = f"setup could not write {SETTINGS_REL} ({pending.get('errno')})"
+    if installed.get("core_version") != _core_version(ctx):
+        action = "leave pending settings unchanged until the project owner resolves the version mismatch."
+    else:
+        action = "apply installed.json pending_settings with the Edit or Write tool, then run factory setup"
+    return [_fault("settings_pending", SETTINGS_REL, f"{reason}; {action}", False)]
 
 
 def _settings_drift(ctx: Context) -> list[dict]:
@@ -398,13 +403,29 @@ def diagnose(ctx: Context, modules_root: Path | None = None) -> dict:
     return {"healthy": not faults, "faults": faults, "recommendations": list(RECOMMENDATIONS)}
 
 
+def _doctor(ctx: Context, modules_root: Path | None) -> dict:
+    report = diagnose(ctx, modules_root)
+    faults = report["faults"]
+    for fault in faults:
+        if fault["code"] != "version_mismatch":
+            continue
+        fault["message"] += ". Use a trusted CLI matching the project. Setup and repair record the loaded version."
+        if len(faults) == 1:
+            refresh = ("use sstack setup --portable" if report.get("profile") == "portable"
+                       else "leave setup to the Claude project owner")
+            fault["message"] += f" For an authorized version change, {refresh}. Recheck with sstack doctor."
+    return report
+
+
 def require_healthy(ctx: Context) -> None:
     """Refuse where the set-up is missing or broken. A command that asks this before its first write leaves nothing behind in a
     folder that is no project."""
     report = diagnose(ctx)
     if not report["healthy"]:
-        codes = ", ".join(sorted({fault["code"] for fault in report["faults"]}))
-        raise FactoryError("unhealthy", f"project is not healthy ({codes}); run factory:setup, then this command again."
+        codes = {fault["code"] for fault in report["faults"]}
+        action = ("check the intended version with sstack doctor before changing setup."
+                  if "version_mismatch" in codes else "run factory:setup, then this command again.")
+        raise FactoryError("unhealthy", f"project is not healthy ({', '.join(sorted(codes))}); {action}"
                            f"{project.elsewhere(ctx)}")
 
 
@@ -473,7 +494,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     setup.add_argument("--commit", action="store_true", help="then make one local commit of setup's own files on the current "
                        "branch: once, attended, never pushed")
     setup.set_defaults(func=_cmd_setup)
-    for name, run in (("doctor", diagnose), ("repair", run_repair)):
+    for name, run in (("doctor", _doctor), ("repair", run_repair)):
         parser = sub.add_parser(name, help=f"{name} the project setup")
         parser.add_argument("--modules-root", type=Path, help="marketplace root for the dependency check")
         parser.set_defaults(func=lambda args, ctx, run=run: run(ctx, args.modules_root))

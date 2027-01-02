@@ -8,6 +8,15 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.6] - 2027-01-02
+
+- Start with `sstack help` before setup. See how to inspect the project and which command to use in chat.
+- Show when saved settings belong to another version. Keep a failing or skipped check visible even if a previous test caught a defect. Preview which results a change to the checks would drop.
+- Keep a reviewed handoff ready to share when the same owner extends a live lease. Retain the audit history and require review after an ownership change, expiry or new evidence.
+- Point returning owners to corrected decisions before the first verification. Keep active jobs visible alongside the next available action and avoid recommending a new claim on completed work.
+- Distinguish evidence for tests and lint even when they run the same command. Read shared files once when inspecting several suites.
+- Surface prior withdrawals when reviewing a proposed workflow improvement. Separate tool use from product outcomes in the research report.
+
 ## [1.1.0-rc.5] - 2027-01-01
 
 - Replay the original reviewer test when a project reuses its filename. Restore the replacement after the check and recover it after an interruption.

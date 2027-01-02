@@ -97,3 +97,70 @@ def test_replacement_pr_can_resume_after_server_refuses_merge(cli, project, tmp_
         assert status["selection"]["ticket"] == "t1"
         info = status["runs"][0]["attention"]
         assert (info["pr"], info["reason"]) == (8, reason)
+
+
+def test_review_wait_keeps_the_job_result_on_the_same_pull_request(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    head = git(lane, "rev-parse", "HEAD")
+    assert remote_land(cli, lane, env)[1]["check"] == "pending"
+    review = [json.dumps(dict(view(head), reviewDecision="REVIEW_REQUIRED")), 0]
+    running = [json.dumps([{"name": "factory/verify", "bucket": "pending", "state": "IN_PROGRESS"}]), 8]
+    for checks, reason, owner, phrase in (
+        (running, "ci_running", "github", "running"),
+        (RED, "failed", "agent", "Inspect the job now"),
+        (GREEN, "passed", None, "passed"),
+        (["private error", 1], "check_unverified", "agent", "access"),
+    ):
+        script(tmp_path, **{"pr view": review, "pr checks": checks})
+        code, synced, _ = cli(project, "pr", "sync", env=env)
+        assert code == 0
+        before = snapshot(project), calls(tmp_path)
+        code, status, raw = cli(project, "status", "--work", "--session", "returning", env=env)
+        assert code == 0 and (snapshot(project), calls(tmp_path)) == before
+        assert "private error" not in raw and not merges(tmp_path)
+        assert status["selection"]["ticket"] is None
+        run, = status["runs"]
+        wait = run["wait"]
+        assert run["claim"] == "released" and "attention" not in run
+        assert wait == synced["prs"][0]["wait"] and status["action"] == wait["next"]
+        assert (wait["pr"], wait["reason"], wait["owner"]) == (7, "review_required", "reviewer")
+        assert wait["check"] == {"reason": reason, "owner": owner}
+        assert phrase in wait["next"] and "reviewer" in wait["next"].lower()
+
+
+def test_approving_review_does_not_change_which_job_to_inspect(cli, project, tmp_path):
+    lane, env = remote_lane(cli, project, tmp_path, PENDING)
+    head = git(lane, "rev-parse", "HEAD")
+    assert remote_land(cli, lane, env)[1]["check"] == "pending"
+    checks = [json.dumps([{"name": "factory/verify", "bucket": "cancel"}]), 1]
+    for decision, key in (("REVIEW_REQUIRED", "wait"), ("APPROVED", "attention")):
+        script(tmp_path, **{"pr view": [json.dumps(dict(view(head), reviewDecision=decision)), 0],
+                            "pr checks": checks})
+        assert cli(project, "pr", "sync", env=env)[0] == 0
+        status = cli(project, "status", "--work", "--session", "returning", env=env)[1]
+        assert "cancelled" in status["runs"][0][key]["next"]
+        assert "failed" not in status["action"] and not merges(tmp_path)
+        assert status["selection"]["ticket"] == ("t1" if key == "attention" else None)
+
+
+def test_old_or_unrecognized_cause_does_not_invent_a_failed_job():
+    from factory_cli import pr_tend
+
+    record = {"ticket": "item", "phase": "integrate", "history": [{"event": "ci_pending", "detail": {"pr": 7}}]}
+    entry = {"pr": 7, "state": "OPEN", "check": "fail", "review": "pending",
+             "threads": 0, "wait": {"pr": 7, "reason": "review_required", "next": "private advice"}}
+    snapshot = {"wait_events": {"item": 0}, "prs": {"item": entry}}
+    for cause in (None, "private cause"):
+        if cause:
+            entry["check_failure"] = cause
+        result = pr_tend.recorded_wait(record, snapshot)
+        assert "failed or was cancelled" in result["next"] and "private" not in json.dumps(result)
+        assert result["reason"] == "review_required"
+    entry["threads"] = None
+    result = pr_tend.recorded_wait(record, snapshot)
+    assert result["reason"] == "review_unverified" and result["check"]["reason"] == "unsuccessful"
+
+    entry.update(threads=0, check="pending")
+    entry["wait"].update(pr=8, check={"reason": "ci_running"})
+    result = pr_tend.recorded_wait(record, snapshot)
+    assert result["reason"] == "review_unverified" and result["check"]["reason"] == "check_unverified"

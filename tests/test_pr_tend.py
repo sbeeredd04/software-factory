@@ -14,7 +14,9 @@ from pathlib import Path
 from conftest import git
 from test_authority import UNATTENDED
 from test_land import record
-from test_land_remote import GREEN, RED, remote_land, remote_lane, view
+from test_land_remote import GREEN, RED, merges, remote_land, remote_lane, view
+from test_landing_recovery import begin_lane
+from test_work_status import snapshot
 
 
 def at_merge_ready(cli, project: Path, tmp_path: Path, checks: list = GREEN) -> tuple[Path, dict, str]:
@@ -67,6 +69,26 @@ def test_changes_requested_on_the_head_is_pr_review_and_goes_back_to_build_witho
     assert code == 0 and (data["phase"], data["check"]) == ("build", "review"), data
     assert "gh pr view 7 --comments" in data["next_step"]
     assert record(project, "t1")["attempts"] == 0
+
+
+def test_only_fresh_review_requests_displace_a_ready_sibling(cli, project, tmp_path):
+    _, env, head = at_merge_ready(cli, project, tmp_path)
+    sibling = begin_lane(cli, project, "alpha")
+    assert cli(sibling, "run", "release", "alpha", "--session", "alpha")[0] == 0
+    runs = project / ".factory" / "runs"
+    before = snapshot(runs)
+
+    review = dict(view(head), reviewDecision="CHANGES_REQUESTED")
+    script(tmp_path, **{"pr view": [json.dumps(review), 0]})
+    fresh, nxt = sync_then_next(cli, project, env)
+    assert nxt["ticket"] == "t1" and nxt["reason"].startswith("pr_review")
+    assert snapshot(runs) == before
+
+    script(tmp_path, **{"pr view": ["", 1]})
+    stale, nxt = sync_then_next(cli, project, env)
+    assert stale["kept"] == ["t1"] and stale["prs"] == fresh["prs"]
+    assert nxt["ticket"] == "alpha"
+    assert snapshot(runs) == before and not merges(tmp_path)
 
 
 def test_a_review_on_an_older_head_does_not_send_the_run_back(cli, project, tmp_path):

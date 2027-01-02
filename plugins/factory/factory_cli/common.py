@@ -85,6 +85,24 @@ def run_git(project: Path, *args: str) -> str:
     return proc.stdout
 
 
+def local_branch_file(project: Path, branch: str, name: str, limit: int) -> tuple[str, str] | None:
+    """Pin a local tip and read one bounded regular file without fetching missing objects."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", *args], cwd=project,
+                              env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""},
+                              check=True, capture_output=True, text=True, encoding="utf-8", timeout=5).stdout
+
+    try:
+        tip = git("show-ref", "--verify", "--hash", f"refs/heads/{branch}").strip()
+        meta, _, found = git("ls-tree", "-lz", tip, "--", name).partition("\t")
+        mode, kind, blob, size = meta.split()
+        if found == name + "\0" and mode in ("100644", "100755") and kind == "blob" and int(size) <= limit:
+            return tip, git("cat-file", "blob", blob)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def _git_out(project: Path, *args: str) -> str | None:
     try:
         return run_git(project, *args)

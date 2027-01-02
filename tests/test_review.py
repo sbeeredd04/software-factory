@@ -251,3 +251,13 @@ def test_the_old_code_gets_a_test_that_lay_in_the_project(cli, lane: Path):
     test.unlink()
     assert reviewed(cli, lane)["statuses"] == ["blocking", "pre-existing"]
     assert not test.exists()
+
+
+def test_clean_review_preserves_pending_job_advice(cli, lane: Path):
+    assert cli(lane, "run", "job", "t1", "--session", "t1", "--job", "external", "--state", "started")[0] == 0
+    assert cli(lane, "finding", "done", "t1", "--session", "reviewer")[0] == 0
+    result = reviewed(cli, lane)
+    assert result["phase"] == "integrate" and not result["findings"]
+    step = result["next_step"]
+    assert step.index("outstanding job") < step.index("factory seal t1"), step
+    assert "required results" in step and "nothing holds up" not in step

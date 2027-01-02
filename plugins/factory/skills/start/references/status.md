@@ -47,6 +47,6 @@ Check the actual diff before drawing conclusions. Leave the index and files alon
 
 `factory status` says not set up, or `factory doctor` reports `healthy: false`: still answer,
 change nothing. Show the status line, each doctor fault (code, path, message), and
-`factory run list` only if `.factory/` exists (report a refusal). Offer setup as your one
-question ("Set up the factory to fix these?"); do not invoke `factory:setup`, `factory setup`
-or `factory repair`.
+`factory run list` only if `.factory/` exists (report a refusal). On a version mismatch,
+identify the intended CLI first. Otherwise offer setup as the one question.
+Leave setup and repair to a separate request.

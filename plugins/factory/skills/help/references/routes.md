@@ -22,6 +22,6 @@ Hand over the ask word for word. Give `factory:setup` the `recipe` from diagnose
 
 ## Answering from diagnose
 
-- `repo.candidates` carry source file and line; each is a guess until `recipe.status` is `proven`.
+- Match each `repo.candidates` entry to `recipe.commands` by kind and command. One proven test can make the whole recipe say `proven`. Check freshness and the individual result.
 - `harness.check_commands_not_allowed`: recorded checks that will prompt.
 - An `audits` entry `incomplete` (with the `partial` reason): when citing it, say it is incomplete and why.

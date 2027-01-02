@@ -41,7 +41,7 @@ questions changed the outcome and where work stopped without a useful next step.
 
 | Developer task | Evidence of a useful result | Next optimization to test |
 | --- | --- | --- |
-| Set up once | Correct host entries, real test command, visible Git changes and a clean starting point | Catch pending setup files before the first protected product diff. Keep setup approval separate. |
+| Set up once | Correct host entries, real test command, visible Git changes and a clean starting point | Catch pending setup files before the first protected product diff. Keep setup approval separate. Distinguish a command that ran from a test that caught a fault on this run. Surface skipped suites and earlier detections on return. |
 | Ask for a change | One clear outcome, an example, a protected behavior and just the decisions that change delivery | Compare a small fix and a feature with a shared reader. Count time before the first useful action. |
 | Correct a decision | A correction changes the next applicable check and leaves unrelated work alone | On the second release count wrong reuse, needless questions, exceptions and reversals. |
 | Resume or switch tools | The developer can find active work, its owner and live records even when an unnamed handoff listing is empty | Compare the existing commands with one read-only summary. Preserve explicit ticket selection. |
@@ -309,8 +309,10 @@ question about it into permission to proceed on another claim.
 If a project script passes without confirming which changed tests ran,
 keep the affected names with that pass. A returning worker should be able
 to find them privately without repeating verification. Keep the historical
-count separate from the state of the current working tree. An outstanding
-job or a correction still takes priority.
+count separate from the state of the current working tree. When a job has
+no reported exit, show the reminder to check that job before retrying it.
+Keep the next eligible step visible. A correction still takes priority
+over advice based on an earlier pass.
 
 A successor needs the latest applicable evidence. Preserve a checked draft
 when its contents and obligations still match. Verify changed work before
@@ -388,6 +390,19 @@ correction. It left the untouched and already corrected passes alone.
 The driver knew which implementation was right. Measure the returning
 developer separately, including time to working code and cost to finish.
 Do not infer clearance to merge from the absence of a correction.
+
+Before a first pass, a successor must also be able to distinguish a
+proposal from a decision that replaced the original answer. Keep the
+saved brief intact so the worker can compare the two. On the run branch,
+show the owner how to find the current ruling from the work summary.
+Keep pending proposals and identical replacements quiet.
+
+In a small bookshop
+trial, only the revised handoff showed the accepted change directly.
+All four workers consulted the decision register and implemented the right
+policy. Their tests caught a later reversal in every copy. The trial shows
+a difference in what the handoff displays. It provides no evidence of
+fewer lookups or better delivery.
 
 **Measured · Correct the right thing.** In [Quay shuttle](paper/research/quay/README.md)
 two workers inherited the same passing board and the same missing-passenger
@@ -537,6 +552,12 @@ order distinguished the cases. All four workers looked it up and stayed in
 scope. Score the review state and the separate product decision independently.
 An extra read that resolves a real choice counts as progress.
 
+When two facts change independently, vary one while holding the other fixed.
+A review can remain open while a job starts, fails or finishes. A worker can
+investigate a failure before the review ends. The [release checks](../tests/test_release_status.py)
+require the owner of the review and the technical next step to survive the same
+handoff. A change to one must not silently confer authority over the other.
+
 **Find where the time goes.** Measure setup, first product edit, first
 commit satisfying a common set of checks, verification, review and handoff
 separately. Compare the lightest sufficient route with the current route
@@ -578,6 +599,15 @@ decision the developer just made. Committing the review before the handoff
 should preserve its effect. The [return checks](../tests/test_begin_advice.py)
 cover local decisions, withdrawals and interrupted switches. A project
 opened from a different clone has only its shared history.
+
+A developer opening an older branch can encounter guidance that was
+withdrawn on the integration branch. A voluntary review should identify
+the exact approval in question and leave branch requirements intact.
+In a small paired trial, both versions produced identical working code
+on two projects. With the notice, one worker skipped an optional replay.
+Both workers on the branch that required a replay completed it. All four
+read the review. That leaves the frequency of voluntary use and the
+effect on developer time open.
 
 Before retiring guidance, check what would take its place. For example, removing a recent workflow lesson may bring an older one back into the next session. Show the consequence before asking for approval. Keep the history of a withdrawn lesson and stop using it as active advice.
 

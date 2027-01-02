@@ -303,6 +303,9 @@ def _outstanding(record: dict, ctx: Context | None, *, review: bool = False) -> 
             now = evidence.get("ruling_basis", {})
         except (FactoryError, OSError, ValueError, TypeError, RecursionError):
             now = {}
+        if review and runs._last_pass(history) < 0:
+            # Before a pass, each answer key fingerprints its original ruling. Use it for advice only.
+            basis = {i: i.removeprefix("answer-") for i in entries if i.startswith("answer-")}
         changed = {i for i, value in (basis or {}).items() if value != now.get(i)}
     # Another active entry can repeat the old words. A replaced correction still needs review.
     last = {e["detail"]["text"]: (i, e["detail"]) for i, e in enumerate(history)

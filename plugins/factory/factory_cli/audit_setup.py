@@ -69,7 +69,7 @@ def setup(ctx: Context, files: list[str]) -> dict:
     for command in recipe.get("commands", []):
         if command.get("status") == "broken":
             findings.append(_finding(profile.RECIPE, 0, "recipe_broken", "high", f"{command['command']}: {command.get('note')}"))
-        elif command.get("note") == "base is red":
+        elif command.get("kind") == "test" and command.get("status") == "proven" and command.get("red"):
             findings.append(_finding(profile.RECIPE, 0, "base_red", "high", f"{command['command']} fails on HEAD"))
     return {"commands": cands, "ci_steps": steps, "recipe": recipe, "findings": findings}
 

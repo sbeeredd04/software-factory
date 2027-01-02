@@ -78,3 +78,20 @@ def test_prove_on_the_python_repo_counts_pytest_tests(tmp_path):
     assert code == 0, raw
     test = next(c for c in data["recipe"]["commands"] if c["kind"] == "test")
     assert (test["status"], test["tests_counted"]) == ("proven", 2), test
+
+
+def test_diagnose_keeps_the_skip_warning_from_the_recipe(tmp_path):
+    root = make_repo(tmp_path / "skip", {
+        "tests/test_gate.py": "import unittest\nclass Gate(unittest.TestCase):\n"
+                              "    @unittest.skip('offline')\n    def test_event(self): pass\n",
+    })
+    code, proof, raw = run_cli(root, "profile", "prove", "--test", "python3 -m unittest discover -s tests")
+    assert code == 0, raw
+    check, = proof["recipe"]["commands"]
+    assert check["status"] == "proven" and check["tests_counted"] == 1
+    assert "1 skipped" in check["note"]
+    before = snapshot(root)
+    code, report, raw = run_cli(root, "diagnose")
+    assert code == 0, raw
+    assert report["recipe"]["commands"][0]["note"] == check["note"]
+    assert snapshot(root) == before
