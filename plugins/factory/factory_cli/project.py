@@ -165,23 +165,27 @@ def says(ctx: Context, what: str) -> bool:
         return True  # broken settings are doctor's to name; the text stays
 
 
+def _not_set_up(ctx: Context) -> str:
+    return "sstack: not set up in this project. Run sstack help to get started." if ctx.prog == "sstack" else NOT_SET_UP
+
+
 def _state_line(ctx: Context, intent_version: int) -> str:
     """Where the project stands, for a person who asks. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
     if installed is None:
-        return NOT_SET_UP + elsewhere(ctx)
+        return _not_set_up(ctx) + elsewhere(ctx)
     version = installed.get("core_version", "unknown")
     counts, questions, unreadable = _run_counts(ctx)
     line = (
-        f"Factory {version}: set up; intent v{intent_version}; "
+        f"{'Factory' if ctx.prog == 'factory' else ctx.prog} {version}: set up; intent v{intent_version}; "
         f"runs: {_format_counts(counts)}; parked questions: {questions}."
     )
-    return line + (f" {unreadable} unreadable run records; run factory doctor." if unreadable else "")
+    return line + (f" {unreadable} unreadable run records; run {ctx.prog} doctor." if unreadable else "")
 
 
 def _status_line(ctx: Context, line: str, intent_version: int, unattended_mode: bool) -> str:
     """One line for SessionStart: where the project stands, and what the session is to do about a request."""
-    if line.startswith(NOT_SET_UP):
+    if line.startswith(_not_set_up(ctx)):
         return line
     if unattended_mode:
         line += f" {GRANTS_UNREADABLE}" if _grants_unreadable(ctx) else ""
@@ -190,7 +194,7 @@ def _status_line(ctx: Context, line: str, intent_version: int, unattended_mode: 
         line += f" {SAY_BACK}" + (f" {SECOND_LOOK}" if intent_version > 0 else "") + f" {RULINGS}"
     if intent_version > 0:
         # A shared lane's tracked page can still contain withdrawn decisions.
-        source = "`factory intent show`" if ctx.lane else ".factory/intent/INTENT.md"
+        source = f"`{ctx.prog} intent show`" if ctx.lane else ".factory/intent/INTENT.md"
         line += f" Read {source} before changing behaviour."
     return line
 
@@ -204,9 +208,12 @@ def status(ctx: Context, host: str | None = None) -> dict:
         state = _state_line(ctx, version)
         line = _status_line(ctx, state, version, mode)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
-        line = state = NOT_SET_UP
-    if mode and line.startswith(NOT_SET_UP):
+        line = state = _not_set_up(ctx)
+    if mode and line.startswith(_not_set_up(ctx)):
         line += f" {UNATTENDED}"
+    if ctx.prog != "factory":
+        # Only translate our own instructions. Paths, versions and session labels are data.
+        line = state + line[len(state):].replace("factory ", ctx.prog + " ")
     return {"line": line, "state": state, "unattended": mode}
 
 
@@ -283,7 +290,7 @@ def with_session(ctx: Context, text: str, host: str | None) -> str:
     other = "".join(f", but {session_arg(name)} for run {ticket}" for ticket, name in
                     claims.labels(ctx.state / "runs", host).items() if name != host)
     return (f"{text} This session's id is {host}: "
-            f"pass {session_arg(host)} to every factory command{other}.")
+            f"pass {session_arg(host)} to every {ctx.prog} command{other}.")
 
 
 def register(sub: argparse._SubParsersAction) -> None:

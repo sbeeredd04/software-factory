@@ -236,7 +236,7 @@ def uncommitted(ctx: Context) -> tuple[list[str], list[str], str]:
     if theirs:
         return held, theirs, f"{' and '.join(theirs)} holds more than setup wrote, so the director commits it"
     where = " in the director's own session" if project.unattended(ctx) else ""
-    return held, theirs, f"run factory setup --commit{where} (one local commit of setup's own files)"
+    return held, theirs, f"run {ctx.prog} setup --commit{where} (one local commit of setup's own files)"
 
 
 def _is_code(name: str) -> bool:
@@ -258,7 +258,7 @@ def _startable(ctx: Context) -> None:
         raise FactoryError("git_failed", f"git does not work in {ctx.project}: {refused}")
     if refused:
         raise FactoryError("no_repository", f"{ctx.project} is no git repository, and a run starts from a commit and ends in "
-                           "one. Ask the director to run git init there and to commit the project as it is, then factory "
+                           f"one. Ask the director to run git init there and to commit the project as it is, then {ctx.prog} "
                            "begin again")
     own = [name for _state, name in changes(ctx.project) if name not in FILES and not name.startswith((".factory/", "../"))]
     said = "the project has no commit yet, and its own files are in none"
@@ -268,8 +268,7 @@ def _startable(ctx: Context) -> None:
             return
     if own:
         raise FactoryError("no_commit", f"{said}: {', '.join(own[:5])}{' and others' if len(own) > 5 else ''}. Setup commits only "
-                           "its own files, so ask the director to commit the project as it is first (git add -A, then git "
-                           "commit), then factory begin again")
+                           f"its own files. Review the project and use git commit for approved paths only, then {ctx.prog} begin again.")
 
 
 def commit(ctx: Context) -> dict:
@@ -347,11 +346,11 @@ def require(ctx: Context) -> None:
     """Refuse a new run that could not finish, before anything of it is written."""
     _startable(ctx)
     if not has_commit(ctx):
-        raise FactoryError("no_commit", "the project has no commit to start from. Run factory setup --commit, which makes "
-                           "the first one from setup's own files, then factory begin again")
+        raise FactoryError("no_commit", f"the project has no commit to start from. Run {ctx.prog} setup --commit, which makes "
+                           f"the first one from setup's own files, then {ctx.prog} begin again")
     held, theirs, way = uncommitted(ctx)
     if held and not (theirs and _tracked(ctx, INSTALLED)):  # a later change of the director's: verify holds it, and says so
-        raise FactoryError("setup_uncommitted", f"{_pending(ctx, held)} First {way}, then factory begin again.")
+        raise FactoryError("setup_uncommitted", f"{_pending(ctx, held)} First {way}, then {ctx.prog} begin again.")
 
 
 def for_good(ctx: Context) -> str:

@@ -34,15 +34,19 @@ def running_version():
     return sys.version_info[0], sys.version_info[1]
 
 
-if running_version() < NEED and not os.environ.get(REEXEC_FLAG):
-    target = newer_python()
-    if target:
-        os.environ[REEXEC_FLAG] = "1"
-        os.execv(target, [target, os.path.abspath(__file__)] + sys.argv[1:])
+def launch(entry):
+    """Keep the original command name when selecting a newer Python."""
+    if running_version() < NEED and not os.environ.get(REEXEC_FLAG):
+        target = newer_python()
+        if target:
+            os.environ[REEXEC_FLAG] = "1"
+            os.execv(target, [target, os.path.abspath(entry)] + sys.argv[1:])
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from factory_cli.cli import main
 
-from factory_cli.cli import main  # noqa: E402
+    sys.exit(main(sys.argv[1:], prog="sstack" if Path(entry).resolve().name == "sstack" else "factory"))
+
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    launch(__file__)

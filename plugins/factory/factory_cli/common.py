@@ -57,6 +57,7 @@ class Context:
     project: Path
     plugin_root: Path
     home: Path | None = None
+    prog: str = "factory"  # Executable name for displayed commands only.
 
     @property
     def state(self) -> Path:

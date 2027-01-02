@@ -423,8 +423,12 @@ def require_healthy(ctx: Context) -> None:
     report = diagnose(ctx)
     if not report["healthy"]:
         codes = {fault["code"] for fault in report["faults"]}
-        action = ("check the intended version with sstack doctor before changing setup."
-                  if "version_mismatch" in codes else "run factory:setup, then this command again.")
+        if "version_mismatch" in codes:
+            action = "check the intended version with sstack doctor before changing setup."
+        elif ctx.prog == "sstack":
+            action = "check sstack help and sstack doctor before changing setup."
+        else:
+            action = "run factory:setup, then this command again."
         raise FactoryError("unhealthy", f"project is not healthy ({', '.join(sorted(codes))}); {action}"
                            f"{project.elsewhere(ctx)}")
 
