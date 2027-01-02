@@ -32,15 +32,16 @@ Record unrelated discoveries once and leave them for later.
    Inspect the relevant contract, consumer or test, or run a safe check. Stop
    searching once the choice is settled. Existing behaviour tells you what happens
    today. An unrecorded preference can still require a product decision.
-3. If two readings survive, try one input on which they lead to different results.
-   Ask for the desired result only when it matters and the director must choose.
-   Show the consequences. Recommend a particular outcome when evidence favours
-   it. Otherwise recommend waiting on that choice and continuing independent work.
-   A guess made for internal review is no evidence of the director's preference.
-   Start with the choice that would change the most dependent work. Defer questions that could disappear on reply.
-4. Make reversible implementation choices within scope and record assumptions as
-   the skill directs. Required approvals and escalations always take precedence.
-   A proposed default, a prediction or silence cannot supply permission.
+3. Respect explicit stops, reserved decisions and required approvals. Within scope,
+   decide reversible implementation details and use the judgment the director
+   delegated. Record assumptions as the skill directs. Delegating a product choice
+   grants no permission for a protected action.
+4. If two readings survive, try one input on which they lead to different results.
+   Ask only if the difference changes acceptance and needs the director's judgment.
+   Show the consequence. Recommend a policy when evidence favors it. Otherwise
+   defer only the dependent work. A prediction or silence cannot settle the choice.
+   Start with the choice that would change the most dependent work. Defer questions
+   that could disappear on reply.
 
 ## Use the answer and check the outcome
 

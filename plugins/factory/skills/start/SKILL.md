@@ -39,7 +39,7 @@ A blocked ask stays here. For another clone, put shareable asks in the tracked b
 read `factory intent show`. State the goal and smallest change. Pending entries remain open.
 - Keep explicit requirements and settled behavior as checks. If no user-visible choice
   remains open, build without a list or a second reader. Revisit choices as they arise.
-- List the open choices the director would notice. Give each pick and the entries that
+- Privately list open choices the director would notice. Give each pick and the entries that
   make you expect it (I12) or the word guess. In the list, what weighs most comes first.
 - With recorded intent and open choices, give one fresh `factory:stand-in` the ask
   and numbered list before asking or building. Omit reasons. Put `(guess)` behind every pick, also one that names
@@ -48,14 +48,14 @@ read `factory intent show`. State the goal and smallest change. Pending entries 
   send all new picks together to one fresh `factory:stand-in` in the same way and implement its answers.
 - For competing next steps follow `../../references/decision.md`. Compare readings on one
   distinguishing user outcome. Trace state or boundary designs via `../../references/design.md`.
-  Ask only when the director must decide. Never ask about the factory.
-  Group independent questions once, biggest first. Show consequences and evidence. Recommend
-  a policy only if evidence favours it. Otherwise stay neutral and recommend waiting on
-  the dependent change. A guess carries no weight.
-- Attended, wait on disputed work unless delegated. Inspect or test while waiting. If asked
-  to keep building, apply the decision guide's independence test and normal phase and
-  permission checks. Apply the reply at the first dependent step and test it.
-- Decide reversible details. Record choices the director left open or delegated
+- Attended, honor explicit stops and required approvals. Decide reversible implementation
+  details and delegated choices within scope. Ask only for a reserved choice or when
+  unresolved intent changes the accepted result. A prediction cannot settle it.
+  Group independent questions once, biggest first. Show what changes. Recommend a
+  policy only when evidence favors it. Otherwise defer just the dependent work.
+  Continue authorized work that holds under either answer. Apply the decision guide's
+  independence test. Use the reply at the first dependent step and test it.
+- Record choices the director left open or delegated
   with `factory assume <id> --session <session> <<'TEXT'`. Supply one publishable
   `- <choice>, because <evidence>` per line, then `TEXT`. Keep the quoted delimiter for shell safety.
 - With `unattended: true` ask nothing. Record defaults as "Assumed (product call)". For new scope,

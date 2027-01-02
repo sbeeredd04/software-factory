@@ -21,11 +21,10 @@ from factory_cli.common import INSTALLED_FILE, STATE_DIR, Context, FactoryError,
 
 TERMINAL_PHASES = frozenset({"done", "closed"})
 PHASE_ORDER = ("ground", "intake", "plan", "build", "verify", "integrate", "report", "parked")
-# In a session with a person, ticket or not. H55: 22 of 24 vague asks got this list before the first edit, 5 of 24 without it;
-# of 20 asks with nothing open one did.
-SAY_BACK = ("Before the first edit for a request, list the choices it leaves open that the user would notice and your pick for "
-            "each, numbered, and wait: the user strikes what is wrong. No such choice: build at once. Told to go on alone: "
-            "build, and end with that list.")
+# H55 tested the earlier wording that paused on every visible choice.
+SAY_BACK = ("Before editing, privately number open product choices and picks. Respect explicit stops and required approvals. "
+            "Decide reversible details and delegated choices within scope. Ask only when unresolved intent changes "
+            "the result. Hold only dependent work.")
 # Behind it, once the record holds anything to decide from. H97: 36 of 36 sessions without a command had the second agent read the list
 # first, 0 of 36 without this sentence, and of 70 wishes nobody had said the list then had 45 as the person wants them against 31.
 SECOND_LOOK = ("Before you show that list or build on it, give it and the request, with `(guess)` behind every pick, to one "
@@ -156,7 +155,7 @@ def says(ctx: Context, what: str) -> bool:
     """Whether a session gets the text that the setting `[session] <what>` stands for (say_back, the list of open choices; offer, what
     could come next): not when the project turned it off, nor in a `claude -p` run, where nobody answers. Claude Code
     documents no sign of such a run; CLAUDE_CODE_ENTRYPOINT is what it sets today, so a run it does not mark gets the text,
-    and the last part of SAY_BACK covers a prompt that says to go on alone."""
+    and a request to proceed alone delegates choices within scope."""
     if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli":
         return False
     try:
