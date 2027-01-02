@@ -273,3 +273,74 @@ def test_an_unrelated_queue_write_does_not_buy_another_focused_continuation(cli,
     set_phase(project, "prepare", "done")
     resumed = stop(cli, project, {"stop_hook_active": True}, ALONE)
     assert resumed["decision"] == "block" and "ticket goal" in resumed["reason"]
+
+
+def test_focused_resume_checks_a_changed_goal_before_work_on_a_prerequisite(cli, project):
+    from test_first_run import set_up
+
+    set_up(cli, project)
+    fixture(project)
+    focus_on(cli, project)
+
+    def run(*args, event=None):
+        code, data, out = cli(project, *args, env=OWNER, stdin=json.dumps(event) if event else None)
+        assert code == 0, out
+        return data
+
+    run("begin", "prepare", "--session", "early shift", "--lane", "fast")
+    event = {"session_id": HOST, "cwd": str(project), "source": "resume"}
+
+    def notes():
+        return (run("status", "--hook", event=event)["hookSpecificOutput"]["additionalContext"],
+                run("checkpoint", "--hook", event=event)["resume"])
+
+    def decide(ticket, text, *args):
+        return run("intent", "append", "--type", "decision", "--ticket", ticket, "--text", text, *args)["id"]
+
+    other = decide("a-older", "private sibling")
+    decide("a-older", "private update", "--supersedes", other)
+    first = decide("goal", "private requirement")
+    decide("goal", "private correction", "--supersedes", first, "--pending")
+    cue = "sstack intent show privately before continuing prepare"
+    assert all(cue not in note for note in notes())
+    decide("goal", "private correction", "--supersedes", first)
+    for note in notes():
+        assert note.count(cue) == 1 and note.index(cue) < note.index("finish the change")
+        assert "decision for goal changed" in note and "factory verify prepare --session 'early shift'" in note
+        assert "private correction" not in note and "private requirement" not in note
+    run("focus", "--clear")
+    assert all(cue not in note for note in notes())
+
+
+def test_resume_uses_one_run_inventory_and_refreshes_after_a_focus_change(cli, project):
+    from unittest.mock import patch
+    from conftest import PLUGIN
+    from factory_cli import resume, runs
+    from factory_cli.common import Context
+
+    fixture(project)
+    ctx = Context(project, PLUGIN)
+    with patch.object(runs, "list_runs", wraps=runs.list_runs) as history:
+        assert "Stay on goal" not in resume.notes(ctx, HOST, str(project))
+        assert history.call_count == 1
+        focus_on(cli, project)
+        assert "Stay on goal goal" in resume.notes(ctx, HOST, str(project))
+        assert history.call_count == 2
+
+
+def test_broken_run_cannot_masquerade_as_a_queue_warning_on_resume(cli, project):
+    from test_status import set_up
+
+    path = set_up(project) / "runs" / "broken.json"
+    fixture(project)
+    event = json.dumps({"session_id": HOST, "cwd": str(project), "source": "resume"})
+    for focused in (False, True):
+        if focused:
+            focus_on(cli, project)
+        path.write_text("not json")
+        status = cli(project, "status", "--hook", stdin=event)[1]["hookSpecificOutput"]["additionalContext"]
+        assert "factory doctor" in status and "Session queue is unreadable" not in status
+        code, result, _ = cli(project, "checkpoint", "--hook", stdin=event)
+        assert code == 1 and result["error"]["code"] == "corrupt_json"
+        path.unlink()
+        assert cli(project, "checkpoint", "--hook", stdin=event)[0] == 0

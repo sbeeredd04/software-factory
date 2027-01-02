@@ -319,18 +319,56 @@ def _handoff_files(ctx: Context) -> list[Path]:
                    and not p.is_symlink() and p.is_file()), key=lambda p: p.stem)
 
 
-def _inventory(ctx: Context) -> tuple[list[str], list[str], set[str]]:
+def local_state(ctx: Context, record: dict, head: str | None, intent_cache: dict | None = None) -> str:
+    """Detect a changed record without snapshotting or certifying the working tree."""
+    ticket = record["ticket"]
+    try:
+        local = _load(_cache(ctx, ticket), ticket, private=True)
+        if not local:
+            return "absent"
+        shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+        if local["revision"] != head or (_changes(shared, local) and not _reviewed(local, shared)):
+            return "stale"
+        notes = progress.observations(ctx, record)
+        if local["evidence"] != _evidence(ctx, record, notes, shared, intent_cache=intent_cache):
+            return "stale"
+        return "checkout_unchecked"
+    except (OSError, FactoryError):
+        return "unreadable"
+
+
+def _reminder(doc: dict) -> str:
+    fields = ["portable.brief." + key for key in ("jobs", "questions") if doc["brief"].get(key)]
+    if not fields:
+        return ""
+    when = "before reusing a result or retrying" if doc["brief"].get("jobs") else "before assuming an answer"
+    return f"Review {' and '.join(fields)} privately in sstack assignment {doc['ticket']} {when}."
+
+
+def start_reminder(ctx: Context, record: dict) -> str:
+    """Check only the requested handoff. A saved question cannot park a live run."""
+    ticket = record["ticket"]
+    try:
+        shared = _load(ctx.project / PORTABLE / (ticket + ".json"), ticket)
+    except (FactoryError, OSError):
+        return ""
+    if shared and (hint := _reminder(shared)) and local_state(ctx, record, _head(ctx)) != "checkout_unchecked":
+        return hint
+    return ""
+
+
+def _inventory(ctx: Context) -> tuple[list[str], list[str], dict[str, str]]:
     """A failed export can leave an error object where a brief should be."""
-    valid, invalid, with_jobs = [], [], set()
+    valid, invalid, reminders = [], [], {}
     for path in _handoff_files(ctx):
         try:
             if doc := _load(path, path.stem):
                 valid.append(path.stem)
-                if doc["brief"].get("jobs"):
-                    with_jobs.add(path.stem)
+                if hint := _reminder(doc):
+                    reminders[path.stem] = hint
         except (FactoryError, OSError):
             invalid.append(path.stem)
-    return valid, invalid, with_jobs
+    return valid, invalid, reminders
 
 
 def resume_hint(ctx: Context) -> str:

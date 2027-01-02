@@ -165,7 +165,7 @@ def says(ctx: Context, what: str) -> bool:
         return True  # broken settings are doctor's to name; the text stays
 
 
-def state_line(ctx: Context) -> str:
+def _state_line(ctx: Context, intent_version: int) -> str:
     """Where the project stands, for a person who asks. Raises on unreadable state; the caller degrades."""
     installed = read_installed(ctx)
     if installed is None:
@@ -173,15 +173,14 @@ def state_line(ctx: Context) -> str:
     version = installed.get("core_version", "unknown")
     counts, questions, unreadable = _run_counts(ctx)
     line = (
-        f"Factory {version}: set up; intent v{_intent_version(ctx)}; "
+        f"Factory {version}: set up; intent v{intent_version}; "
         f"runs: {_format_counts(counts)}; parked questions: {questions}."
     )
     return line + (f" {unreadable} unreadable run records; run factory doctor." if unreadable else "")
 
 
-def status_line(ctx: Context, unattended_mode: bool = False) -> str:
+def _status_line(ctx: Context, line: str, intent_version: int, unattended_mode: bool) -> str:
     """One line for SessionStart: where the project stands, and what the session is to do about a request."""
-    line, intent_version = state_line(ctx), _intent_version(ctx)
     if line.startswith(NOT_SET_UP):
         return line
     if unattended_mode:
@@ -201,7 +200,9 @@ def status(ctx: Context, host: str | None = None) -> dict:
     installed state yields the not-set-up line."""
     mode = unattended(ctx, host)
     try:
-        line, state = status_line(ctx, mode), state_line(ctx)
+        version = _intent_version(ctx)
+        state = _state_line(ctx, version)
+        line = _status_line(ctx, state, version, mode)
     except (FactoryError, OSError, ValueError, AttributeError, TypeError):
         line = state = NOT_SET_UP
     if mode and line.startswith(NOT_SET_UP):
@@ -228,7 +229,16 @@ def _hook_event() -> dict:
 def _status(args: argparse.Namespace, ctx: Context) -> dict:
     if args.work:
         from factory_cli import work_status
-        return work_status.inspect(ctx, args.ticket, args.session)
+        view = work_status.inspect(ctx, args.ticket, args.session)
+        detail = args.handoff
+        if detail == "auto":
+            if "SSTACK_HANDOFF" in os.environ:
+                detail = "detailed" if os.environ["SSTACK_HANDOFF"] == "detailed" else "brief"
+            else:
+                detail = work_status.saved_detail(ctx) or "brief"
+        return work_status.brief(view) if detail == "brief" else view
+    if args.handoff is not None:
+        raise FactoryError("usage", "--handoff requires status --work")
     if args.ticket is not None:
         raise FactoryError("usage", "--ticket requires status --work")
     if args.files:
@@ -282,6 +292,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     view = parser.add_mutually_exclusive_group()
     parser.add_argument("--ticket", metavar="ID", help="scope --work to this ticket and unfinished prerequisites")
     parser.add_argument("--session", metavar="S", help="check focus and claims for this session with --work")
+    parser.add_argument("--handoff", metavar="MODE", nargs="?", choices=("auto", "brief", "detailed"), const="auto",
+                        help="with --work, choose brief, detailed or auto (process setting, private detail, then brief)")
     view.add_argument("--work", action="store_true", help="inspect local ownership, recorded evidence and eligible work")
     view.add_argument("--files", action="store_true", help="inspect live project records and Git visibility by folder")
     view.add_argument("--hook", action="store_true", help="print the SessionStart hook JSON shape")

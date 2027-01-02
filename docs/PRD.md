@@ -300,6 +300,13 @@ The [session checks](../tests/test_assignment_session.py) exercise both
 selection and the limits of the preview. Use the existing live work
 view for ownership and blockers.
 
+A correction to the goal can also change work on a prerequisite. On a
+[focused return](../tests/test_focus.py), show the current worker where
+to review that decision before suggesting more work. Keep the decision
+private. Preserve the worker label, pending jobs and claim boundaries.
+Check the instruction the worker sees after a reset separately from the
+one they would see if they asked for the next step.
+
 A corrected request must reach a worker who already owns the task.
 [Resume checks](../tests/test_queue_revision.py) cover a changed request,
 a saved draft, a late job result and a ready sibling. The old work can
@@ -641,6 +648,63 @@ preserved the relevant advice and removed two unrelated recommendations.
 All four workers given the original briefs repaired the shipping error on
 their first retry. The observed gain was a better lead. Whether it saves a
 developer a correction remains open.
+
+### Personal guidance through an upgrade
+
+A developer prefers a three-line handoff. Another developer on the same
+team wants a full explanation. Both must see the same failing release
+check. Neither should have to maintain a fork to get the answer they need.
+
+**Current boundary.** The intent log belongs to the project. A committed
+preference travels with a clone. Even an uncommitted preference is visible
+in the same checkout. Session labels do not isolate people. The portable
+installer can [distinguish version changes from other differences](../tests/test_host_pack.py).
+The [read-only upgrade preview](hosts/upgrade.md) compares the generated
+entries from a trusted old release with the current project and the
+proposed release. It can identify a local edit to a retired entry.
+File differences alone cannot establish who made a change or whether it
+still helps. [Handoff detail](DEVELOPER.md#choose-how-much-to-see) can
+follow a process setting or one explicit display choice in a private
+home directory. The immediate request wins for one read. The [profile
+checks](../tests/test_work_handoff.py) cover overrides, unsafe inputs and
+withdrawal. A shared home gives everyone using it the same default.
+There is no identity check between people using one account. Project
+overrides, a history of preferences, synchronization between machines
+and automatic reconciliation of lessons remain proposals.
+
+**Keep one release and separate the decisions.** The release supplies
+defaults. The project owns shared constraints, required checks, accepted
+decisions and reviewed workflow lessons. A private profile outside the
+checkout should hold only confirmed personal defaults, with optional
+per-project scope. Keep a correction in the current task until the
+developer chooses to remember it. Sharing a private choice with a team
+is a separate decision. A personal profile never conveys permissions,
+access, approvals or evidence that a test passed.
+
+**Decide what still applies.** For each saved choice, retain its scope,
+source, prior default, compatibility requirements and withdrawal history.
+Use a stable identifier independent of wording. On upgrade compare the
+trusted old default, the local choice and the proposed default.
+
+| Condition | Expected result |
+| --- | --- |
+| No local choice | Follow the new default after the release is selected. |
+| A compatible explicit choice differs from a new default | Keep the choice. A changed default alone needs no question. |
+| The new release matches an explicit preference | Apply it once. Preserve the choice so a later change cannot silently undo it. |
+| A current request varies a personal default | Honor the request for this task within project requirements. Leave the default intact. |
+| A project requirement conflicts with optional guidance | Preserve the requirement and set the conflicting advice aside for this project. |
+| A lesson depends on a changed tool, model or check | Compare with and without the lesson on fresh work. Preserve history while its benefit is uncertain. |
+| An incompatible change would alter an outcome and no rule settles it | Show one decision with its consequence and recommended option. Keep independent work moving. |
+
+**Acceptance.** Upgrade a project used by two developers through two
+releases. Change both a shared requirement and a default, retire a skill,
+and withdraw a prior preference. Verify identical required checks,
+distinct private replies, no private text in the clone, no resurrection
+after rollback and no repeated question on a second run. Reject a stale
+preview if the underlying choice or affected outcome changes. Recover
+after an interrupted update without overwriting edits. Restoring software
+must never restore revoked consent. Recheck host entries and kernel state
+independently. Measure repeat decisions and retained behavior separately.
 
 ### Use sstack to improve sstack
 

@@ -230,3 +230,18 @@ def test_factory_python_overrides_the_path_search(project, cli, tmp_path):
     env = {"FACTORY_FAKE_PYTHON": "3.9", "FACTORY_PYTHON": str(bin_dir / "chosen-python")}
     code, _, _ = cli(project, "status", env=env)
     assert (code, marker.exists()) == (0, True)
+
+
+def test_session_and_summary_use_the_same_observation(project):
+    from unittest.mock import patch
+
+    set_up(project)
+    ctx = Context(project, PLUGIN)
+    counts = [({"build": 1}, 0, 0), ({"parked": 1}, 1, 0)]
+    with (patch.object(project_mod, "_run_counts", side_effect=counts) as runs,
+          patch.object(project_mod, "_intent_version", side_effect=[1, 2]) as versions):
+        for i in (1, 2):
+            result = project_mod.status(ctx)
+            assert result["line"].startswith(result["state"])
+            assert f"intent v{i}" in result["state"] and f"parked questions: {i - 1}" in result["state"]
+            assert runs.call_count == versions.call_count == i

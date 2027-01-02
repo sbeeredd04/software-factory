@@ -14,7 +14,7 @@ allowed-tools: >-
 
 # Start
 
-Keep the ask verbatim. Change `.factory/` only through `factory`. Report denied commands.
+Keep the full ask in conversation. Change `.factory/` only through `factory`. Report denied commands.
 For mixed, long or amended requests read `references/alignment.md` before routing.
 For status alone follow `references/status.md`. For a retro or assessment alone use `factory:improve` with the ask and session ID. Stop after either.
 
@@ -25,7 +25,7 @@ ticket limit through handoffs. On `verify_existing`, check current behavior befo
 For new attended work with no remote, choose the checkout by the requested handoff. Use the primary checkout for branch-only review.
 For an approved local merge use a linked worktree sharing state, with the configured integration branch checked out separately.
 Run `factory begin <id> --session <session> --context`. Use `--lane` only when directed.
-For a new request add `--ask <verbatim ask>` and one `--after <id>` per named prerequisite.
+For new work pass the exact shareable request in `--ask` and one `--after <id>` per named prerequisite.
 A blocked ask stays here. For another clone, put shareable asks in the tracked backlog. Continue independent work in scope. Keep requested review on every retry.
 - On `claimed_by_other` or `exists` go to step 6. Follow `checkout_in_use` lane or wait instructions.
 - For `unhealthy` follow the refusal, using `factory doctor` for diagnosis. For `setup_uncommitted`
@@ -105,7 +105,7 @@ on success or a verified replacement for a workaround, use the workflow review i
 `references/route.md` once. Keep the assignment moving.
 
 Only verify's verdict counts. Lead with any decision the director needs to make, or who
-can clear a blocker and what happens next. Give the change and how to see it in 1–3 lines.
+can clear a blocker and what happens next. Give the change and how to see it in 1–3 lines unless more detail is requested.
 Include seal's `report.say` unchanged once. Omit extra lists, settled
 choices, unchanged details and factory records. If the director rejects a numbered line,
 even later, use `factory strike <id> <n> --session <session> <<'TEXT'`, the publishable

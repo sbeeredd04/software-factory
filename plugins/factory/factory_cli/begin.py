@@ -313,7 +313,9 @@ def begin(
     if not project.installed_path(ctx).is_file():
         setup.require_healthy(ctx)  # before the lock, which would be the first file of a .factory/
     given = "".join(f" {name} {shlex.quote(value)}" for name, value in (("--ask", ask), ("--lane", lane)) if value)
-    with runs.checkout(ctx, ticket, session, given, after):  # before any branch switch: the checkout may be another session's
+    if context:
+        given += " --context"
+    with runs.checkout(ctx, ticket, session, given, after, branch, base_sha):
         try:
             return _open(ctx, ticket, session, ask, lane, branch, base_sha, after, context, reply)
         except FactoryError as exc:
@@ -386,6 +388,11 @@ def _open(
     elif branch not in (None, existing["branch"]):
         raise FactoryError("invalid_branch", f"run '{ticket}' is on branch '{existing['branch']}'; --branch names the branch of "
                            "a new run")
+    elif base_sha is not None:
+        pin = runs.resolve_base(ctx, base_sha)
+        if not pin or pin != runs.resolve_base(ctx, existing["base_sha"]):
+            raise FactoryError("branch_base_mismatch", f"Review the recorded base of run '{ticket}' before resuming. "
+                               "A resume cannot change its verification range.")
     retry = None if existing else runs.pending_start(ctx, ticket)
     if retry:
         # Only the caller chooses a destination. Never switch on the strength of a saved name.
@@ -485,6 +492,13 @@ def _open(
         "created_run": created_run,
         "healthy": True,
     }
+    if context:
+        from factory_cli import assignment
+
+        if reminder := assignment.start_reminder(ctx, record):
+            result["context"]["handoff"] = reminder
+    if context and not created_run and (jobs := runs.job_note(record)):
+        result["context"]["jobs"] = jobs.strip()
     if context and record["phase"] == "integrate" and not approval:
         from factory_cli import next_step
 
@@ -532,8 +546,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     parser = sub.add_parser("begin", help="open a run on the lane the ask needs and advance to its first phase")
     parser.add_argument("ticket", help="ticket id")
     parser.add_argument("--session", required=True, help="the claiming session id")
-    parser.add_argument("--ask", help="the director's ask, used to choose the lane; omit for a ticket that "
-                        "has ticket.md, whose text is read from disk and never passed on a command line")
+    parser.add_argument("--ask", help="exact shareable request for the ticket and lane selection. "
+                        "Keep personal instructions out of the ticket. Omit for an existing ticket.md.")
     parser.add_argument("--after", action="append", metavar="ID", help="prerequisite for a new --ask, repeat for each ticket")
     parser.add_argument("--reply", action="append", nargs=2, metavar=("ID", "DECISION"),
                         help="answer a fast build question from run show --question on this branch, attended only")

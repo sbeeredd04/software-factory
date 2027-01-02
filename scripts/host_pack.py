@@ -84,7 +84,27 @@ reviewers or hooks. Never launch another coding CLI or change host permissions.
 """
 
 
-def inspect_target(project, entries):
+def _version_only(actual, expected, version):
+    """Compare the entire generated entry. A matching shape never grants permission to replace it."""
+    label = version.encode("utf-8")
+    if not label or expected.count(label) != 1:
+        return False
+    prefix, _, suffix = expected.partition(label)
+    if not actual.startswith(prefix) or not actual.endswith(suffix):
+        return False
+    value = actual[len(prefix):len(actual) - len(suffix)]
+    match = re.fullmatch(
+        rb"(?:0|[1-9][0-9]*)(?:[.](?:0|[1-9][0-9]*)){2}"
+        rb"(?:-([0-9A-Za-z-]+(?:[.][0-9A-Za-z-]+)*))?"
+        rb"(?:[+][0-9A-Za-z-]+(?:[.][0-9A-Za-z-]+)*)?", value)
+    if not match:
+        return False
+    # Numeric prerelease identifiers forbid leading zeros. Build identifiers allow them.
+    return not any(len(part) > 1 and part.startswith(b"0") and part.isdigit()
+                   for part in (match[1] or b"").split(b"."))
+
+
+def _project(project):
     git = project / ".git"
     if project.is_symlink() or not project.is_dir() or git.is_symlink() or not git.exists():
         raise ValueError("Choose an existing local Git root, without a symlink.")
@@ -96,30 +116,55 @@ def inspect_target(project, entries):
         raise ValueError("Choose a valid Git working tree root.")
     if project == Path.home().resolve():
         raise ValueError("Only project installs are supported.")
+    return _skills(project)
+
+
+def _skills(project):
     for host in (".agents", ".cursor"):
         for parent in (project / host, project / host / "skills"):
             if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
                 raise ValueError("Unsafe or invalid project skill directory.")
-    root = project / ".agents/skills"
-    missing, conflicts = [], []
+    return project / ".agents/skills"
+
+
+def _entry(root, name):
+    """Return the file bytes or None for absence. Ambiguous entries are never missing."""
+    directory = root / name
+    file = directory / "SKILL.md"
+    other = root.parents[1] / ".cursor/skills" / name
+    if directory.is_symlink() or other.is_symlink() or other.exists():
+        raise ValueError("Conflicting project skill.")
+    if not directory.exists():
+        return None
+    if (not directory.is_dir() or file.is_symlink() or not file.is_file()
+            or set(directory.iterdir()) != {file}):
+        raise ValueError("Unexpected skill contents.")
+    return file.read_bytes()
+
+
+def inspect_target(project, entries):
+    root = _project(project)
+    missing, conflicts, version_only = [], [], []
     for entry in entries:
         name = entry["name"]
-        directory = root / name
-        file = directory / "SKILL.md"
-        other = project / ".cursor/skills" / name
-        if directory.is_symlink() or other.is_symlink() or other.exists():
+        try:
+            actual = _entry(root, name)
+        except ValueError:
             conflicts.append(name)
-        elif not directory.exists():
+            continue
+        if actual is None:
             missing.append(entry)
-        elif (not directory.is_dir() or file.is_symlink() or not file.is_file()
-              or file.read_bytes() != render(entry).encode("utf-8")
-              or set(directory.iterdir()) != {file}):
+            continue
+        expected = render(entry).encode("utf-8")
+        if actual != expected:
             conflicts.append(name)
-    return root, missing, conflicts
+            if _version_only(actual, expected, entry["version"]):
+                version_only.append(name)
+    return root, missing, conflicts, version_only
 
 
 def project_pack(project, entries, install):
-    root, missing, conflicts = inspect_target(project, entries)
+    root, missing, conflicts, version_only = inspect_target(project, entries)
     created = []
     if install and not conflicts:
         for entry in missing:
@@ -128,27 +173,91 @@ def project_pack(project, entries, install):
             with (directory / "SKILL.md").open("x", encoding="utf-8", newline="\n") as file:
                 file.write(render(entry))
             created.append(entry["name"])
-        _, missing, conflicts = inspect_target(project, entries)
+        _, missing, conflicts, version_only = inspect_target(project, entries)
     return {"schema": 1, "ok": not (missing or conflicts), "created": created,
             "missing": [row["name"] for row in missing], "conflicts": conflicts,
+            "version_only": version_only, "other_conflicts": [name for name in conflicts if name not in version_only],
             "expected": len(entries), "discovery": "unverified"}
+
+
+def _previous(previous, project):
+    """Read a trusted fresh install as data. A matching filename alone cannot establish ownership."""
+    old = previous.resolve()
+    # Case-insensitive volumes can give one directory two distinct path spellings.
+    if (previous.is_symlink() or not old.is_dir() or old.samefile(project)
+            or any(parent.samefile(project) for parent in old.parents)
+            or any(parent.samefile(old) for parent in project.parents)):
+        raise ValueError("Choose independent roots.")
+    receipt = old / "entries.json"
+    if receipt.is_symlink() or not receipt.is_file():
+        raise ValueError("Missing prior inventory.")
+    report = json.loads(receipt.read_bytes())
+    names = report.get("created") if isinstance(report, dict) else None
+    if (not isinstance(names, list) or "sstack" not in names or report.get("schema") != 1
+            or report.get("ok") is not True or report.get("missing") or report.get("conflicts")
+            or type(report.get("expected")) is not int or report["expected"] != len(names)
+            or any(not isinstance(n, str) or not re.fullmatch(r"sstack(?:-[a-z][a-z0-9-]*)?", n) for n in names)
+            or len(set(names)) != len(names)):
+        raise ValueError("A complete prior inventory is required.")
+    root = _skills(old)
+    result = {}
+    for name in names:
+        body = _entry(root, name)
+        if not body or not body.startswith(f"---\nname: {name}\n".encode()):
+            raise ValueError("Incomplete prior snapshot.")
+        result[name] = body
+    return result
+
+
+def preview(project, previous, entries):
+    """A comparison only. No category grants permission to change a file."""
+    root = _project(project)
+    before = _previous(previous, project.resolve())
+    after = {row["name"]: render(row).encode() for row in entries}
+    review = ("local", "conflicts", "missing", "collisions")
+    groups = {k: [] for k in (*review, "current", "update", "add", "retire", "retired")}
+    for name in sorted(before.keys() | after.keys()):
+        try:
+            actual = _entry(root, name)
+        except ValueError:
+            groups["collisions"].append(name)
+            continue
+        if name not in before:
+            key = "add" if actual is None else "collisions"
+        elif actual is None:
+            key = "missing" if name in after else "retired"
+        elif actual == after.get(name):
+            key = "current"
+        elif actual == before[name]:
+            key = "update" if name in after else "retire"
+        else:
+            key = "local" if before[name] == after.get(name) else "conflicts"
+        groups[key].append(name)
+    return {"schema": 1, "ok": not any(groups[k] for k in review), "discovery": "unverified",
+            "created": [], "removed_upstream": sorted(before.keys() - after.keys()), **groups}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("list", "check", "install"))
-    parser.add_argument("--project", type=Path, help="explicit target Git root for check and install")
+    parser.add_argument("action", choices=("list", "check", "install", "preview"))
+    parser.add_argument("--project", type=Path, help="target Git root for check, install or preview")
+    parser.add_argument("--previous", type=Path, help="fresh generated prior snapshot with entries.json for preview")
     args = parser.parse_args()
+    if (args.action == "preview") != (args.previous is not None):
+        parser.error("supply --previous only with preview")
     if args.action != "list" and args.project is None:
         parser.error("supply --project with the target Git root")
     try:
         entries = inventory()
         if args.action == "list":
             out = {"schema": 1, "ok": True, "skills": entries}
+        elif args.action == "preview":
+            out = preview(args.project, args.previous, entries)
         else:
             out = project_pack(args.project, entries, args.action == "install")
-    except (FactoryError, KeyError, TypeError, ValueError, OSError) as exc:
-        out = {"schema": 1, "ok": False, "error": str(exc)}
+    except (FactoryError, KeyError, TypeError, ValueError, OSError, RuntimeError) as exc:
+        detail = "Check the project root and complete trusted prior snapshot." if args.action == "preview" else str(exc)
+        out = {"schema": 1, "ok": False, "error": detail}
     print(json.dumps(out, indent=2, sort_keys=True))
     return 0 if out["ok"] else 1
 

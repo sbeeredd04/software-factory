@@ -31,8 +31,21 @@ The installer creates 16 Markdown entry points under `.agents/skills/`. It check
 whole set for existing target conflicts before writing and leaves other skills in place.
 Reinstalling identical entries is safe. Check for same-name skills from user, nested,
 plugin or managed sources separately. Check the project diff before committing entries.
-To upgrade or remove them, compare each entry to its original trusted release and
-retain local changes. Only remove reviewed entries owned by that installation.
+Before an upgrade, [preview the old, local and proposed entries](docs/hosts/upgrade.md).
+A new release's `check` alone can miss a retired skill that still exists in the project.
+The `conflicts` list still blocks installation. Its `version_only` subset differs
+from the new files only in the version label. This includes intentional pins.
+The `other_conflicts` list includes edits, extra files and same-name skills.
+Compare against the original trusted release before replacing anything.
+For tracked, unmodified entries, [review one reversible upgrade](docs/hosts/upgrade.md).
+Neither group authorizes an overwrite. The kernel version in
+`.factory/installed.json` does not verify the portable entries.
+
+Treat project preferences in `.factory/intent/log.jsonl` as shared material.
+People in the same checkout can read them. Committing them carries them
+to other clones. Keep personal instructions out of this log unless the team
+wants them as project guidance. Review the setup commit separately from
+feature work so a version change cannot surprise an open ticket.
 
 For a fresh project with an approved local setup commit, use the commands below from
 its root. Register the project's own checks before the commit. The unittest line is an

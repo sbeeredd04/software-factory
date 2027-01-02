@@ -85,3 +85,78 @@ def test_the_lane_of_a_ticket_that_comes_after_another_holds_that_work(cli, tmp_
     ticket.write_text("---\nafter: [t1]\n---\n\nfix the greeting again\n", encoding="utf-8")
     lane, _again = refused(cli, project)
     assert f" {git(project, 'rev-parse', 'factory/t1')} && cd " in lane
+
+
+def test_busy_retry_keeps_the_requested_branch_commit_and_context(cli, tmp_path):
+    project = repository(tmp_path / "busy shop", "main")
+    set_up(cli, project)
+    git(project, "switch", "-q", "-c", "base")
+    git(project, "commit", "-q", "--allow-empty", "-m", "approved base")
+    base = git(project, "rev-parse", "HEAD")
+    git(project, "switch", "-q", "main")
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix the greeting", env=A)[0] == 0
+    branch = "feat/it's-$HOME"
+    lane, retry = refused(cli, project, "--ask", "fix the display", "--lane", "high",
+                          "--branch", branch, "--base-sha", base, "--context")
+    subprocess.run(lane, shell=True, capture_output=True, check=True)
+    shown = subprocess.run(f"factory() {{ printf '%s\\0' \"$@\"; }}; {retry}", shell=True, capture_output=True, text=True, check=True)
+    place = project.parent / "busy shop.lanes" / "t2"
+    code, data, _ = cli(place, *shown.stdout.split("\0")[:-1], env=B)
+    assert code == 0, data
+    assert (data["branch"], data["base_sha"], data["lane"]) == (branch, base, "high")
+    assert "context" in data and git(place, "rev-parse", "HEAD") == base
+    assert git(project, "branch", "--show-current") == "factory/t1"
+
+
+def test_busy_retry_follows_the_requested_checkout_and_waits_for_prerequisites(cli, tmp_path):
+    project = repository(tmp_path / "busy", "main")
+    set_up(cli, project)
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix greeting", env=A)[0] == 0
+    other = tmp_path / "other desk"
+    git(project, "worktree", "add", "-q", "-b", "feat/report", str(other), "main")
+
+    def hint(*args):
+        code, data, _ = cli(project, "begin", "t2", "--session", "host-b", "--ask", "fix report", *args, env=B)
+        assert code == 1 and data["error"]["code"] == "checkout_in_use"
+        return data["error"]["message"]
+
+    options = ("--branch", "feat/report", "--context")
+    linked = hint(*options)
+    assert f"cd '{other.resolve()}' && factory begin t2" in linked
+    assert "--branch feat/report" in linked and "--context" in linked
+    waiting = hint(*options, "--after", "t1")
+    assert "wait for t1" in waiting and "--branch feat/report --after t1" in waiting
+    same = hint("--branch", "factory/t1")
+    assert "wait until" in same and "worktree add" not in same
+    for args in (("--branch", "@{-1}"), ("--branch", "main"), ("--base-sha", "HEAD"), ("--base-sha", "0" * 40)):
+        message = hint(*args)
+        assert "worktree add" not in message and "factory begin t2" not in message
+    assert not (project / ".factory/tickets/t2").exists()
+
+
+def test_retry_checks_a_supplied_base_against_the_existing_run(cli, tmp_path):
+    project = repository(tmp_path / "mail", "main")
+    set_up(cli, project)
+    base = git(project, "rev-parse", "HEAD")
+    other = tmp_path / "owner"
+    git(project, "worktree", "add", "-q", "--detach", str(other), base)
+    resume = ("begin", "t2", "--session", "host-b")
+    assert cli(other, *resume, "--ask", "fix the display", env=B)[0] == 0
+    assert cli(project, "begin", "t1", "--session", "host-a", "--ask", "fix the greeting", env=A)[0] == 0
+    git(project, "commit", "-q", "--allow-empty", "-m", "independent work")
+    later = git(project, "rev-parse", "HEAD")
+
+    def busy(sha):
+        code, data, _ = cli(project, *resume, "--base-sha", sha, env=B)
+        assert code == 1 and data["error"]["code"] == "checkout_in_use"
+        return data["error"]["message"]
+
+    assert "--base-sha" in busy(base[:12]) and "factory begin t2" in busy(base)
+    message = busy(later)
+    assert "review" in message and "factory begin t2" not in message
+    code, data, _ = cli(other, *resume, "--base-sha", later, env=B)
+    assert code == 1 and data["error"]["code"] == "branch_base_mismatch"
+    code, data, _ = cli(other, *resume, "--base-sha", base[:12], env=B)
+    assert code == 0 and data["base_sha"] == base
+    assert git(other, "rev-parse", "HEAD") == base
+    assert git(project, "rev-parse", "HEAD") == later

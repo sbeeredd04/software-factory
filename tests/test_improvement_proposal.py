@@ -29,7 +29,8 @@ def history(monkeypatch, project):
 
 def call(monkeypatch, ctx, data, *, approve=None, revoke=None, session=None):
     monkeypatch.setattr(proposal, "given", lambda: data if isinstance(data, str) else json.dumps(data))
-    args = argparse.Namespace(propose=approve is None and revoke is None, approve=approve, revoke=revoke, session=session)
+    args = argparse.Namespace(propose=approve is None and revoke is None, approve=approve, revoke=revoke,
+                              if_effect=None, session=session)
     return proposal.command(args, ctx)
 
 
@@ -115,6 +116,81 @@ def test_review_predicts_which_older_investigation_returns(cli, monkeypatch, bod
     call(monkeypatch, ctx, None, revoke=digest)
     assert improve.report(ctx, brief=True)["recommendations"][0]["advice"] == current["resurfaces"]
     assert [r["id"] for r in proposal.review(ctx)["lessons"]] == ["I2", "I3"]
+
+
+def _approve_lesson(monkeypatch, ctx, data):
+    digest = call(monkeypatch, ctx, data)["digest"]
+    call(monkeypatch, ctx, data, approve=digest)
+    return digest
+
+
+@pytest.mark.parametrize("change", ["unchanged", "note", "new_lesson"])
+def test_withdrawal_effect_checks_which_lesson_returns(cli, monkeypatch, body, history, change):
+    ctx, _ = history
+    assert cli(ctx.project, "setup", "--portable", "--commit")[0] == 0
+    for column in "ABCD":
+        digest = _approve_lesson(monkeypatch, ctx, {**body, "lesson": f"Check column {column}."})
+    printed = cli(ctx.project, "improve", "--review")[1]["lessons"][-1]
+    assert printed["resurfaces"]["id"] == "I1"
+    command = printed["guarded_rollback"].split()[1:]
+    assert command == ["improve", "--revoke", digest, "--if-effect", printed["effect"]]
+    if change == "note":
+        intent.append(ctx, "note", "Sample files use CSV.")
+    if change == "new_lesson":
+        _approve_lesson(monkeypatch, ctx, {**body, "lesson": "Check column E."})
+        current = proposal.review(ctx)["lessons"][3]
+        assert current["resurfaces"]["id"] == "I2" and current["rollback"] == printed["rollback"]
+        before = snapshot(ctx.project)
+        code, data, _ = cli(ctx.project, *command)
+        assert code == 1 and data["error"]["code"] == "stale_proposal"
+        assert "improve --review" in data["error"]["message"] and snapshot(ctx.project) == before
+        command = current["guarded_rollback"].split()[1:]
+    assert cli(ctx.project, *command)[1]["revoked"] == "I4"
+    code, begun, _ = cli(ctx.project, "begin", "export", "--session", "writer", "--ask", "Check headings", "--lane", "fast")
+    expected = ["I2", "I3", "I5"] if change == "new_lesson" else ["I1", "I2", "I3"]
+    assert code == 0 and [row["id"] for row in begun["workflow_advice"]] == expected
+
+
+def test_withdrawal_effect_requires_revoke(cli, project):
+    code, data, _ = cli(project, "improve", "--review", "--if-effect", "a")
+    assert code == 1 and data["error"]["code"] == "usage" and not (project / ".factory").exists()
+
+
+def test_withdrawal_effect_binds_target_and_eligibility_without_a_return(cli, monkeypatch, body, history):
+    ctx, _ = history
+    first = _approve_lesson(monkeypatch, ctx, body)
+    row, = proposal.review(ctx)["lessons"]
+    assert row["eligible"] and row["resurfaces"] is None
+    second = _approve_lesson(monkeypatch, ctx, {**body, "lesson": "Keep headings."})
+    before = snapshot(ctx.project)
+    assert cli(ctx.project, "improve", "--revoke", second, "--if-effect", row["effect"])[1]["error"]["code"] == "stale_proposal"
+    assert snapshot(ctx.project) == before
+    for text in ("Count columns.", "Check row order."):
+        _approve_lesson(monkeypatch, ctx, {**body, "lesson": text})
+    current = proposal.review(ctx)["lessons"][0]
+    assert not current["eligible"] and current["resurfaces"] is None
+    before = snapshot(ctx.project)
+    code, data, _ = cli(ctx.project, "improve", "--revoke", first, "--if-effect", row["effect"])
+    assert code == 1 and data["error"]["code"] == "stale_proposal" and snapshot(ctx.project) == before
+
+
+def test_withdrawal_effect_follows_approval_identity_across_local_ids(monkeypatch, body, history):
+    ctx, _ = history
+    for column in "ABCD":
+        _approve_lesson(monkeypatch, ctx, {**body, "lesson": f"Check column {column}."})
+    original = proposal.review(ctx)["lessons"][-1]
+    rows = intent.read_entries(ctx)
+    for i, entry in enumerate(rows, 10):
+        entry["id"] = f"I{i}"
+    monkeypatch.setattr(intent, "read_entries", lambda _: rows)
+    moved = proposal.review(ctx)["lessons"][-1]
+    assert moved["resurfaces"]["id"] == "I10" and moved["effect"] == original["effect"]
+    # Another approval can carry exactly the same text at the same local ID.
+    meta = rows[0]["adaptation"]
+    meta["basis"] = "e" * 64
+    meta["digest"] = proposal._binding(meta, rows[0]["text"])
+    changed = proposal.review(ctx)["lessons"][-1]
+    assert changed["resurfaces"] == moved["resurfaces"] and changed["effect"] != moved["effect"]
 
 
 def test_review_keeps_undated_approvals_without_guessing_from_run_history(monkeypatch, body, history):
@@ -216,9 +292,13 @@ def test_ordinary_intent_cannot_revoke_an_approval(cli, monkeypatch, body, histo
     digest = call(monkeypatch, ctx, body)["digest"]
     call(monkeypatch, ctx, body, approve=digest)
     change = ("intent", "append", "--type", "note", "--supersedes", "I1", "--text", "Retire this")
+    before = snapshot(ctx.project)
     for env in ({}, {"FACTORY_UNATTENDED": "1"}):
         code, data, _ = cli(ctx.project, *change, env=env)
         assert code == 1 and data["error"]["code"] == "protected_adaptation"
+        message = data["error"]["message"]
+        assert "sstack improve --review" in message and "guarded_rollback" in message
+        assert digest in message and "--revoke" not in message and snapshot(ctx.project) == before
     assert cli(ctx.project, *change, "--pending")[0] == 0
     assert proposal.active(ctx, "workflow")[0]["id"] == "I1"
     assert cli(ctx.project, "improve", "--revoke", "I1")[1]["error"]["code"] == "invalid_proposal"
@@ -246,6 +326,8 @@ def test_host_mark_alone_guards_approval_and_revocation(cli, project):
 
 @pytest.mark.parametrize("args", [("--a", "DIGEST"), ("--rev", "I1"),
                                   ("--revoke", "I1", "--session", "bot", "--session", "other"),
+                                  ("--revoke", "one", "--if-effect", "a", "--if-effect", "b"),
+                                  ("--revoke", "one", "--if-effect", ""),
                                   ("--approve", "one", "--approve", "two")])
 def test_decision_flags_must_be_unambiguous(cli, project, args):
     code, data, _ = cli(project, "improve", *args)
@@ -282,7 +364,7 @@ def test_carried_identical_lessons_revoke_only_the_reviewed_digest(monkeypatch, 
     assert [(e["id"], e["adaptation"]["digest"]) for e in entries] == [("I1", first), ("I2", digest)]
     assert [(row["id"], row["approved_at"]) for row in proposal.review(ctx)["lessons"]] == [
         ("I1", "2026-02-01T09:00:00Z"), ("I2", "2026-02-02T09:00:00Z")]
-    with pytest.raises(FactoryError, match="--revoke " + digest):
+    with pytest.raises(FactoryError, match="approval " + digest):
         intent.append(ctx, "note", "Retire", supersedes=["I2"], expected_entries=entries)
     with pytest.raises(FactoryError, match="digest"):
         intent.append(ctx, "note", "Wrong ID", supersedes=["I1"], expected_entries=entries, revokes=digest)

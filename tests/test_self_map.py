@@ -93,11 +93,12 @@ def test_named_relationship_checks_follow_the_declared_data_and_existing_reader_
 
     assignments = feature_link.declarations(repository_map())
     assert all(row["valid"] for row in assignments)
-    assert {("intent", reader, "intent.rulings") for reader in ("queue", "verify", "runs", "land", "status")} <= {
+    assert {("intent", reader, "intent.rulings") for reader in ("queue", "verify", "runs", "land", "status", "unattended")} <= {
         (row["writer"], row["reader"], row["data"]) for row in assignments
     }
     assert {("intent", "verify", "principle.checks"),
             ("checks", "verify", "checks.config"),
+            ("hosts", "hosts", "host.skills"),
             ("progress", "handoff", "progress.notes"),
             ("land", "runs", "run.landed"),
             ("intake", "verify", "examples.retired"), ("intake", "land", "examples.retired"),
@@ -109,9 +110,9 @@ def test_named_relationship_checks_follow_the_declared_data_and_existing_reader_
             ("intent", "start", "intent.rulings"),
             ("verify", "progress", "run.verdict"), ("verify", "start", "run.verdict"),
             ("land", "queue", "run.merge_ready"),
-            ("runs", "handoff", "run.jobs"), ("runs", "status", "run.jobs"),
+            ("runs", "handoff", "run.jobs"), ("runs", "status", "run.jobs"), ("runs", "start", "run.jobs"),
             ("intent", "status", "intent.log"), ("handoff", "status", "handoff.brief"),
-            ("intent", "unattended", "intent.switch"),
+            ("intent", "unattended", "intent.switch"), ("verify", "unattended", "run.verdict"),
             ("queue", "unattended", "queue.selection"), ("queue", "status", "queue.selection"),
             ("queue", "runs", "queue.selection"),
             ("features", "verify", "feature.selection"), ("features", "land", "feature.selection"),

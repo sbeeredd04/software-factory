@@ -8,6 +8,15 @@ number covers the marketplace and every plugin in it.
 
 ## [Unreleased]
 
+## [1.1.0-rc.7] - 2027-01-02
+
+- Compare an old portable release, local skills and a proposed update with a read-only preview. Flag local edits and retirements before changing any files.
+- Choose a brief or detailed handoff. An explicit request overrides a private display preference for that read. Both views retain failing checks and unfinished jobs.
+- Keep the requested branch and starting commit when a busy checkout forces a retry. Report a conflicting base before taking the claim.
+- Remind a returning worker when a decision changed on the path to the original goal. Preserve the worker label and point to the private decision before more work.
+- Show where to find a saved failure and report a later flaky rerun. Keep outstanding handoff questions visible without printing their contents.
+- Check for withdrawn advice during workflow review. Keep project requirements separate from personal reply preferences.
+
 ## [1.1.0-rc.6] - 2027-01-02
 
 - Start with `sstack help` before setup. See how to inspect the project and which command to use in chat.

@@ -8,6 +8,7 @@ pass (assume), whether the pass covers the tree (binding), who may merge (waits)
 from __future__ import annotations
 
 import subprocess
+from collections import Counter
 from collections.abc import Callable
 
 from factory_cli import assume, authority, binding, claims, ending, land_approve, project, runs, setup_commit, unmerged
@@ -81,8 +82,30 @@ def correction(ctx: Context, record: dict, session: str) -> str:
     return ", then ".join(_work(ctx, record, session, here=True, action=action))
 
 
+def check_summary(detail: dict) -> tuple[Counter, str | None]:
+    """Only a single known kernel failure can narrow a private lookup."""
+    results, failed = Counter(), set()
+    evidence = detail.get("evidence")
+    if not isinstance(evidence, list):
+        return results, None
+    for item in evidence:
+        value = item.get("result") if isinstance(item, dict) else None
+        results[value if value in ("pass", "fail", "error", "skipped", "inconclusive") else "unknown"] += 1
+        if value == "fail":
+            label = item.get("check")
+            failed.add(label if label in ("test", "lint", "change-test", assume.SAME, assume.UNTESTED) else None)
+    if (detail.get("verdict") == "fail" and detail.get("kernel_checks") is True and len(failed) == 1
+            and not results["unknown"] and not results["error"]):
+        return results, failed.pop()
+    return results, None
+
+
+def failure_lookup(ticket: str, label: str | None) -> str:
+    return f"sstack run show {ticket}" + (f" --check {label}" if label else "")
+
+
 def _work(ctx: Context, record: dict, session: str | None, here: bool, *,
-          action: str | None = None, renew: bool = False) -> list[str]:
+          action: str | None = None, renew: bool = False, owner_here: bool = False) -> list[str]:
     """What the phase asks for, once the session holds the run. here: its branch is checked out in this checkout."""
     ticket, phase = record["ticket"], record["phase"]
 
@@ -120,10 +143,24 @@ def _work(ctx: Context, record: dict, session: str | None, here: bool, *,
                     f"factory next --ticket {ticket} {project.session_arg(session)}"]
     if (phase == "build" or rework) and record.get("approved_plan") and not runs.approved(ctx, record):
         return ["revisit the changed scope before editing", verify]
-    if rework or phase == "verify":
-        return rework or [verify]
-    if phase == "build":
-        return ["finish the change", verify]
+    if rework:
+        return rework
+    if phase in ("build", "verify"):
+        steps = ["finish the change", verify] if phase == "build" else [verify]
+        if not owner_here:
+            return steps
+        try:
+            changed = assume.replacement_rulings(ctx, record)
+        except (AttributeError, LookupError, TypeError):
+            return [f"inspect the incomplete history privately with sstack run show {ticket}", *steps]
+        if changed:
+            return [f"review the changed decision privately with sstack assignment {ticket} {project.session_arg(session)}",
+                    "test a case where the answers differ", verify]
+        detail = runs.latest_verification(record).get("detail", {})
+        if phase == "build" and detail.get("verdict") == "fail":
+            _, label = check_summary(detail)
+            steps.insert(0, f"inspect the saved failure privately with {failure_lookup(ticket, label)}")
+        return steps
     from factory_cli import seal
 
     steps = [hint] if (hint := assume.review_hint(record)) else []
@@ -147,13 +184,15 @@ def _work(ctx: Context, record: dict, session: str | None, here: bool, *,
     return steps
 
 
-def step(ctx: Context, record: dict, session: str | None = None, me: str | None = None) -> str:
+def step(ctx: Context, record: dict, session: str | None = None, me: str | None = None, *,
+         review: Callable[[], str] | None = None) -> str:
     """The commands that take an open or a parked run on, in their order, as a sentence goes on after a colon. ctx: the
     checkout the session works in. me: the Claude Code session that asks; session: what it passes where it holds no claim."""
-    return candidate(ctx, record, session, me) or "it waits at merge-ready for merge authority; run factory next"
+    return candidate(ctx, record, session, me, review=review) or "it waits at merge-ready for merge authority; run factory next"
 
 
-def candidate(ctx: Context, record: dict, session: str | None, me: str | None) -> str | None:
+def candidate(ctx: Context, record: dict, session: str | None, me: str | None, *,
+              review: Callable[[], str] | None = None) -> str | None:
     """A fresh merge wait vetoes the selection, including when the waker asks."""
     ticket = record["ticket"]
     lock = claims.read_lock(runs.runs_dir(ctx), ticket)
@@ -172,4 +211,11 @@ def candidate(ctx: Context, record: dict, session: str | None, me: str | None) -
         first = [unmerged.begin_step(ctx, ticket, value, record.get("branch"))]  # it claims, and puts the branch in the tree
     elif not mine:
         first = [f"factory run claim {ticket} {project.session_arg(value)}"]
-    return ", then ".join([*first, *_work(ctx, record, value, here, renew=here and mine and not live)])
+    owner_here = bool(here and live and mine and known and lock.get("worktree") == str(ctx.project.resolve())
+                      and (me or not project.unattended(ctx)))
+    work = _work(ctx, record, value, here, renew=here and mine and not live, owner_here=owner_here)
+    action = ", then ".join([*first, *work])
+    if owner_here and review and record["phase"] in ("build", "verify", "integrate"):
+        if cue := review():
+            return f"{cue} {action}"
+    return action

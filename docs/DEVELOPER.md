@@ -26,6 +26,13 @@ what must stay the same and how far it can go.
    “On preview-order, change item 2. Keep the original order for equal dates.” The agent can record
    the ruling and revisit the open ticket or create a follow-up for finished work. Recheck both outputs.
 
+A request like “keep my update to three lines” applies to this conversation.
+“Keep every printed invoice to three lines” changes the product. Only the
+second instruction belongs in the shared ticket. Keep required checks,
+failures and limits on publishing visible in either case. An active project
+preference can invalidate a plan approval and serve as a ruling when retiring
+a test. Notes and pending entries are also readable in the same checkout.
+
 ## Map an existing application in one operation
 
 When the owner already has an inventory, review it once and use the batch command. Skip this step on projects that do not use a feature map. Use the live project as the source for paths and data names. Treat unknown ownership as a reason to check before running workers together.
@@ -272,10 +279,18 @@ A repeat across tickets can return one `improvement` suggestion with two failure
 and a comparable success. Follow [the lesson review](../plugins/factory/skills/improve/references/promote.md#project-lessons).
 A preview is read-only. Consent can save a project lesson to the existing intent log.
 Workflow lessons appear on later starts. Investigation lessons can break ranking
-ties in `improve --brief`. Use the returned rollback command to withdraw it after approval. The digest stays with the lesson across branch switches. It cannot install a plugin,
-authorize a command or override the current request. Saving or withdrawing one
-changes the active intent used by high-risk plan approvals. If a plan is already
-under review, consider recording the lesson after that work finishes.
+ties in `improve --brief`. A lesson cannot install a plugin, authorize a
+command or override the current request.
+
+To withdraw a lesson, find its approval digest in `sstack improve --review`.
+The digest stays with the lesson across branch switches. After explicit approval
+of the effect in an attended session, use that row’s `guarded_rollback` with
+`--session <session>`. If the effect has changed, review it again and renew
+consent before retrying. The older `rollback` command skips this check.
+
+Saving or withdrawing a lesson changes the active intent used by high-risk
+plan approvals. If a plan is already under review, consider recording the
+lesson after that work finishes.
 
 ## When the check you expected is missing
 
@@ -571,6 +586,69 @@ inspect the other work before deliberately choosing the existing branch.
 Run `sstack status --work` to find open runs. It keeps the original request and review text out of
 the summary. The output still includes local IDs, session labels and checkout locations. Review it
 before sharing. An empty handoff list can coexist with active work.
+
+For a shorter answer, use `sstack status --work --handoff`. It keeps the
+goal, prerequisites, outstanding jobs, historical results, decisions and
+merge restrictions. Use `--handoff detailed` for the full view with
+owner labels, branches, checkout paths and revision details. Check the
+full view before taking ownership. Both read the same records.
+
+For example, a packaging job may succeed while a test remains broken.
+The returning owner can follow the action to `sstack run show ID --check test`
+privately. If several checks failed or the label could expose project text,
+inspect the saved run privately. A later job result cannot clear a verdict.
+The current owner can find the same failure through `sstack next` and the
+resume note while repairing the change on its branch. A flaky rerun
+replaces the earlier verdict in the note. It leaves verification pending.
+
+### Choose how much to see
+
+Two developers can use the same checkout without changing its settings.
+This example keeps a default in the current shell, overrides one reply
+and clears the default.
+
+```sh
+export SSTACK_HANDOFF=detailed
+sstack status --work --handoff
+sstack status --work --handoff brief
+sstack status --work --handoff
+unset SSTACK_HANDOFF
+```
+
+Only `--handoff` and `--handoff auto` consult that value. `detailed` selects
+the full view. Other values select brief. Plain `status --work` always
+returns the full view. The setting follows a process and its children.
+People sharing a shell also share its default. Keep it in your own
+environment and out of team configuration.
+
+For the same choice in a fresh shell, a developer can keep one file at
+`$HOME/.config/sstack/handoff.json` outside the checkout. For example,
+this choice keeps the full view after an upgrade.
+
+```json
+{"schema": 1, "detail": "detailed"}
+```
+
+Use `brief` or `detailed`. An explicit mode wins for one read. If
+`SSTACK_HANDOFF` is set, even to an empty string, auto uses that setting
+and skips the file. Otherwise auto uses the file, falling back to brief.
+Remove the file to withdraw the choice. Versions without this reader
+ignore the file. sstack never writes, restores or synchronizes it.
+
+The home must be absolute. The home and `.config` must belong to the
+current user and deny group and public writes. The `sstack` directory
+and the file must belong to that same user with modes `0700` and `0600`
+respectively. Use a regular file of at most 1,024 bytes without links
+or additional keys. An unsafe, invalid or unknown version is ignored.
+People sharing a home share its setting. Keep personal choices out of
+project intent. Required checks and approvals apply in both views.
+
+When using different releases, check `sstack status --help` on the
+selected version. Earlier versions ignore the environment setting but
+reject the new flag. Use plain `sstack status --work` after a rollback
+if the flag is absent.
+
+### Check the next action
 
 The selected ticket and displayed run phases come from the same read of the
 run list. Another worker can still take a claim or park work after that read.
@@ -909,8 +987,14 @@ diff. Leave Claude settings to the project owner. Recheck `sstack doctor` and
 `sstack assignment ID --session S` with your own worker label. Check ownership and
 outstanding jobs before starting work again.
 
-The assignment shows the
-available brief and local work. A missing local run is expected in a new clone. For frozen examples,
+A fresh clone can have a shared brief without a local run. Both `status --work`
+and `begin ID --session S --context` point to questions and job references in
+the relevant handoff. Read `sstack assignment ID` privately. Check which questions
+are still open and whether earlier jobs finished. Once the local record matches
+the evidence the reminder disappears. This confirms review only. A changed
+handoff can bring the reminder back.
+
+For frozen examples,
 `sstack verify-lock preview-order` checks file hashes. Inspect `ok` and `mismatches`. It does not run the tests.
 
 ## Git shows my merge, but the worker stopped

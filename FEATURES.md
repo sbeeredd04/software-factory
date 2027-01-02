@@ -30,7 +30,60 @@ After a pass, a map change can also invalidate the result. The
 A stale response from `feature evidence TICKET` keeps `checks` empty.
 Only a current result can support a coverage claim.
 
+## Upgrade portable skills
+
+Follow `hosts` through the [portable installer](scripts/host_pack.py).
+The [upgrade checks](tests/test_host_pack.py) compare a version change, an
+edited skill, extra files and a same-name skill. Both version differences
+and other conflicts prevent writes, even when another entry is missing.
+Follow `host.skills` back into `hosts` for an upgrade. The preview compares
+the old generated entries, the current project and the new release.
+An edited retirement stays visible even when the current installation
+check finds every expected entry. The [portable upgrade guide](docs/hosts/upgrade.md)
+rechecks the starting point before staging a reviewed change.
+
+## Return to a failed check
+
+Follow `run.verdict` from `verify` into `status`. A successful packaging job
+can follow a failed test. The [lookup checks](tests/test_work_status.py)
+keep the saved failure visible without printing private commands.
+[Brief and detailed views](tests/test_work_handoff.py) keep the same
+goal, selected work and outstanding jobs. The [release checks](tests/test_release_status.py)
+retain pending merge authority even when another person can repair a failed check.
+The same [handoff tests](tests/test_work_handoff.py) follow `run.claim` from
+`runs` into `status` across two homes. Changing the display leaves the owner
+and next action intact. A private file supplies no project state or permission.
+
+Follow `handoff.brief` from `handoff` into `status`. A new clone
+can carry an open question while the original run stays on the other machine.
+[Status](tests/test_work_status.py) and [start context](tests/test_begin_advice.py)
+point to a private lookup. The reminder appears after `start` has selected the
+branch and recorded the ticket. Only the displayed context reads this signal.
+Matching local evidence clears the reminder.
+A changed question brings it back without parking the run.
+
+Follow `run.verdict` from `verify` into `queue` and `unattended`. The
+[next step](tests/test_next_step.py) gives the current owner a private way to
+find that failure before another attempt. A [resume note](tests/test_resume.py)
+uses the latest recorded outcome, including a flaky rerun. Neither display
+executes a check or spends an attempt.
+
 ## Return to a busy checkout
+
+A developer revises a report while a worker builds the import it uses.
+Follow `intent.rulings` into `queue`. The [selection checks](tests/test_next.py)
+look for a private review cue in `next`, the named assignment and the work
+summary. A change to a sibling task leaves the worker alone. The cue
+confers no authority and keeps the decision text private. On a long chain,
+one review groups direct answers by their original ticket on each branch.
+A new review picks up any later correction. A gap in one branch's history
+still allows review of the other branch.
+
+Follow `run.jobs` from `runs` into `start`. On [direct resume](tests/test_begin_advice.py),
+`begin --context` distinguishes an earlier failure, a later success and
+an outstanding job. If the installed version differs, [work status](tests/test_work_status.py)
+retains readable prerequisites and their jobs while directing the developer
+to check setup. An incomplete view points to the private run list.
 
 Follow `installed.json` from `setup` into `handoff` and `start`.
 The [version checks](tests/test_setup.py) distinguish a mismatched CLI from
@@ -287,7 +340,9 @@ failure visible and cannot authorize adoption.
 
 The [approval checks](tests/test_improvement_proposal.py) follow
 `intent → improve` and preserve the time of a lesson when a branch switch
-changes its local ID. The same tests follow a failed check from
+changes its local ID. The guarded withdrawal command refuses an old
+preview if a different lesson would return. An unrelated note leaves
+the preview usable. The same tests follow a failed check from
 `verify` to `improve`. Advice about an export must not displace a billing
 check just because both commands ran under the label `test`.
 
@@ -352,6 +407,14 @@ the worker who can pick up a prerequisite. An older eligible assignment
 comes before a new sibling. When its budget is spent, the next eligible
 worker takes priority. The [command checks](tests/test_next_step.py)
 follow the selected label through the return to the branch.
+
+The same [recovery checks](tests/test_focus.py) follow `intent.rulings`
+into `unattended`. If the original goal changes while a worker builds a
+prerequisite, the focused session and checkpoint notes direct that worker
+to private review before more work. A pending proposal or a change on a
+sibling task leaves the note alone. The [status checks](tests/test_status.py)
+compare the session message with the summary from the same read of the
+run counts and intent version. A later request reads both again.
 
 The [move checks](tests/test_feature_sync.py) also cover two owners of one
 file with different spellings. A partial move would leave a downstream test
@@ -426,6 +489,12 @@ The handoff names its location without selecting work or quoting the question.
 Follow `run.question` from `runs` into `handoff` for a parked prerequisite. Its
 private lookup clears after plan approval while the missing sibling stays visible. The focused
 session keeps its goal.
+
+The [busy checkout checks](tests/test_lane_command.py) follow `run.claim`
+from `runs` to `start`. Follow the suggested commands in a second working
+tree and compare its actual branch, commit, lane and context with the request.
+Check that a named checkout is reused and missing prerequisites still wait.
+On resume a supplied base must match the original verification range.
 
 The [reply checks](tests/test_begin_reply.py) follow `run.reply` from
 `runs` to `handoff`. Interrupt the session after an ordinary answer and

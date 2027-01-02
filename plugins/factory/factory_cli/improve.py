@@ -276,6 +276,8 @@ def on_failure(ctx: Context, ticket: str, evidence: list[dict]) -> dict | None:
 
 
 def _command(args: argparse.Namespace, ctx: Context) -> dict:
+    if args.if_effect is not None and args.revoke is None:
+        raise FactoryError("usage", "improve --if-effect requires --revoke")
     if args.check is not None and (not args.brief or not _CHECK.fullmatch(args.check)):
         raise FactoryError("usage", "improve --check needs --brief and a check label")
     if args.ticket is not None:
@@ -312,5 +314,6 @@ def register(sub: argparse._SubParsersAction) -> None:
     mode.add_argument("--propose", action="store_true", help="preview an advisory project lesson from JSON on stdin")
     mode.add_argument("--approve", action=Once, metavar="DIGEST", help="record the reviewed lesson from the same JSON")
     mode.add_argument("--revoke", action=Once, metavar="DIGEST", help="withdraw a project lesson")
+    parser.add_argument("--if-effect", action=Once, metavar="TOKEN", help="with --revoke, require the effect from --review")
     parser.add_argument("--session", action=Once, help="session confirming the decision")
     parser.set_defaults(func=_command)

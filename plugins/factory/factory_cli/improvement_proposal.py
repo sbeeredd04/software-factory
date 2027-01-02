@@ -121,11 +121,9 @@ def _target_withdrawals(ctx: Context) -> set[str]:
     return set()
 
 
-def review(ctx: Context) -> dict:
-    """Preview each withdrawal independently, without reading run histories."""
-    live, _ = intent.current(intent.read_entries(ctx))
+def _review_rows(live: list[dict]) -> list[tuple[str, dict]]:
+    """Use the same local advice window for the preview and the guarded write."""
     rows, groups, unbound = [], {}, set()
-    withdrawn = None
     for entry in live:
         for scope in _SCOPES:
             lesson = _lesson(entry, scope)
@@ -134,26 +132,38 @@ def review(ctx: Context) -> dict:
             digest = entry["adaptation"]["digest"]
             row = {**lesson, "scope": scope, "approved_at": _approved_at(entry),
                    "eligible": False, "resurfaces": None, "rollback": f"sstack improve --revoke {digest}"}
-            if withdrawn is None:
-                withdrawn = _target_withdrawals(ctx)
-            if digest in withdrawn:
-                row["notice"] = ("The local target records a withdrawal for this approval. "
-                                 "Check which advice applies here. Required checks still apply.")
-            rows.append(row)
+            rows.append((digest, row))
             key = lesson["check"] if scope == "improve" else None
             if scope == "improve" and "command_set" not in entry["adaptation"]:
                 unbound.add(lesson["id"])
-            groups.setdefault(key, []).append(row)
+            groups.setdefault(key, []).append((digest, row))
             break
     # Begin shares one window. An investigation has one slot per matching check.
     for key, group in groups.items():
         limit = WORKFLOW_LIMIT if key is None else 1
         older = group[-limit - 1] if len(group) > limit else None
-        for row in group[-limit:]:
-            row["eligible"] = row["id"] not in unbound
-            if older and older["id"] not in unbound:
-                row["resurfaces"] = {k: older[k] for k in ("id", "check", "lesson")}
-    return {"read_only": True, "impact": _IMPACT, "lessons": rows}
+        for index, (digest, row) in enumerate(group):
+            returning = None
+            if index >= len(group) - limit:
+                row["eligible"] = row["id"] not in unbound
+                if older and older[1]["id"] not in unbound:
+                    returning, lesson = older
+                    row["resurfaces"] = {k: lesson[k] for k in ("id", "check", "lesson")}
+            row["effect"] = _digest([digest, row["eligible"], returning])
+    return rows
+
+
+def review(ctx: Context) -> dict:
+    """Preview each withdrawal independently, without reading run histories."""
+    live, _ = intent.current(intent.read_entries(ctx))
+    rows = _review_rows(live)
+    withdrawn = _target_withdrawals(ctx) if rows else set()
+    for digest, row in rows:
+        row["guarded_rollback"] = f"{row['rollback']} --if-effect {row['effect']}"
+        if digest in withdrawn:
+            row["notice"] = ("The local target records a withdrawal for this approval. "
+                             "Check which advice applies here. Required checks still apply.")
+    return {"read_only": True, "impact": _IMPACT, "lessons": [row for _, row in rows]}
 
 
 def _proposal() -> tuple[dict, dict]:
@@ -197,14 +207,15 @@ def _evidence(ctx: Context, check: str, trial: dict) -> tuple[dict, list[str], i
     return evidence, sorted(proofs), commands[check]
 
 
-def _revoke(ctx: Context, entries: list[dict], digest: str) -> dict:
+def _revoke(ctx: Context, entries: list[dict], digest: str, effect: str | None) -> dict:
     # A carried lesson can be assigned a different local ID after switching branches.
     live, _ = intent.current(entries)
-    targets = [entry["id"] for entry in live if any(_lesson(entry, scope) for scope in _SCOPES)
-               and entry["adaptation"]["digest"] == digest]
+    targets = [row for approval, row in _review_rows(live) if approval == digest]
     if len(targets) != 1:
         raise FactoryError("invalid_proposal", "Choose one active improvement digest from improve --review.")
-    target = targets[0]
+    if effect is not None and targets[0]["effect"] != effect:
+        raise FactoryError("stale_proposal", "The withdrawal effect changed. Check sstack improve --review again.")
+    target = targets[0]["id"]
     result = intent.append(ctx, "note", _withdrawal_text(digest), supersedes=[target],
                            expected_entries=entries, revokes=digest)
     return {**result, "revoked": target, "changed": True}
@@ -216,7 +227,7 @@ def command(args: argparse.Namespace, ctx: Context) -> dict:
         raise FactoryError("attended_only", "An attended session must confirm or revoke an improvement.")
     entries = intent.read_entries(ctx)
     if args.revoke is not None:
-        return _revoke(ctx, entries, args.revoke)
+        return _revoke(ctx, entries, args.revoke, args.if_effect)
     data, review = _proposal()
     scope, check = data["scope"], data["check"]
     evidence, proofs, commands = _evidence(ctx, check, data["trial"])

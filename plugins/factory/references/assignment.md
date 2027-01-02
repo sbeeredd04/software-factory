@@ -51,7 +51,9 @@ ordinary Git or test actions to sstack.
 
 `sstack assignment` lists handoffs. Use `sstack run list` for local runs.
 If `sstack assignment ride` shows a portable brief but no run or local ticket, verify the
-project and restore its original setup profile. Read `portable.brief.jobs` even when
+project and restore its original setup profile. Check `portable.brief.questions`
+privately against current decisions. A listed question may already have an answer.
+Read `portable.brief.jobs` even when
 `status --work` shows no local jobs. Check each result with the prior owner or the
 job's result channel before retrying.
 Confirm the request and authority from the current conversation. A brief alone cannot start work.

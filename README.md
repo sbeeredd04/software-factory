@@ -1,6 +1,6 @@
 # sstack
 
-**Release candidate 1.1.0-rc.6** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
+**Release candidate 1.1.0-rc.7** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
 
 sstack helps you direct coding agents through a backlog while protecting the features people
 already use. You decide how the product should work. The agent records those decisions,
@@ -29,6 +29,9 @@ changes can pass their own checks and together cancel a confirmed booking.
 Run `sstack status --work` for open runs or `sstack status --work --ticket preview-order --session my-session`
 for one goal. Supply the session you are using. Compare the owner, branch, last recorded result and what
 can proceed. [Read a worked example](docs/DEVELOPER.md#what-can-i-work-on-now) before taking over a ticket.
+
+For a shorter update, try `sstack status --work --handoff`. [Choose the detail for
+one reply](docs/DEVELOPER.md#choose-how-much-to-see) without editing shared settings.
 
 ## What will change in my repository?
 
@@ -330,7 +333,7 @@ prints one JSON object; the full table is in [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ## Status
 
-Version 1.1.0-rc.6 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
+Version 1.1.0-rc.7 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
 [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md), and the plugin manifests.
 
 Not yet verified:
