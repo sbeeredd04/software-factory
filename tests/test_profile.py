@@ -214,3 +214,110 @@ MOCHA_SPEC = """
 def test_mocha_counts_its_spec_summary_lines_after_other_output():
     assert profile.count_tests("mocha", MOCHA_SPEC, 0) == 1241
     assert profile.judge("test", "mocha", {"result": "pass", "code": 0, "output": MOCHA_SPEC})["status"] == "proven"
+
+
+def test_only_skips_are_distinct_from_mixed_and_unknown_results():
+    def check(output):
+        return profile.judge("test", "pytest", {"result": "pass", "code": 0, "output": output})
+
+    assert "2 skipped" in check("2 skipped in 0.01s")["note"]
+    assert check("1 passed, 1 skipped in 0.01s")["note"] == ""
+    assert check("no tests ran in 0.01s")["status"] == "broken"
+    assert "uncounted" in check("success")["note"]
+
+
+def test_plan_previews_replacement_without_touching_saved_checks(tmp_path):
+    root = make_repo(tmp_path / "checks", PYTHON_PYTEST)
+    cmd = "python3 -m pytest -q"
+    code, proof, raw = run_cli(root, "profile", "prove", "--test", cmd, "--lint", cmd)
+    assert code == 0, raw
+    assert proof["recipe"]["commands"][0]["break"]["seen_failing"]
+    saved = (root / ".factory/profile/recipe.toml").read_bytes()
+    before = worktrees(root)
+    code, plan, raw = run_cli(root, "profile", "plan", "--lint", cmd, "--timeout", "14")
+    assert code == 0, raw
+    assert plan["commands"] == [{"kind": "lint", "command": cmd}]
+    assert plan["timeout_seconds"] == 14
+    assert plan["omitted"] == [{"kind": "test", "command": cmd, "seen_failing": True}]
+    code, discovered, raw = run_cli(root, "profile", "plan")
+    assert code == 0, raw
+    assert [(c["kind"], c["command"]) for c in discovered["commands"]] == [("test", cmd)]
+    assert discovered["omitted"] == [{"kind": "lint", "command": cmd, "seen_failing": False}]
+    assert (root / ".factory/profile/recipe.toml").read_bytes() == saved
+    assert worktrees(root) == before
+
+
+def test_plan_never_runs_a_project_command_or_creates_state(tmp_path):
+    root = make_repo(tmp_path / "empty", {"Makefile": "test:\n\ttouch fired\n"})
+    code, plan, raw = run_cli(root, "profile", "plan", "--test", "make test")
+    assert code == 0, raw
+    assert plan["commands"] == [{"kind": "test", "command": "make test"}]
+    assert plan["omitted"] == []
+    assert not (root / "fired").exists()
+    assert not (root / ".factory").exists()
+
+
+def test_plan_and_prove_refuse_the_same_invalid_selections(tmp_path):
+    root = make_repo(tmp_path / "empty", {"README.md": "Only text.\n"})
+    for flags, error in (([], "no_candidates"), (["--test", "not-a-test-runner"], "unrecognised_command"),
+                         (["--test", "make test", "--timeout", "0"], "invalid_timeout")):
+        for action in ("plan", "prove"):
+            code, result, raw = run_cli(root, "profile", action, *flags)
+            assert (code, result["error"]["code"]) == (1, error), raw
+    assert not (root / ".factory").exists()
+
+
+def test_plan_distinguishes_unreadable_history_from_no_omissions(tmp_path, monkeypatch):
+    import argparse
+
+    root = make_repo(tmp_path / "app", PYTHON_PYTEST)
+    for rows in ([], ["bad"], [{"kind": "test"}]):
+        monkeypatch.setattr(profile, "load", lambda ctx: {"status": "broken", "commands": rows})
+        plan = profile._plan(argparse.Namespace(test=None, lint=None, timeout=None), ctx_for(root))
+        assert plan["omitted"] is None and plan["note"]
+
+
+def test_plan_still_reports_the_selection_after_a_decoding_error(tmp_path, monkeypatch, capsys):
+    import json
+    from factory_cli import cli
+
+    root = make_repo(tmp_path / "app", PYTHON_PYTEST)
+    damaged = tmp_path / "damaged.toml"
+    damaged.write_bytes(b"invalid \xff")
+    monkeypatch.setattr(profile, "recipe_path", lambda ctx: damaged)
+    assert cli.main(["--project", str(root), "profile", "plan"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["commands"][0]["command"] == "python3 -m pytest -q"
+    assert plan["omitted"] is None and plan["note"]
+    assert not (root / ".factory").exists()
+
+
+def test_shared_recipe_input_is_read_once_per_view_against_every_record(tmp_path, monkeypatch):
+    root = make_repo(tmp_path / "shared", {"Makefile": "test lint:\n\t@true\n"})
+    original = profile.facts.committed_sha256
+    expected = original(root, "Makefile")
+    checks = [{"kind": kind, "command": "make " + kind,
+               "inputs": [{"path": "Makefile", "sha256": expected}]} for kind in ("test", "lint")]
+    monkeypatch.setattr(profile, "load", lambda ctx: {"status": "proven", "commands": checks})
+    reads = []
+
+    def read(project, path):
+        reads.append(path)
+        return original(project, path)
+
+    monkeypatch.setattr(profile.facts, "committed_sha256", read)
+    ctx = ctx_for(root)
+    assert profile.summary(ctx)["changed"] == []
+    assert reads == ["Makefile"]
+    (root / "Makefile").write_text("test lint:\n\t@false\n")
+    assert not profile.summary(ctx)["stale"]
+    commit(root)
+    assert profile.summary(ctx)["changed"] == ["Makefile"]
+    current = original(root, "Makefile")
+    checks[0]["inputs"][0]["sha256"] = current
+    assert profile.summary(ctx)["stale"]
+    checks.reverse()
+    assert profile.summary(ctx)["stale"]
+    checks[0]["inputs"][0]["sha256"] = current
+    assert not profile.summary(ctx)["stale"]
+    assert reads == ["Makefile"] * 6

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from conftest import CLI, run_cli
-from dynrepos import PYTHON_PYTEST, make_repo
+from dynrepos import PYTHON_PYTEST, commit, make_repo
 
 TOKEN = "sensitive-audit-fixture-value"
 
@@ -176,3 +176,30 @@ def test_setup_kind_flags_the_npm_placeholder_test_script(tmp_path):
     assert code == 0, raw
     rules = {(f["rule"], f["path"], f["line"]) for f in data["candidates"]}
     assert ("missing_test_script", "package.json", 4) in rules
+
+
+def test_setup_reports_a_red_base_beside_an_earlier_detection(tmp_path):
+    root = make_repo(tmp_path / "red", {
+        "units.py": "def to_minutes(hours):\n    return hours * 60\n",
+        "test_units.py": "import unittest\nfrom units import to_minutes\nclass Units(unittest.TestCase):\n"
+                         "    def test_hour(self): self.assertEqual(to_minutes(1), 60)\n",
+    })
+    code, first, raw = run_cli(root, "profile", "prove")
+    assert code == 0 and first["recipe"]["commands"][0]["break"]["seen_failing"], raw
+    (root / "units.py").write_text("def to_minutes(hours):\n    return hours * 59\n")
+    commit(root)
+    code, fresh, raw = run_cli(root, "profile", "prove")
+    assert code == 0, raw
+    command, = fresh["recipe"]["commands"]
+    assert command["red"] and "earlier run" in command["note"]
+    code, audit, raw = run_cli(root, "audit", "collect", "setup")
+    assert code == 0, raw
+    assert [item["rule"] for item in audit["candidates"]].count("base_red") == 1
+    code, view, raw = run_cli(root, "diagnose")
+    assert code == 0 and view["recipe"]["commands"][0]["red"] is True, raw
+    (root / "units.py").write_text("def to_minutes(hours):\n    return hours * 60\n")
+    commit(root)
+    code, proof, raw = run_cli(root, "profile", "prove")
+    assert code == 0 and not proof["recipe"]["commands"][0]["red"], raw
+    code, audit, raw = run_cli(root, "audit", "collect", "setup")
+    assert code == 0 and all(item["rule"] != "base_red" for item in audit["candidates"]), raw

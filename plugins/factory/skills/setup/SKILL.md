@@ -13,6 +13,10 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 ## Steps
 
+For diagnosis alone, run `factory doctor`, report the findings and stop. For an existing
+installation, check doctor before changing it. Resolve a version mismatch against the
+intended release first. Setup and repair both record the loaded version.
+
 1. **Install.** Run `factory setup`; explain the result per `references/install.md`, and apply
    any `pending_settings` as it says. Doctor fault `settings_pending` is the same step.
 2. **Doctor and repair.** Run `factory doctor`. If `healthy` is false, run `factory repair`,

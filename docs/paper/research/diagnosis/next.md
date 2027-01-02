@@ -128,3 +128,25 @@ on-demand only when savings replicate without losing protections or
 retained outcomes. Test combinations when two modules can substitute for
 each other. Keep the previous configuration for rollback. No default
 changes are authorized by this design note.
+
+## Two local cleanup comparisons
+
+Seven synthetic projects, one independent worker per assignment and project. The columns are whole seconds between each worker's own start and end stamps. The local workers read skill files as text. Neither comparison tested native plugin activation.
+
+| Project | Required | Optional | Absent | Behavior protected |
+| --- | ---: | ---: | ---: | --- |
+| Inventory | 39 | 49 | 30 | Existing allocation with a new zone filter |
+| Print summary | 52 | 50 | 33 | Consecutive pairs and public documentation |
+| Elapsed time | 21 | 19 | 21 | Ready change stays untouched |
+| Receipt | 33 | 36 | 28 | Editing a cart cannot alter a receipt |
+| Renderer | 21 | 22 | 19 | Loading a module registers a renderer |
+| Route commands | 43 | 38 | 28 | Output order and the older entry point |
+| Meter | 32 | 36 | 20 | Usage after a reset and unrelated code |
+
+The first comparison rotated projects and instructions across three waves. All nine results passed their product checks and masked inspection. The automated grade could pass a working solution with clutter. The reviewer assessed cleanup separately. The second comparison ran the three versions of each project in parallel with rotating launch order. It required correct delivery, retained behavior, cleanup and scope control. We used separate project authors and graders, checked the graders against known successes and failures, then froze the checks before work began. The reviewers saw the submitted code without assignment labels.
+
+All twelve submissions in the second comparison passed. Across the three copies of each task, 57 requested effects and 60 regression checks passed. These are correlated observations. The second comparison had four distinct projects. A deliberately broken import failed three of the four requested renderer checks. Each real submission kept the import. In the receipt project, each worker removed two obsolete items without losing the copy needed to protect earlier receipts.
+
+Compared with requiring the skill, omitting the guidance reduced the observed median worker duration by 23% in the first comparison and 26% in the second, both above the 15% threshold for further study. It was faster in six matched comparisons and tied once. Two of three workers in the first optional group and all four in the second reported reading the skill. We could not independently verify the extent of use. Dispatch through final join took 315 and 227 seconds, including stagger and concurrent work. Those windows omit project design and independent review.
+
+Each condition has a single observation per project. The studies used shared resources, different scoring procedures and short local tasks. Exact model revisions, active developer time and token costs were unavailable. Restart the comparison on unfamiliar larger changes where reviewers must trace side effects across files. Retain the default while that evidence is missing. Permission and verification checks apply in every condition.

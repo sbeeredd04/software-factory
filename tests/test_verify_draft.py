@@ -94,6 +94,13 @@ def test_a_dirty_pass_keeps_the_review_and_other_steps_before_a_conditional_seal
     assert order == sorted(order)
 
 
+def test_a_job_that_needs_a_commit_can_finish_before_closure():
+    run = {"phase": "integrate", "history": [
+        {"event": "job", "detail": {"job": "downstream", "state": "started", "exit_code": None}}]}
+    brief = verdict_brief("t1", "s", "pass", run, [], uncommitted=True)
+    assert brief.index("a commit holds the verified patch") < brief.index("outstanding job") < brief.index("factory seal")
+
+
 def test_an_unbound_pass_cannot_vouch_for_its_branch_tip(project):
     head = git(project, "rev-parse", "HEAD")
     record = {"ticket": "old", "phase": "integrate", "branch": "main", "base_sha": head,

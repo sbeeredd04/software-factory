@@ -12,12 +12,10 @@ passed on a command line.
 from __future__ import annotations
 
 import hashlib
-import os
-import subprocess
 from pathlib import Path
 
 from factory_cli import status_line, tickets
-from factory_cli.common import Context, FactoryError
+from factory_cli.common import Context, FactoryError, local_branch_file
 from factory_cli.context import parse_frontmatter
 from factory_cli.status_line import STATES
 
@@ -125,26 +123,19 @@ class LocalBackend:
         if path.parent != self.folder or not name.endswith(".md") or Path(name).is_absolute():
             return None
 
-        def git(*args: str) -> str:
-            return subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", *args], cwd=self.project,
-                                  env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}, check=True, capture_output=True,
-                                  text=True, encoding="utf-8").stdout
-
         try:
             if path.is_symlink() or path.exists():
                 return None
-            tip = git("show-ref", "--verify", "--hash", f"refs/heads/{branch}").strip()
-            meta, _, found = git("ls-tree", "-lz", tip, "--", name).partition("\t")
-            mode, kind, blob, size = meta.split()
-            if found != name + "\0" or mode not in ("100644", "100755") or kind != "blob" or int(size) > MAX_BYTES:
+            source = local_branch_file(self.project, branch, name, MAX_BYTES)
+            if source is None:
                 return None
-            text = git("cat-file", "blob", blob)
+            tip, text = source
             if hashlib.sha256(text.encode()).hexdigest() != origin.get("file_digest") or _digest(text) != digest:
                 return None
             fields, _ = parse_frontmatter(text)
             if (fields.get("id") or path.stem).strip() == ticket:
                 return {"path": name, "branch": branch, "commit": tip}
-        except (OSError, ValueError, subprocess.CalledProcessError):
+        except (OSError, ValueError):
             pass
         return None
 

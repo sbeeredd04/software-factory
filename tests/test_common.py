@@ -91,3 +91,22 @@ def test_a_folder_a_hook_only_left_its_notes_in_is_no_project(cli, project: Path
 def test_a_folder_outside_any_repository_is_its_own_project(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.chdir(tmp_path)
     assert common.resolve_project(None) == tmp_path.resolve()
+
+
+def test_local_branch_file_requires_a_bounded_regular_file(project, monkeypatch):
+    (project / "alias").symlink_to("README.md")
+    git(project, "add", "alias")
+    git(project, "commit", "-qm", "Link")
+    tip = git(project, "rev-parse", "HEAD")
+    run = subprocess.run
+
+    def offline(args, **kwargs):
+        assert kwargs["env"]["GIT_NO_LAZY_FETCH"] == "1"
+        assert kwargs["env"]["GIT_ALLOW_PROTOCOL"] == ""
+        assert "--no-replace-objects" in args
+        return run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", offline)
+    assert common.local_branch_file(project, "main", "README.md", 5) == (tip, "test\n")
+    for branch, path, cap in [("main", "README.md", 4), ("main", "alias", 20), ("absent", "README.md", 20)]:
+        assert common.local_branch_file(project, branch, path, cap) is None

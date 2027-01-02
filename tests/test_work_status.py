@@ -65,9 +65,76 @@ def test_expired_owner_and_unknown_job(cli, project):
     row, = data["runs"]
     assert row["claim"] == "expired" and row["owner"] is None
     assert row["jobs"]["started_without_exit"] == ["audit"]
-    assert "job" in data["action"] and data["selection"]["ticket"] == "trip"
+    assert "recover a claim" in data["action"] and "job" in data["action"]
+    assert data["selection"]["ticket"] == "trip"
     assert cli(project, "run", "claim", "trip", "--session", "new", env=LATER)[0] == 0
     assert inspect(cli, project, "--session", "new", env=LATER)["runs"][0]["owner"] == "new"
+
+
+def test_missing_job_exit_keeps_the_next_step_across_release_and_reclaim(cli, project):
+    start(cli, project)
+    original = inspect(cli, project, *SESSION)["action"]
+    assert "verify" in original
+    assert cli(project, "run", "job", "trip", *SESSION, "--job", "audit", "--state", "started")[0] == 0
+    assert cli(project, "run", "release", "trip", *SESSION)[0] == 0
+    session = ("--session", "new")
+    released = inspect(cli, project, *session)
+    assert "recover a claim" in released["action"] and original not in released["action"]
+    assert cli(project, "run", "claim", "trip", *session)[0] == 0
+    before = snapshot(project)
+    owned = inspect(cli, project, *session)
+    assert original in owned["action"] and snapshot(project) == before
+    for view in (released, owned):
+        assert "before repeating an outstanding job" in view["action"]
+        assert view["runs"][0]["jobs"] == {"started_without_exit": ["audit"], "latest_exit": None}
+
+
+def test_owner_can_follow_a_replaced_answer_before_the_first_pass(cli, project):
+    import shlex
+
+    start(cli, project)
+    decision = ("intent", "append", "--type", "decision", "--ticket", "trip", "--text")
+    old, new = "Use the private ledger", "Use the private register"
+    source = cli(project, *decision, old)[1]["id"]
+    original = inspect(cli, project, *SESSION)["action"]
+    assert cli(project, *decision, new, "--supersedes", source, "--pending")[0] == 0
+    assert inspect(cli, project, *SESSION)["action"] == original
+    assert cli(project, *decision, new, "--supersedes", source)[0] == 0
+    assert cli(project, "run", "release", "trip", *SESSION)[0] == 0
+    owner = ("--session", "returning owner")
+    assert cli(project, "run", "claim", "trip", *owner)[0] == 0
+    before = snapshot(project)
+    view = inspect(cli, project, "--ticket", "trip", *owner)
+    assert snapshot(project) == before
+    assert all(text not in json.dumps(view) for text in (old, new, "correction_review"))
+    assert "verify" in view["action"].lower() and "sstack assignment" in view["action"]
+    command = shlex.split(view["action"].split("sstack ", 1)[1].split(". ", 1)[0])
+    assert command == ["assignment", "trip", *owner]
+    review = cli(project, *command)[1]["run"]["correction_review"]
+    assert [r["text"] for r in review["rulings"]] == [f"trip: {new}"]
+    assert "sstack assignment trip" not in inspect(cli, project, *SESSION)["action"]
+
+
+def test_incomplete_correction_cannot_hide_the_work_summary(cli, project, monkeypatch):
+    from conftest import PLUGIN
+    from factory_cli import runs, work_status
+    from factory_cli.common import Context
+
+    start(cli, project)
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    monkeypatch.setenv("FACTORY_NOW", "2026-01-01T00:00:00Z")
+    load = runs.list_runs
+
+    def incomplete(*args, **kwargs):
+        records = load(*args, **kwargs)
+        records[0]["history"].append({"event": "struck", "detail": {}})
+        return records
+
+    monkeypatch.setattr(runs, "list_runs", incomplete)
+    view = work_status.inspect(ctx, "trip", SESSION[-1])
+    assert view["selection"]["ticket"] == "trip" and "verify" in view["action"].lower()
+    monkeypatch.setattr(work_status, "_blocker", lambda *args: "checkout_in_use")
+    assert "Another worker holds" in work_status.inspect(ctx, "trip", SESSION[-1])["action"]
 
 
 def test_focus_includes_prerequisite_without_choosing_unrelated_work(cli, project):
@@ -445,6 +512,9 @@ def test_changed_test_lookup_yields_to_live_obligations():
     assert "1 changed test file" in action and "2 frozen examples" in action and "Recheck" in action
     assert "change-test" not in work_status._action(view, correction=True)
     assert "change-test" not in work_status._action({**view, "revision": "b"})
-    for hold in ({"claim": "live"}, {"checkout": "../elsewhere"}, {"jobs": {"started_without_exit": ["build"]}},
+    row["jobs"]["started_without_exit"] = ["build"]
+    assert action in work_status._action(view)
+    assert "intent show" in work_status._action(view, correction=True)
+    for hold in ({"claim": "live"}, {"checkout": "../elsewhere"},
                  {"phase": "build"}, {"last_verdict": {"head": "a", "checks": {"skipped": 1}}}):
         assert "change-test" not in work_status._action({**view, "runs": [{**row, **hold}]})

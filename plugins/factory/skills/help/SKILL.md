@@ -21,7 +21,8 @@ allowed-tools: Bash(factory *), Read, Glob, Grep
 
 ## Running project commands
 
-- `factory profile prove` runs the project's test and lint commands on HEAD. Before the first in a session, ask once as in `references/first-ten-minutes.md` step 2, naming commands from `repo.candidates` and the timeout; a yes covers one prove.
+- A proof replaces the local recipe. To extend one, include the checks to keep. Explicit commands replace discovery for both tests and lint. When the scope is unclear, `factory profile plan` with the proposed flags shows which results would drop without running anything.
+- Ask once for the whole proof, including fault trials, as in `references/first-ten-minutes.md` step 2. Leave recurring checks to setup.
 - `unattended` true -> never prove; report the candidates as unproven and stop.
 - Never record checks; send a proven recipe to `factory:setup`, which asks before `factory config set-checks`.
 

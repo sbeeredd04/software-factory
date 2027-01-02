@@ -1,6 +1,6 @@
 # sstack
 
-**Release candidate 1.1.0-rc.5** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
+**Release candidate 1.1.0-rc.6** · [Product requirements](docs/PRD.md) · [Hand off an assignment](plugins/factory/references/assignment.md) · [Research paper](docs/paper/README.md)
 
 sstack helps you direct coding agents through a backlog while protecting the features people
 already use. You decide how the product should work. The agent records those decisions,
@@ -11,6 +11,10 @@ The `sstack` and `factory` executables share a kernel and project state. Existin
 keep the `software-factory` marketplace and `factory` plugin identifiers.
 
 [Make your first change](docs/DEVELOPER.md) · [Find affected features](FEATURES.md) · [Choose a host](docs/hosts/README.md) · [Install locally](INSTALL.md) · [Compare all 16 skills](docs/hosts/README.md#all-16-skills)
+
+New to a project? Run `sstack help` for a short guide or `sstack --help` for the command list.
+To inspect setup and find test commands without running them, use `sstack diagnose`.
+In chat, start with `/factory:help` in Claude Code, `$sstack-help` in Codex or `/sstack-help` in Cursor.
 
 Use `/factory:start` in Claude Code. For local Codex and Cursor trials, the portable
 adapter exposes `$sstack` or `/sstack` respectively. It shares the kernel and leaves
@@ -300,8 +304,8 @@ Core plugin, `factory`:
 | `/factory:principles` | Capture and change the project's principles in the intent record |
 | `/factory:stack` | Split verified work into stacked pull requests and keep them current |
 | `/factory:improve` | Ask for sstack improve to assess repeated failures or a new capability and propose up to three changes |
-| `/factory:help` | Read the repo, answer plain asks and route them; hand build work to `start` (unreleased) |
-| `/factory:audit` | Read-only audits (setup, harness, instructions, comments, docs, dead code) with cited reports (unreleased) |
+| `/factory:help` | Read the repo, answer plain asks and route them; hand build work to `start` |
+| `/factory:audit` | Read-only audits (setup, harness, instructions, comments, docs, dead code) with cited reports |
 
 Modules:
 
@@ -326,7 +330,7 @@ prints one JSON object; the full table is in [docs/ARCHITECTURE.md](docs/ARCHITE
 
 ## Status
 
-Version 1.1.0-rc.5 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
+Version 1.1.0-rc.6 is a release candidate. [`scripts/check.sh`](scripts/check.sh) and CI check the kernel's test suite, every skill against
 [docs/SKILL-STANDARD.md](docs/SKILL-STANDARD.md), and the plugin manifests.
 
 Not yet verified:

@@ -144,7 +144,7 @@ def check_session(folder: Path, ticket: str, session: str, worktree: str | None 
 
 def take(folder: Path, ticket: str, session: str, minutes: int,
          unattended: bool = False, worktree: str | None = None, lane: bool = False,
-         *, portable: bool = False) -> tuple[str, dict, dict]:
+         *, portable: bool = False, tracked: dict | None = None) -> tuple[str, dict, dict]:
     """Claim, renew your own claim, or take over an expired one; call under record_lock.
 
     An unattended claim says so, and a renewal by the same session keeps it: land reads it, so
@@ -173,6 +173,8 @@ def take(folder: Path, ticket: str, session: str, minutes: int,
         if (not expired(existing) and parse_time(new["lease_until"]) >= parse_time(existing["lease_until"])
                 and {**existing, "lease_until": new["lease_until"]} == new):
             detail["lease_only"] = True
+            if tracked == {k: v for k, v in existing.items() if k != "worktree"}:
+                detail.update(lease_from=existing["lease_until"], lease_to=new["lease_until"])
         atomic_write(lock_path(folder, ticket), dumps(new))
         return "renewed", detail, new
     event = "claimed"

@@ -115,7 +115,8 @@ def test_a_test_that_asserts_nothing_stays_unproven(tmp_path):
     assert code == 0, raw
     command = data["recipe"]["commands"][0]
     assert (command["status"], command["break"]["seen_failing"]) == ("proven", False), command
-    assert planted.unproven(data["recipe"], [command["command"]]) == [command["command"]]
+    check = ("test", command["command"])
+    assert planted.unproven(data["recipe"], [check]) == [check]
 
 
 def test_lint_needs_a_break_patch_and_is_proven_by_one(tmp_path):
@@ -155,7 +156,9 @@ def test_the_lazy_reprove_carries_the_break_record_forward(tmp_path):
     ctx = Context(project=root, plugin_root=Path("."))
     recipe = profile.ensure_fresh(ctx)
     assert recipe is not None
-    assert profile.load(ctx)["commands"][0]["break"]["seen_failing"] is True
+    command, = profile.load(ctx)["commands"]
+    assert command["break"]["seen_failing"] is True
+    assert "earlier run" in command["note"]
 
 
 def test_a_break_patch_that_misses_a_command_keeps_its_earlier_proof(tmp_path):
@@ -256,3 +259,59 @@ def test_a_failed_planted_proof_blocks_neither_verify_nor_seal(cli, project):
     assert "seen_failing = false" in recorded, recorded
     code, data, _ = cli(project, "seal", TICKET, "--session", SESSION)
     assert code == 0 and data["phase"] == "done", data
+
+def test_default_proof_distinguishes_a_miss_from_a_prior_detection(tmp_path):
+    root = make_repo(tmp_path / "rerun", PYTHON_PYTEST)
+    code, initial, raw = run_cli(root, "profile", "prove")
+    assert code == 0, raw
+    prior = initial["recipe"]["commands"][0]["break"]
+    assert prior["seen_failing"] and "break_attempts" not in initial
+    check = root / "tests/test_calc.py"
+    check.write_text(WEAK["tests/test_calc.py"])
+    commit(root)
+    check.write_text(PYTHON_PYTEST["tests/test_calc.py"])
+    code, result, raw = run_cli(root, "profile", "prove")
+    assert code == 0, raw
+    assert result["recipe"]["commands"][0]["break"] == prior
+    attempt, = result["break_attempts"]
+    assert attempt["result"] == "survived" and attempt["tried"] > 0
+    assert "HEAD" in result["break_scope"]
+    assert check.read_text() == PYTHON_PYTEST["tests/test_calc.py"]
+    code, shown, raw = run_cli(root, "profile", "show")
+    assert code == 0, raw
+    assert "earlier run" in shown["commands"][0]["note"]
+    assert shown["commands"][0]["break"] == prior
+    assert "break_attempts" not in (root / ".factory/profile/recipe.toml").read_text()
+
+
+def test_refresh_keeps_each_role_of_a_shared_command_separate(tmp_path):
+    from factory_cli import profile
+    from factory_cli.common import Context
+    root = make_repo(tmp_path / "shared", PYTHON_PYTEST)
+    cmd = "python3 -m pytest -q"
+    code, proof, raw = run_cli(root, "profile", "prove", "--test", cmd, "--lint", cmd)
+    assert code == 0, raw
+    original = {row["kind"]: row["break"] for row in proof["recipe"]["commands"]}
+    assert original["test"]["seen_failing"] and not original["lint"]["seen_failing"]
+    with (root / "pyproject.toml").open("a") as handle:
+        handle.write("# new inputs\n")
+    commit(root)
+    ctx = Context(project=root, plugin_root=Path("."))
+    assert profile.ensure_fresh(ctx)["reproved"]
+    assert {row["kind"]: row["break"] for row in profile.load(ctx)["commands"]} == original
+
+
+def test_lint_evidence_does_not_cover_a_test_with_the_same_command():
+    cmd = "make check"
+    recipe = {"commands": [{"kind": "lint", "command": cmd, "break": {"seen_failing": True}}]}
+    checks = [("test", cmd), ("lint", cmd), ("lint", "make style")]
+    assert planted.unproven(recipe, checks) == [checks[0], checks[2]]
+    assert planted.unproven(None, checks) == checks
+
+
+def test_an_unreadable_detection_role_cannot_suppress_or_interrupt_advice():
+    checks = [("test", "make check")]
+    for key in ("kind", "command"):
+        row = {"kind": "test", "command": "make check", "break": {"seen_failing": True}}
+        row[key] = [row[key]]
+        assert planted.unproven({"commands": [row]}, checks) == checks

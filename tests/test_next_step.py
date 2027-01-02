@@ -364,3 +364,41 @@ def test_begin_distinguishes_a_new_ruling_from_a_checked_one(cli, project):
     assert "net weight" not in before["next_step"] and "factory intent show" in before["next_step"]
     assert commands(before["next_step"]) == [["verify", "t1", "--session", "h1"]]
     assert "next_step" not in after
+
+
+def test_check_pending_results_before_closing_a_verified_run(cli, project: Path):
+    decided(cli, project, ONE, seal=False)
+    job = ("run", "job", "t1", "--session", "h1", "--job", "delivery", "--state")
+    assert cli(project, *job, "started", env=HOST)[0] == 0
+    code, result, _ = cli(project, *VERIFY, env=HOST)
+    assert code == 0 and result["verdict"] == "pass"
+    code, retry, _ = cli(project, *VERIFY, env=HOST)
+    assert code == 1 and retry["error"]["code"] == "wrong_phase"
+    for step in (result["brief"], retry["error"]["message"], note(cli, project),
+                 cli(project, "next", "--session", "h1", env=HOST)[1]["reason"]):
+        assert step.index("outstanding job") < step.index("factory seal t1"), step
+        assert "required results" in step
+    assert cli(project, *job, "finished", "--exit-code", "0", env=HOST)[0] == 0
+    resumed = note(cli, project)
+    assert "outstanding job" not in resumed and "factory seal t1" in resumed
+    assert cli(project, "seal", "t1", "--session", "h1", env=HOST)[1]["phase"] == "done"
+
+
+def test_expired_owner_can_record_the_result_before_sealing(cli, project: Path):
+    from test_runs import LATER
+
+    verified(cli, project)
+    job = ("run", "job", "t1", "--session", "h1", "--job", "delivery", "--state")
+    assert cli(project, *job, "started", env=HOST)[0] == 0
+    assert "factory run claim" not in note(cli, project)
+    late = {**HOST, **LATER}
+    reason = cli(project, "next", "--session", "h1", env=late)[1]["reason"]
+    claim = "factory run claim t1 --session h1"
+    assert reason.index(claim) < reason.index("outstanding job") < reason.index("factory seal t1")
+    finish_job = (*job, "finished", "--exit-code", "0")
+    assert cli(project, *finish_job, env=late)[1]["error"]["code"] == "claim_expired"
+    assert cli(project, *shlex.split(claim)[1:], env=late)[0] == 0
+    assert cli(project, *finish_job, env=late)[0] == 0
+    later = {**HOST, "FACTORY_NOW": "2026-01-01T04:00:00Z"}
+    ordinary = cli(project, "next", "--session", "h1", env=later)[1]["reason"]
+    assert "factory seal t1" in ordinary and "factory run claim" not in ordinary

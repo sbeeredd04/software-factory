@@ -212,3 +212,55 @@ def test_workflow_approval_and_withdrawal_stale_assignment_at_same_revision(cli,
         after = refresh()
         assert after["local"]["evidence"] != before["local"]["evidence"]
         before = after
+
+
+def test_live_lease_extensions_keep_the_reviewed_handoff(cli, project):
+    start(cli, project)
+    assert record(cli, project)[1]["recorded"]
+    export = ("assignment", "trip", "--export", *SESSION)
+    before = cli(project, *export)
+    assert before[0] == 0
+    for minute in (0, 1, 2):
+        env = {"FACTORY_NOW": f"2026-01-01T00:0{minute}:00Z"}
+        assert cli(project, "run", "claim", "trip", *SESSION, env=env)[0] == 0
+    run = cli(project, "run", "show", "trip", env=env)[1]
+    assert [e["event"] for e in run["history"][-3:]] == ["renewed"] * 3
+    assert cli(project, *export, env=env) == before
+    assert not inspect(cli, project)["local_stale"]
+    assert not record(cli, project)[1]["recorded"]
+
+
+@pytest.mark.parametrize("change", ["shorter", "expired", "release", "job"])
+def test_live_extension_does_not_hide_an_earlier_change(cli, project, change):
+    start(cli, project)
+    assert record(cli, project)[1]["recorded"]
+    claim = ("run", "claim", "trip", *SESSION)
+    env = {"FACTORY_NOW": "2026-01-01T02:00:00Z"} if change == "expired" else {}
+    if change == "release":
+        assert cli(project, "run", "release", "trip", *SESSION)[0] == 0
+    elif change == "job":
+        assert cli(project, "run", "job", "trip", *SESSION, "--job", "check", "--state", "started")[0] == 0
+    options = ("--lease-minutes", "1") if change == "shorter" else ()
+    assert cli(project, *claim, *options, env=env)[0] == 0
+    assert cli(project, *claim, env=env)[0] == 0
+    code, row, _ = cli(project, "assignment", "trip", "--export", *SESSION, env=env)
+    assert code == 1 and row["error"]["code"] == "stale_assignment"
+
+
+def test_ambiguous_renewal_stays_in_the_handoff_evidence():
+    from factory_cli.assignment import _reviewed_run
+
+    start, end = "2026-01-01T01:00:00Z", "2026-01-01T02:00:00Z"
+    claim = {"session": "owner", "lease_until": end}
+    detail = {"session": "owner", "previous": None, "lease_only": True, "lease_from": start, "lease_to": end}
+    event = {"event": "renewed", "at": "2026-01-01T00:30:00Z", "phase": "build", "detail": detail}
+    run = {"claim": claim, "phase": "build", "history": [event]}
+    assert _reviewed_run(run) == {**run, "claim": {**claim, "lease_until": start}, "history": []}
+    legacy = {k: v for k, v in detail.items() if k not in ("lease_from", "lease_to")}
+    for changed in (legacy, {**detail, "previous": "other"}, {**detail, "lease_to": start},
+                    {**detail, "lease_from": "invalid"}, {**detail, "lease_from": "2026-01-01T03:00:00Z"},
+                    {**detail, "session": "other"}, {**detail, "extra": "new evidence"}):
+        ambiguous = {**event, "detail": changed}
+        original = {**run, "history": [ambiguous]}
+        assert _reviewed_run(original) == original
+    assert run["history"] == [event] and claim["lease_until"] == end

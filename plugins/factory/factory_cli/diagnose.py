@@ -66,6 +66,13 @@ def diagnose(ctx: Context) -> dict:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `diagnose`."""
+    """Add first-use guidance and project inspection."""
+    guide = sub.add_parser("help", help="show where to start in the terminal or in chat")
+    guide.set_defaults(func=lambda args, ctx: {
+        "first": "Run sstack diagnose in your project to see setup and suggested checks without running them.",
+        "in_chat": {"Claude Code": "/factory:help", "Codex": "$sstack-help", "Cursor": "/sstack-help"},
+        "reference": "sstack --help",
+    })
+
     parser = sub.add_parser("diagnose", help="read-only JSON of repo facts and factory state; runs nothing")
     parser.set_defaults(func=lambda args, ctx: diagnose(ctx))

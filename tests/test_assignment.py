@@ -504,6 +504,53 @@ def test_owner_can_find_changed_ruling_after_a_branch_and_worker_switch(cli, pro
     assert "correction_review" not in cli(project, "assignment", "trip", *owner)[1]["run"]
 
 
+def test_prepass_advice_tracks_only_replaced_answers_on_this_ticket(monkeypatch):
+    from factory_cli import assume, intent
+
+    answer = {"id": "I1", "type": "decision", "source": "prompt", "text": "trip: Keep transfers"}
+    other = {**answer, "id": "I2", "text": "trip2: Count riders"}
+    entries = [answer, other, {**other, "id": "I3", "text": "trip2: Count fares", "supersedes": ["I2"]},
+               {**answer, "id": "I4", "type": "note", "text": "Check later", "supersedes": ["I1"]}]
+    monkeypatch.setattr(intent, "read_entries", lambda _: entries)
+    ctx, run = object(), {"ticket": "trip", "history": []}
+    assert not assume.replacement_rulings(ctx, run)
+    entries.append({**answer, "id": "I5", "text": "trip: Hide transfers", "supersedes": ["I1"]})
+    assert assume.replacement_rulings(ctx, run) == [{"id": "I5", "type": "decision", "text": "trip: Hide transfers"}]
+    assert not assume.unheld(run, ctx)
+    run["history"].append({"event": "verdict", "detail": {"verdict": "pass"}})
+    assert not assume.replacement_rulings(ctx, run)
+
+
+def test_direct_answer_reaches_successor_before_first_pass(cli, project):
+    start(cli, project)
+    decision = ("intent", "append", "--type", "decision", "--ticket", "trip", "--text")
+    old = BRIEF["decisions"][0]
+    new = "Include training trips"
+    first = cli(project, *decision, old)[1]["id"]
+    assert record(cli, project)[0] == 0
+    assert cli(project, "run", "release", "trip", *SESSION)[0] == 0
+    owner = ("--session", "second")
+    assert cli(project, "begin", "trip", *owner)[0] == 0
+    replace = ("--supersedes", first)
+    assert cli(project, *decision, new, *replace, "--pending")[0] == 0
+    assert cli(project, *decision, old, *replace)[0] == 0
+    same = cli(project, "assignment", "trip", *owner)[1]
+    assert "correction_review" not in same["run"]
+
+    current = cli(project, *decision, new, *replace)[1]["id"]
+    view = cli(project, "assignment", "trip", *owner)[1]
+    assert view["local"] == same["local"] and view["dependencies"] == same["dependencies"]
+    assert {row["text"] for row in view["run"]["correction_review"]["rulings"]} == {
+        f"trip: {old}", f"trip: {new}"}
+    assert new not in cli(project, "assignment", "trip", *SESSION)[2]
+    assert new not in cli(project, "status", "--work", *owner)[2]
+    latest = "Count trips only during service hours"
+    assert cli(project, *decision, latest, "--supersedes", current)[0] == 0
+    updated = cli(project, "assignment", "trip", *owner)[1]
+    assert {row["text"] for row in updated["run"]["correction_review"]["rulings"]} == {
+        f"trip: {old}", f"trip: {latest}"}
+
+
 def test_assignment_shows_both_live_replacements_before_first_pass(cli, project):
     start(cli, project)
     assert cli(project, "assume", "trip", *SESSION, "--text", "All trips count (guess)")[0] == 0

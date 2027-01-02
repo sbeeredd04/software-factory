@@ -32,10 +32,18 @@ Only a current result can support a coverage claim.
 
 ## Return to a busy checkout
 
+Follow `installed.json` from `setup` into `handoff` and `start`.
+The [version checks](tests/test_setup.py) distinguish a mismatched CLI from
+a request to change the project. The [portable claim check](tests/test_portable_profile.py)
+tries to resume an identified worker's ticket with only its session label.
+
 A host and one of its workers can hold different prerequisites. The
 [discovery checks](tests/test_worker_discovery.py) follow `runs → handoff`
 and `runs → status` through `run.claim`. They use the suggested assignment
 lookup and confirm that a foreign session cannot inherit the claim. The
+[handoff checks](tests/test_assignment_continuity.py) follow a live extension
+through export. A new job, release or expired lease still requires review.
+The
 [progress checks](tests/test_progress.py) verify that observing work cannot
 renew or acquire a claim. The [startup checks](tests/test_work_status.py)
 compare a clean project, uncommitted setup and uncommitted source.
@@ -69,6 +77,21 @@ including intermediate exceptions. Only the command result and the complete
 evidence determine whether the example distinguishes the change.
 
 ## Check an existing Python suite
+
+Before changing a local recipe, `sstack profile plan` shows which results a
+new proof would omit. The [comparison](tests/test_profile.py) uses both the
+command and its role. Saving recurring project checks is separate.
+
+A [freshness check](tests/test_profile.py) reads a shared file once per view
+and compares the committed contents with every recorded digest. A later
+view checks the commit again, even when the checkout still looks the same.
+
+Follow `profile.recipe` from `checks` to `setup`. The [diagnosis check](tests/test_diagnose.py)
+keeps the warning when every counted test skipped. The [rerun checks](tests/test_planted.py)
+separate an earlier detection from a miss after a test changes. The
+[setup audit](tests/test_audit.py) follows the same data into `audit`.
+An existing test failure must stay visible beside a prior detection. An automatic
+refresh runs no fault experiment. Its carried detection belongs to an earlier run.
 
 The [runner tests](tests/test_unrecorded_checks.py) follow `checks.config`
 from `checks` to `verify`. An empty setting leaves test discovery to
@@ -351,7 +374,11 @@ if the command flags a difference or cannot compare the histories.
 The [intent lookup](tests/test_intent.py) follows an entry through
 replacements in the current log. The [assignment check](tests/test_assignment.py)
 follows `intent.rulings` into the private handoff after a worker and branch
-change. A shared status or an exported brief omits those candidates.
+change. Before the first verification pass, a replacement can also change
+the answer in a saved brief. The owner can compare the live candidates
+with that brief. A shared status or an exported brief omits those candidates.
+The [retirement checks](tests/test_retire.py) follow `intent.log` into
+intake. Only a qualifying ruling can retire a frozen example.
 The [report check](tests/test_say.py) keeps the original correction in
 the history while a later decision stays private. The handoff and queue
 checks cover contradictory rulings, a return to an earlier decision and
@@ -532,8 +559,10 @@ The short verdict must explain how to demonstrate the requested change.
 The [correction checks](tests/test_strike.py) follow `intent.rulings` into
 `queue`, `status`, `verify`, `runs` and `land`. Replacing the decision behind a
 correction while checks run or after a pass calls for verification again.
-The work summary directs the owner to review the correction without
-printing the decision. Ownership and unfinished jobs still take priority.
+The [work summary](tests/test_work_status.py) points the owner to a private
+assignment lookup when the decision changes during build or verification.
+It keeps the decision text private. Check ownership first. An [unresolved job](tests/test_work_status.py)
+keeps its reminder without hiding the next step on the selected ticket.
 The [branch checks](tests/test_next_step.py) follow `intent.rulings`
 into `queue` before a worker resumes. Compare an approved replacement on
 the task branch with a proposal, an already corrected pass and two
@@ -564,8 +593,9 @@ still count. Queue selection reads the applicable rulings for pull
 requests, merge waits and the chosen step.
 
 The [recipe check](tests/test_lean.py) follows `profile.recipe` from
-`checks` to `verify`. A different command still needs its own proof,
-and earlier proof cannot replace a regression test for the change.
+`checks` to `verify`. The same command can serve as a test and as lint.
+The advisory names the role missing its own detection. Earlier proof cannot
+replace a regression test for the change.
 The [status check](tests/test_work_status.py) follows `progress.notes`
 from `progress` to `status`. A stale brief is visible in the shared view.
 The next useful check stays in the private assignment, even after a side
@@ -582,6 +612,15 @@ the last two on-task reports. A newer correction takes precedence.
 When a different criterion took the foreground, `sstack progress ID --history`
 shows the retained local observations in order. These notes stay private to
 the project. Review them against the current ticket before acting.
+
+Check `run.jobs` from `runs` into `queue`, `verify` and `review`.
+The [next step](tests/test_next_step.py) and a [clean review](tests/test_review.py)
+should mention outstanding results before suggesting closure. If the owner's
+claim expired, renew it before recording the result. Once all results are
+recorded, ordinary closure can renew the claim itself. Job reports grant
+no permission to merge. A [late result](tests/test_run_job.py) on a final
+run must leave the history and lease untouched. Reclaiming a completed
+ticket cannot make it eligible to record that result.
 
 The [background job checks](tests/test_job_handoff.py) follow `runs → handoff`
 and `runs → status`. When a successful job finishes after a failed export, the
@@ -603,6 +642,13 @@ versions stays inconclusive. The [linked checkout test](tests/test_begin_advice.
 follows `intent.log` to start and status. A withdrawn lesson can survive
 in an old file without remaining active.
 
+In a fresh clone, the older branch can still offer the lesson. The
+[review checks](tests/test_improvement_proposal.py) follow `intent.log`
+into the private review. A matching withdrawal on the local destination
+adds a notice. The local approval, eligibility, rollback and project files
+stay unchanged. The [local file checks](tests/test_common.py) cover the
+bounded Git read shared with queue lookups.
+
 The same tests follow `intent → start` through `intent.switch`. Resume an
 older ticket after committing a lesson, then after withdrawing it. Compare
 the next advice, live intent and review. Keep unrelated rules, staged
@@ -620,6 +666,18 @@ selection sees a merge and can return the ticket to its owner.
 [Relationship evidence](tests/test_feature_evidence.py) keeps a disconnected
 reader visible as a coverage gap. Check the data declaration before trusting
 the old assignment. The reader has no new result until its check runs.
+
+Follow `pr.state` from `pull-requests` to `queue`.
+The [scheduler check](tests/test_pr_tend.py) makes an actionable request
+for changes take priority over a ready sibling. An unavailable refresh
+retains the earlier observation and allows the sibling to proceed.
+Reading the choice claims neither run.
+
+Follow `pr.state` from `pull-requests` to `status`. The
+[release checks](tests/test_release_status.py) vary the job result while
+the same pull request waits for a reviewer. A cancellation stays visible
+after approval. The [mixed waits](tests/test_mixed_waits.py) keep the
+selection of independent work separate from a pending review.
 
 The [receiver check](tests/test_work_status.py) follows `handoff → status`.
 A reviewed job list can travel without local execution receipts. Status

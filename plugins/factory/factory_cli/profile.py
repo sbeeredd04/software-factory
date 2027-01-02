@@ -51,17 +51,26 @@ def recipe_path(ctx: Context) -> Path:
 def count_tests(runner: str, output: str, code: int | None) -> int | None:
     """Tests the run reports, skipped ones too, as tally.py reads them; None when its output cannot be counted. A file that
     could not be loaded is no test."""
+    return _test_summary(runner, output, code)[0]
+
+
+def _test_summary(runner: str, output: str, code: int | None) -> tuple[int | None, str]:
     if runner == "pytest" and code == 5:
-        return 0
+        return 0, ""
     found = tally.read(output)
-    return None if found is None else found.passed + found.failed + found.skipped
+    if found is None:
+        return None, "uncounted: exit 0, tests not counted"
+    count = found.passed + found.failed + found.skipped
+    if found.skipped and not found.passed and not found.red:
+        return count, f"no test passed ({tally.said(found)})"
+    return count, ""
 
 
 def judge(kind: str, runner: str, outcome: dict) -> dict:
     """Status of one command run under the prove rule."""
     code = outcome.get("code")
     output = outcome.get("output", "") or outcome.get("detail", "")
-    counted = count_tests(runner, output, code) if kind == "test" else None
+    counted, note = _test_summary(runner, output, code) if kind == "test" else (None, "")
     result = {"exit": code, "tests_counted": counted, "red": bool(code), "note": ""}
     if outcome.get("result") == "error":
         return {**result, "status": "unproven", "note": outcome.get("detail", "did not finish")}
@@ -74,7 +83,7 @@ def judge(kind: str, runner: str, outcome: dict) -> dict:
     if code and _COLLECT.search(output) and not counted:
         return {**result, "status": "broken", "note": "collection or missing-script error before any test"}
     if code == 0:
-        return {**result, "status": "proven", "note": "" if counted is not None else "uncounted: exit 0, tests not counted"}
+        return {**result, "status": "proven", "note": note}
     if counted:
         failing = failing_units.failing(runner, output) if runner in ("pytest", "go") else None
         return {**result, "status": "proven", "note": "base is red", "failing": failing or []}
@@ -101,13 +110,7 @@ def _timeout(ctx: Context, override: int | None) -> int:
     return value if value > 0 else DEFAULT_TIMEOUT
 
 
-def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: bool = True,
-          patch: str | None = None, *, break_attempts: list[dict] | None = None) -> dict:
-    """Run each planned {kind, command, source?} on HEAD (see the module doc); write and return the recipe.
-
-    plant: also try planted breaks (planted.py); without it, a command keeps its earlier break record.
-    break_attempts collects this call's observations for the caller, separate from the saved recipe.
-    """
+def _validate(ctx: Context, planned: list[dict], timeout: int | None) -> int:
     if not planned:
         raise FactoryError("no_candidates", "no test or lint command was given or found; pass --test or --lint")
     configured = _configured_checks(ctx)
@@ -119,12 +122,22 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
                 f"{item['command']!r} is not a recognised test or lint runner call and not a recorded check; "
                 "record it with factory config set-checks first, or give the runner call itself",
             )
-    limit = _timeout(ctx, timeout)
+    return _timeout(ctx, timeout)
+
+
+def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: bool = True,
+          patch: str | None = None, *, break_attempts: list[dict] | None = None) -> dict:
+    """Run each planned {kind, command, source?} on HEAD (see the module doc); write and return the recipe.
+
+    plant: also try planted breaks (planted.py); without it, a command keeps its earlier break record.
+    break_attempts collects this call's observations for the caller, separate from the saved recipe.
+    """
+    limit = _validate(ctx, planned, timeout)
     files = facts.git_files(ctx.project)
     logs = ctx.state / LOG_DIR
     _ignore_profile(ctx)
     commands = []
-    earlier = {c.get("command"): c.get("break") for c in ((load(ctx) or {}).get("commands") or [])}
+    earlier = {(c.get("kind"), c.get("command")): c.get("break") for c in ((load(ctx) or {}).get("commands") or [])}
     if plant:  # only the explicit prove: the lazy one may run while verify holds its own window
         fair_base.recover(ctx)  # a mutant that a killed prove left in the checkout
     with leftovers.quietly(ctx), tree_for(ctx) as (tree, where):  # in the checkout a test run writes as verify's do
@@ -140,12 +153,16 @@ def prove(ctx: Context, planned: list[dict], timeout: int | None = None, plant: 
             log = logs / f"{item['kind']}-{index}.log"
             atomic_write(log, outcome.get("output") or outcome.get("detail") or "")
             judged = judge(item["kind"], runner, outcome)
-            retained = earlier.get(item["command"])
+            retained = earlier.get((item["kind"], item["command"]))
+            found = None
             if plant:
                 found = _break(tree, files, item, runner, outcome, judged, limit, env, patch, window)
                 if break_attempts is not None:
                     break_attempts.append({"kind": item["kind"], "command": item["command"], **found})
-                retained = _kept(found, retained)
+            if _keep_detection(retained, found):
+                judged["note"] = (judged["note"] + " The saved detection is from an earlier run.").lstrip()
+            elif found is not None:
+                retained = found
             commands.append({
                 "break": retained,
                 "kind": item["kind"], "command": item["command"], "runner": runner,
@@ -170,9 +187,11 @@ def _break(tree: Path, files: list[str], item: dict, runner: str, outcome: dict,
                                 lambda run: count_tests(runner, run.get("output", ""), run.get("code")), patch, window)
 
 
-def _kept(found: dict, before: dict | None) -> dict:
-    """A break that did not fail this command keeps an earlier proof (a lint-only patch, say)."""
-    return before if not found.get("seen_failing") and isinstance(before, dict) and before.get("seen_failing") else found
+def _keep_detection(before: dict | None, found: dict | None) -> bool:
+    """A miss or a lazy recheck leaves a previous detection in the recipe."""
+    if not isinstance(before, dict) or not before.get("seen_failing"):
+        return False
+    return found is None or not found["seen_failing"]
 
 
 def _configured_checks(ctx: Context) -> set[str]:
@@ -256,12 +275,12 @@ def summary(ctx: Context) -> dict:
     recipe = load(ctx)
     if recipe is None:
         return {"status": "missing", "stale": False, "changed": [], "commands": []}
-    changed = sorted({p for c in recipe.get("commands", [])
-                      for p in facts.changed(ctx.project, c.get("inputs", []), committed=True)})
+    inputs = [item for command in recipe.get("commands", []) for item in command.get("inputs", [])]
+    changed = sorted(set(facts.changed(ctx.project, inputs, committed=True)))
     return {
         "status": recipe.get("status", "broken"), "stale": bool(changed), "changed": changed,
         "proven_at": recipe.get("proven_at"), "note": recipe.get("note", ""),
-        "commands": [{k: c.get(k) for k in ("kind", "command", "status", "tests_counted", "seconds", "note", "break")}
+        "commands": [{k: c.get(k) for k in ("kind", "command", "status", "red", "tests_counted", "seconds", "note", "break")}
                      for c in recipe.get("commands", [])],
     }
 
@@ -316,6 +335,31 @@ def _planned(args: argparse.Namespace, ctx: Context) -> list[dict]:
     return [{"kind": c["kind"], "command": c["command"], "source": c["source"]} for c in facts.candidates(ctx.project)]
 
 
+def _plan(args: argparse.Namespace, ctx: Context) -> dict:
+    commands = _planned(args, ctx)
+    limit = _validate(ctx, commands, args.timeout)
+    result = {"commands": commands, "timeout_seconds": limit, "omitted": []}
+    unknown = {**result, "omitted": None, "note": "Cannot compare the saved recipe."}
+    try:
+        saved = load(ctx)
+    except UnicodeDecodeError:
+        return unknown
+    if saved is None:
+        return result
+    rows = saved.get("commands")
+    if not isinstance(rows, list) or not rows:
+        return unknown
+    selected = {(c["kind"], c["command"]) for c in commands}
+    for row in rows:
+        if (not isinstance(row, dict) or row.get("kind") not in ("test", "lint")
+                or not isinstance(row.get("command"), str) or not isinstance(row.get("break", {}), dict)):
+            return unknown
+        if (row["kind"], row["command"]) not in selected:
+            result["omitted"].append({"kind": row["kind"], "command": row["command"],
+                                      "seen_failing": row.get("break", {}).get("seen_failing") is True})
+    return result
+
+
 def _prove(args: argparse.Namespace, ctx: Context) -> dict:
     patch = None
     if args.break_patch:
@@ -323,10 +367,11 @@ def _prove(args: argparse.Namespace, ctx: Context) -> dict:
             patch = Path(args.break_patch).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
             raise FactoryError("invalid_break", f"cannot read break patch {args.break_patch}: {exc}") from exc
-    attempts = [] if patch is not None else None
+    attempts = []
     recipe = prove(ctx, _planned(args, ctx), args.timeout, patch=patch, break_attempts=attempts)
     result = {"path": shown(ctx, recipe_path(ctx)), "recipe": recipe}
-    if attempts is not None:
+    if patch is not None or any(_keep_detection(row["break"], attempt)
+                                for row, attempt in zip(recipe["commands"], attempts, strict=True)):
         result["break_attempts"] = attempts
         if recipe["proven_in"] == "scratch":
             result["break_scope"] = "These attempts used HEAD in a scratch worktree. They do not verify uncommitted edits."
@@ -334,13 +379,16 @@ def _prove(args: argparse.Namespace, ctx: Context) -> dict:
 
 
 def register(sub: argparse._SubParsersAction) -> None:
-    """Add `profile prove` and `profile show`."""
+    """Add verification recipe commands."""
     parser = sub.add_parser("profile", help="prove check commands and show the verification recipe")
     profile_sub = parser.add_subparsers(dest="profile_command", required=True)
-    prove_cmd = profile_sub.add_parser("prove", help="run candidate commands on HEAD (the checkout when it matches HEAD, else a scratch worktree); write the recipe")
-    prove_cmd.add_argument("--test", action="append", metavar="CMD", help="a test command to prove; repeat for more")
-    prove_cmd.add_argument("--lint", action="append", metavar="CMD", help="a lint command to prove; repeat for more")
-    prove_cmd.add_argument("--timeout", type=int, metavar="N", help="seconds per command; default profile.timeout_seconds")
+    prove_cmd = profile_sub.add_parser("prove", help="run candidate commands on HEAD (the checkout when it matches HEAD, else a scratch worktree); replace the local recipe")
+    plan = profile_sub.add_parser("plan", help="show proposed commands and omitted results without running checks")
+    plan.set_defaults(func=_plan)
+    for cmd in (plan, prove_cmd):
+        cmd.add_argument("--test", action="append", metavar="CMD", help="a test command; repeat for more")
+        cmd.add_argument("--lint", action="append", metavar="CMD", help="a lint command; repeat for more")
+        cmd.add_argument("--timeout", type=int, metavar="N", help="seconds per command; default profile.timeout_seconds")
     prove_cmd.add_argument("--break", dest="break_patch", metavar="PATCH",
                            help="a patch that must make each command fail; default: planted mutants for tests")
     prove_cmd.set_defaults(func=_prove)

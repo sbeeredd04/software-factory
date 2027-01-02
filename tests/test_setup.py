@@ -236,12 +236,54 @@ def test_each_seeded_fault_is_named(cli, project: Path, code: str) -> None:
     assert set(result["faults"][0]) == {"code", "path", "message", "repair"}
 
 
-def test_doctor_reports_several_faults_together(cli, project: Path) -> None:
-    ok(cli, project, "setup")
+@pytest.mark.parametrize("options", [(), ("--portable",)])
+def test_doctor_reports_several_faults_together(cli, project: Path, options) -> None:
+    ok(cli, project, "setup", *options)
     for code in ("missing_file", "edited_render", "version_mismatch", "unknown_key"):
         SEEDS[code](project)
-    found = {fault["code"] for fault in ok(cli, project, "doctor")["faults"]}
-    assert found == {"missing_file", "edited_render", "version_mismatch", "unknown_key"}
+    faults = ok(cli, project, "doctor")["faults"]
+    assert {fault["code"] for fault in faults} == {"missing_file", "edited_render", "version_mismatch", "unknown_key"}
+    assert all("setup --portable" not in fault["message"] for fault in faults)
+
+
+@pytest.mark.parametrize(("portable", "recorded"), [(True, "0.1.0"), (False, "99.0.0")])
+def test_return_with_a_different_cli_preserves_the_version_choice(cli, project, monkeypatch, portable, recorded):
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    monkeypatch.setattr(setup_mod, "_core_version", lambda _: recorded)
+    setup_mod._install(ctx, setup_mod.DEFAULT_REPO, portable=portable)
+    before = tree(project)
+    assignment = ok(cli, project, "assignment")
+    doctor = ok(cli, project, "doctor")
+    assert tree(project) == before
+    code, result, _ = cli(project, "begin", "returning", "--session", "one", "--ask", "Resume work")
+    assert tree(project)[".factory/installed.json"] == before[".factory/installed.json"]
+    assert assignment["runtime"] == "degraded" and assignment["faults"] == ["version_mismatch"]
+    assert code == 1 and result["error"]["code"] == "unhealthy"
+    refusal = result["error"]["message"]
+    assert "sstack doctor" in refusal and "factory:setup" not in refusal
+    assert "sstack doctor" in assignment["notice"]
+    fault, = doctor["faults"]
+    message = fault["message"]
+    assert recorded in message and VERSION in message and "trusted" in message
+    assert ("setup --portable" in message) == portable
+    assert ("Claude" in message) != portable
+    assert fault["repair"] and not doctor["healthy"]
+
+
+def test_pending_settings_belong_to_the_version_that_prepared_them(cli, project, monkeypatch):
+    from test_setup_protected_settings import blocked_setup
+
+    blocked_setup(cli, project)
+    before = tree(project)
+    matched = ok(cli, project, "doctor")
+    assert any(f["code"] == "settings_pending" and "factory setup" in f["message"] for f in matched["faults"])
+    ctx = Context(project=project, plugin_root=PLUGIN)
+    monkeypatch.setattr(setup_mod, "_core_version", lambda _: "99.0.0")
+    faults = {item["code"]: item for item in setup_mod.diagnose(ctx)["faults"]}
+    assert "version_mismatch" in faults and "settings_pending" in faults
+    assert "factory setup" not in faults["settings_pending"]["message"]
+    assert "Edit or Write" not in faults["settings_pending"]["message"]
+    assert tree(project) == before
 
 
 def test_doctor_does_not_write(cli, project: Path) -> None:

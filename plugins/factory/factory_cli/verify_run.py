@@ -556,11 +556,12 @@ def verify(ctx: Context, ticket: str, session: str, timeout: int | None, whole_s
     if recipe is not None:
         result["recipe"] = {**recipe, "backstop": profile.backstop(ctx, head_runs)}
         configured = config.load(ctx).get("checks", {})
-        commands = [c for key in ("test", "lint") for c in configured.get(key, []) if isinstance(c, str)]
-        result["unproven_checks"] = planted.unproven(profile.load(ctx), commands)
-        if result["unproven_checks"]:  # advisory only: never changes the verdict, land or seal (H45n)
-            result["brief"] += (f" Advisory, not a gate: checks never seen failing on a planted break: "
-                                f"{', '.join(result['unproven_checks'])}.")
+        checks = [(kind, c) for kind in ("test", "lint") for c in configured.get(kind, []) if isinstance(c, str)]
+        unproven = planted.unproven(profile.load(ctx), checks)
+        result["unproven_checks"] = [command for _, command in unproven]
+        if unproven:
+            labels = ", ".join(f"{kind} {command}" for kind, command in unproven)
+            result["brief"] += f" Advisory. No recorded detection of a planted fault for {labels}."
     return result
 
 
@@ -599,7 +600,7 @@ def _again(ctx: Context, ticket: str, session: str, record: dict) -> str:
     if assume.unheld(record, ctx):  # seal waits for this pass, also when the patch held the rule already
         return "verify again: a line was struck"
     raise FactoryError("wrong_phase", f"run '{ticket}' is in integrate and its pass covers this exact patch; "
-                       f"next is factory seal {ticket} --session {session}, not another verify")
+                       f"next is {runs.before_close(record)}factory seal {ticket} --session {session}, not another verify")
 
 
 def _record(ctx: Context, ticket: str, session: str, outcome: str, evidence: list[dict], rules: dict | None,

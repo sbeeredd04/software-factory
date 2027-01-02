@@ -252,7 +252,7 @@ def claim(ctx: Context, ticket: str, session: str, minutes: int, *, reply_id: st
         fuel.refuse_claim(ctx, record)
         event, detail, new = claims.take(runs_dir(ctx), ticket, session, minutes,
                                            claims.sticky(record, project.unattended(ctx)), str(ctx.project.resolve()),
-                                           ctx.lane, portable=project.portable(ctx))
+                                           ctx.lane, portable=project.portable(ctx), tracked=record.get("claim"))
         record["claim"] = {key: value for key, value in new.items() if key != "worktree"}  # tracked: no paths
         _event(record, event, detail)
         _save(ctx, record)
@@ -377,6 +377,14 @@ def job_summary(record: dict) -> dict:
     return summary
 
 
+def before_close(record: dict) -> str:
+    """Job exits can only be recorded while the run is active."""
+    if not job_summary(record)["active"]:
+        return ""
+    return ("check outstanding job results and record known exits while the run is open. "
+            "Once the required results support delivery, ")
+
+
 def job_note(record: dict) -> str:
     """Only validated job identifiers enter hook context. These observations confer no verdict."""
     summary = job_summary(record)
@@ -420,7 +428,13 @@ def job(ctx: Context, ticket: str, session: str, key: str, state: str, exit_code
 def _record_job(ctx: Context, ticket: str, session: str, detail: dict) -> dict:
     key, state = detail["job"], detail["state"]
     with _open_record(ctx, ticket) as record:
-        _check_session(ctx, ticket, session, live=True)
+        try:
+            _check_session(ctx, ticket, session, live=True)
+        except FactoryError as refusal:
+            if record["phase"] in ("done", "closed") and refusal.code in ("not_claimed", "claim_expired"):
+                raise FactoryError("idle_run", f"Run '{ticket}' is {record['phase']}. Job {key} was not recorded. "
+                                   "Keep the evidence with the original job. A new claim cannot add it here.") from None
+            raise
         if record["phase"] in IDLE:
             raise FactoryError("idle_run", f"cannot record a job while run '{ticket}' is {record['phase']}")
         previous = next((item for item in _receipts(reversed(record["history"])) if item["job"] == key), None)

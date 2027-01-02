@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from factory_cli import assume, ending
+from factory_cli import assume, ending, runs
 from factory_cli.common import Context
 
 SHOWN = 3
@@ -58,8 +58,9 @@ def _listed(items: list[str], where: str = "evidence") -> str:
     return "; ".join(shown)
 
 
-def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped",
+def _next(record: dict, ticket: str, session: str, reviewer: str = "skipped", limits: str = "skipped",
           start: str = "", recorded: int = 0, since: str = "", shares: Sequence[str] = (), *, uncommitted: bool = False) -> str:
+    phase = record["phase"]
     if phase == "integrate":
         due = []
         if reviewer == "advisory":
@@ -88,11 +89,12 @@ def _next(phase: str, ticket: str, session: str, reviewer: str = "skipped", limi
                        " Use `none` only when the fresh check leaves nothing to list. Each list replaces the last."
                        " If you only removed limits since that check, record what remains without another reader")
         seal = f"factory seal {ticket} --session {session}."
+        pending = runs.before_close(record)
         if uncommitted:
             due.append(f"{ending.COMMIT}. {ending.PRESERVE.capitalize()}. "
-                       f"Leave the run open until a commit holds the verified patch. Only then run {seal}")
+                       f"Leave the run open until a commit holds the verified patch. Only then {pending}run {seal}")
         else:
-            due.append(seal)
+            due.append(pending + seal)
         return f"Next: {', then '.join(due)}"
     if phase == "build":
         return "Next: fix what failed, then verify again."
@@ -161,7 +163,7 @@ def verdict_brief(
         if assume.repeated_answer_check(record):
             return " ".join(parts)
     recorded = len(assume.texts(record))
-    step = _next(phase, ticket, session, reviewer, limits, start, recorded, since, shares, uncommitted=uncommitted)
+    step = _next(record, ticket, session, reviewer, limits, start, recorded, since, shares, uncommitted=uncommitted)
     parts.extend(text for text in (step, AGAIN) if text)
     return " ".join(parts)
 
